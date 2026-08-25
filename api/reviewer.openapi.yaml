@@ -1,0 +1,515 @@
+openapi: 3.0.3
+info:
+  title: Agentic Governance Hub — Reviewer Flow API
+  version: "0.1.0"
+  description: >
+    Receiving, reviewing and deciding on a request for ONE governance team.
+    Companion to `api/openapi.yaml` (the Submitter flow); deliberately a
+    separate document because the two are separate surfaces with different
+    shapes.
+
+
+    **A review is not graph state.** The submitter flow is one checkpointed
+    LangGraph run per submission. A review is per-team state on an
+    already-sealed package, with several teams acting in parallel, each
+    carrying its own clock. Modelling that as graph state would put five
+    independent actors on one checkpoint. Reviews therefore live in ordinary
+    tables and the graph stays the submitter's.
+
+
+    **State changes only on a recorded action.** Note added, clarification
+    sent, clarification answered, decision recorded. Viewing a request never
+    changes its state — which is why `GET /reviewer/requests/{id}` is safe to
+    poll and `POST .../start` exists as its own deliberate action.
+
+
+    **Sending a clarification IS the pause.** There is no separate hold
+    action to forget. Raising one moves the team to `waiting_on_submitter`,
+    stops its clock, and pushes its due date out by the length of the wait,
+    so the date on screen stays achievable. Other teams are unaffected.
+
+
+    **Identity is a stand-in.** `X-GovHub-Actor` is trusted completely and
+    there is no login. In the deployed system this is an Okta JWT validated
+    by a Lambda Authorizer, and team membership comes from an AD group.
+    Implements REV-01 … REV-14 of the Reviewer user stories and the clock
+    rules in the SLA and Turnaround Reporting Proposal.
+
+servers:
+  - url: http://localhost:8000
+    description: Local demo build
+
+tags:
+  - name: Reviewer
+
+paths:
+  /reviewer/accounts:
+    get:
+      tags: [Reviewer]
+      operationId: listAccounts
+      summary: The demo directory, and the defined rejection reasons
+      description: >
+        One submitter and one reviewer per governance team. No login exists in
+        this build; the client picks an account and sends it as
+        `X-GovHub-Actor`. `rejectionReasons` is the REV-14 defined list, served
+        from the same place the server validates against so the two cannot drift.
+      x-agency: RULE
+      responses:
+        "200": { description: The directory. }
+
+  /reviewer/me:
+    get:
+      tags: [Reviewer]
+      operationId: whoAmI
+      summary: Resolve the current actor header to an account
+      description: >
+        An unknown or stale actor resolves to the submitter rather than 401 —
+        a leftover client value should land somewhere usable, not on an error.
+      x-agency: RULE
+      responses:
+        "200": { description: The resolved account. }
+
+  /reviewer/notifications:
+    get:
+      tags: [Reviewer]
+      operationId: getNotifications
+      summary: This actor's inbox
+      description: >
+        In-app stand-in for the team's configured routing model (REV-02).
+        Addressed by actorId, so a notification is targeted exactly the way an
+        account is claimed.
+      x-agency: RULE
+      responses:
+        "200": { description: Unread count and items, newest first. }
+
+  /reviewer/notifications/read:
+    post:
+      tags: [Reviewer]
+      operationId: markNotificationsRead
+      summary: Mark notifications read
+      description: >
+        Scoped to the calling actor, so a client cannot clear someone else's
+        bell by guessing ids. Omit the body to mark all.
+      x-agency: HUMAN
+      responses:
+        "200": { description: How many were marked. }
+
+  /reviewer/requests/{submissionId}/outcome:
+    get:
+      tags: [Reviewer]
+      operationId: getRequestOutcome
+      summary: The request-level outcome, in the submitter's vocabulary
+      description: >-
+        SUB-19. Whether the request as a whole has closed, plus every team's
+        live state labelled the way a submitter reads it.
+
+        `outcome` is either `approved` or null and is never `rejected`: a
+        request closes only when every APPROVER team has approved, and a
+        rejection leaves it open, waiting on the submitter. Informed teams are
+        excluded from the counts — they are notified, never asked, and gating
+        the close on them would hold every request open indefinitely.
+      parameters:
+        - $ref: '#/components/parameters/SubmissionId'
+      responses:
+        '200':
+          description: Outcome
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [submissionId, approverCount, decidedCount, approvedCount, rejectedCount, outcome, waitingOnSubmitter, teams]
+                properties:
+                  submissionId: { type: string }
+                  approverCount: { type: integer }
+                  decidedCount: { type: integer }
+                  approvedCount: { type: integer }
+                  rejectedCount: { type: integer }
+                  outcome:
+                    type: string
+                    nullable: true
+                    enum: [approved]
+                  waitingOnSubmitter: { type: integer }
+                  teams:
+                    type: array
+                    items:
+                      type: object
+                      required: [teamId, teamName, state, label, clockApplies]
+                      properties:
+                        teamId: { type: string }
+                        teamName: { type: string }
+                        state: { type: string }
+                        label:
+                          type: string
+                          description: The submitter's wording of `state`.
+                        decision: { type: string, nullable: true }
+                        clockApplies: { type: boolean }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /reviewer/requests/{submissionId}/rejections:
+    get:
+      tags: [Reviewer]
+      operationId: getRejectionSummary
+      summary: What the submitter has to fix, and who already approved
+      description: >
+        Read by the SUBMITTER's screen, not a reviewer's. It lives on this
+        surface because the reasons are reviewer-flow data and exactly one
+        place should define what a rejection means.
+
+
+        `alreadyApproved` is named explicitly so a submitter can see that
+        fixing one team's objection does not send them back to the start.
+      x-agency: RULE
+      parameters:
+        - { name: submissionId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Rejections, approvals that stand, and whether a resubmit is possible. }
+
+  /reviewer/requests/{submissionId}/resubmit:
+    post:
+      tags: [Reviewer]
+      operationId: resubmitRequest
+      summary: Return a corrected request (SUB-17, REV-10)
+      description: >
+        Only the REJECTING teams look again. Teams that already approved are
+        not asked to repeat their review and their decisions stand.
+
+
+        A re-opened team resumes with the BALANCE of its allowance, never a
+        fresh one: the remediation window is added to that team's pause total
+        first, so the time the submitter took counts against the submitter.
+        Five days before rejecting and three after the fix is eight of ten
+        used. `rejectionCount` survives, so a repeat rejection by the same
+        team can be surfaced.
+      x-agency: HUMAN
+      parameters:
+        - { name: submissionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note: { type: string, nullable: true }
+      responses:
+        "200": { description: The refreshed rejection summary. }
+        "409": { description: "`NOTHING_TO_RESUBMIT` — no team has rejected." }
+
+  /reviewer/queue:
+    get:
+      tags: [Reviewer]
+      operationId: getQueue
+      summary: My team's requests, due date first (REV-06)
+      description: >
+        Only DISPATCHED requests — a draft is still being written and is not
+        this team's work. Informed items carry no due date and sort last
+        rather than appearing due-now, which is what a null date would do.
+        `dueThisWeek` counts undecided items only.
+      x-agency: RULE
+      responses:
+        "200": { description: The queue. }
+
+  /reviewer/requests/{submissionId}:
+    get:
+      tags: [Reviewer]
+      operationId: getReviewPackage
+      summary: The whole request, including every other activated team (REV-04, REV-13)
+      description: >
+        Intake answers with provenance and relevance, attachments, and EVERY
+        activated team's questionnaire, live state and decision — not only the
+        caller's. One team's answers routinely inform another's, and a
+        reviewer asking the submitter for something a neighbouring team
+        already collected is the waste this hub exists to remove. Reading is
+        wide; acting stays scoped to the caller's own team.
+
+
+        Does NOT change state. Opening a request must never start a clock.
+      x-agency: RULE
+      parameters:
+        - { name: submissionId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: The package. }
+        "409": { description: "`NOT_DISPATCHED` — no team is reviewing this yet." }
+
+  /reviewer/requests/{submissionId}/start:
+    post:
+      tags: [Reviewer]
+      operationId: startReview
+      summary: Pick the request up — the first recorded action
+      description: >
+        Moves `not_started` to `in_progress` and records the claimer
+        (REV-03 first-in-wins). Its own action rather than a side effect of
+        opening, because the spec is explicit that viewing must not change
+        state.
+      x-agency: HUMAN
+      parameters:
+        - { name: submissionId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: The package, with the new state. }
+        "403": { description: "`NOT_A_REVIEWER` / `TEAM_NOT_ACTIVATED`." }
+
+  /reviewer/requests/{submissionId}/decision:
+    post:
+      tags: [Reviewer]
+      operationId: recordDecision
+      summary: Approve or reject for my team (REV-07, REV-14)
+      description: >
+        Teams decide independently and in parallel. A single rejection does
+        NOT close the request — other teams carry on.
+
+
+        A rejection MUST carry a reason from the defined list; the 422 names
+        the whole list so a client never has to hard-code it. The reason
+        travels to the submitter with the notification, because it is what
+        tells them what to fix. An informed team is refused with
+        `INFORMED_TEAM`: it is notified and can read everything, but no
+        decision from it gates the request (REV-11).
+      x-agency: HUMAN
+      parameters:
+        - { name: submissionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [approved, rejected] }
+                reason:
+                  type: string
+                  description: Mandatory when rejecting. One of the codes from /reviewer/accounts.
+                note: { type: string, nullable: true }
+      responses:
+        "200": { description: The package, with the decision recorded. }
+        "409": { description: "`INFORMED_TEAM` — this team does not decide." }
+        "422": { description: "`REASON_REQUIRED` — details.reasons lists the defined set." }
+
+  /reviewer/requests/{submissionId}/clarifications:
+    post:
+      tags: [Reviewer]
+      operationId: raiseClarification
+      summary: Ask the submitter something — which is also the pause (REV-08, REV-09)
+      description: >
+        State and clock move in the same step, deliberately. With a separate
+        hold button you end up with a question outstanding and the clock still
+        running, which is exactly what teams object to today.
+
+
+        The submitter is notified with a link back and answers through
+        `POST /submissions/{id}/clarifications/{cid}/answer` — the existing
+        submitter endpoint. That answer resumes the clock for every team
+        waiting on THAT question and notifies them; teams waiting on their own
+        question are untouched.
+      x-agency: HUMAN
+      parameters:
+        - { name: submissionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [questionText]
+              properties:
+                questionText: { type: string, minLength: 1, maxLength: 2000 }
+      responses:
+        "200": { description: The package; the team is now waiting on the submitter. }
+        "403": { description: "`TEAM_NOT_ACTIVATED`." }
+        "422": { description: "`EMPTY_QUESTION`." }
+
+  /reviewer/requests/{submissionId}/meeting-request:
+    post:
+      tags: [Reviewer]
+      operationId: requestReviewMeeting
+      summary: Ask the Task Force Lead to convene a live review
+      description: >
+        For a request that cannot be settled in writing. The team says WHY and
+        stops there — it does not pick a date, because the date needs to know
+        what else is competing for the hour, which only the Task Force Lead
+        can see. This writes an appointment with a reason and no time and
+        notifies the assigned Lead, who fills the rest in with
+        `POST /taskforce/requests/{id}/meeting`.
+
+
+        Deliberately NOT a clarification with `target: tfl`. That channel is a
+        question and its answer and closes when the answer arrives; a meeting
+        outlives its own request — it gets scheduled, held and minuted, and
+        each of those is something the submitter and every other activated
+        team need to see.
+
+
+        The clock is untouched. Asking for a meeting pauses nothing.
+
+
+        One meeting per request: if one already exists, this is refused rather
+        than overwriting whoever asked first, and the existing meeting comes
+        back in the error details.
+      x-agency: HUMAN
+      parameters:
+        - { name: submissionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 1, maxLength: 2000 }
+      responses:
+        "200":
+          description: The requested meeting.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReviewMeeting" }
+        "403": { description: "`NOT_A_REVIEWER`, `TEAM_NOT_ACTIVATED`." }
+        "404": { description: "`NOT_ASSIGNED` — no Task Force Lead to ask; `NOT_DISPATCHED`." }
+        "409": { description: "`MEETING_ALREADY_REQUESTED`, `REQUEST_CLOSED`." }
+        "422": { description: "`EMPTY_REASON`." }
+
+components:
+  schemas:
+    ReviewMeeting:
+      type: object
+      description: >
+        The one live governance review meeting a request can have. The same
+        object is read by all three roles — Task Force Lead, reviewing team and
+        submitter — because a meeting is one shared appointment, and three
+        views of it that could disagree about the date is the problem a tracked
+        meeting exists to solve. Who may CHANGE it still differs and is
+        enforced per endpoint: a team asks, the Lead schedules and minutes.
+
+
+        Lifecycle: `requested` → `scheduled` → `outcome_recorded`.
+      required: [meetingId, status]
+      properties:
+        meetingId: { type: string }
+        type: { type: string, nullable: true, description: Null while only requested. }
+        scheduledAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Null while only requested.
+        status: { type: string, enum: [requested, scheduled, outcome_recorded] }
+        requestedBy: { type: string, nullable: true, description: The team that asked. }
+        requestReason: { type: string, nullable: true }
+        requestedAt: { type: string, format: date-time, nullable: true }
+        outcomeSummary: { type: string, nullable: true, description: Minutes typed rather than attached. }
+        attachmentName: { type: string, nullable: true }
+        attachmentAvailable:
+          type: boolean
+          description: >
+            Whether the named file can actually be retrieved, as opposed to a
+            name recorded with no file behind it. Gates the download so a
+            client never offers one that can only 404. Fetch it from
+            `GET /taskforce/requests/{id}/minutes/file`, which every attendee
+            may read.
+        minutesRecordedAt: { type: string, format: date-time, nullable: true }
+        attendeeTeams: { type: array, items: { type: string } }
+
+    Sla:
+      type: object
+      description: >
+        One team's clock on one request. THE CLOCK NEVER STOPS: once a request
+        is dispatched, time runs to the decision regardless of what happens in
+        between — a clarification with the submitter, a Task Force Lead hold,
+        a live review meeting.
+
+
+        `elapsedSeconds` is BUSINESS time since dispatch — weekends and
+        holidays never counted, but every interval the request spent with
+        somebody else very much counted. Nothing is subtracted from it.
+
+
+        `pausedSeconds` is pure ATTRIBUTION: how long the request sat with the
+        submitter rather than this team. A team that spent two days of its own
+        and waited five on an answer is in a very different position from one
+        that spent seven, and a single "70% used" bar makes those identical —
+        so the split is reported, it is just no longer deducted. It INCLUDES a
+        hold that is still open, read from the live clock rather than the
+        stored column, because the column only gains its seconds on resume,
+        which meant the figure read zero for the entire time someone was
+        actually waiting.
+
+
+        `dueAt` is FIXED at dispatch plus the allowance and never moves. A due
+        date that slides every time someone is waited on is a date nobody can
+        plan against.
+      properties:
+        applies:
+          type: boolean
+          description: >
+            False for informed teams — notified, can read everything, carry no
+            clock and never reach a decision (REV-11). Every duration below is
+            zero or null when this is false.
+        slaHours: { type: integer }
+        slaDays:
+          type: integer
+          description: slaHours / 24, for display only.
+        startedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: >
+            Dispatch, not first view. Shared by every team on the request so
+            no team's clock starts late.
+        dueAt: { type: string, format: date-time, nullable: true }
+        status:
+          type: string
+          enum: [ok, nearly_due, overdue, not_applicable]
+        elapsedSeconds: { type: number }
+        elapsedDays: { type: number }
+        remainingSeconds: { type: number, nullable: true }
+        remainingDays: { type: number, nullable: true }
+        usedPct:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: >
+            Clamped. A bar running past its track says nothing the overdue
+            status has not already said louder.
+        pausedSeconds: { type: number }
+        pausedDays: { type: number }
+        isPaused:
+          type: boolean
+          description: >
+            Always false — a dispatched request's clock never pauses. Kept in
+            the payload because clients branch on it; `state` is what says who
+            is currently holding the request.
+        accruing:
+          type: boolean
+          description: >
+            Whether `elapsedSeconds` is advancing at this moment. Elapsed is
+            business time, so this is false on weekends and holidays, and once
+            the team has stopped. A live on-screen counter ticks only while it
+            is true — otherwise it invents time the server will never agree
+            with and snaps backwards on the next fetch.
+        stoppedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Set when a decision is recorded; cleared if the round re-opens.
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, example: TEAM_NOT_ACTIVATED }
+        message: { type: string }
+        details: { type: object, nullable: true }
+
+  parameters:
+    SubmissionId:
+      name: submissionId
+      in: path
+      required: true
+      schema:
+        type: string
+      description: The submission — also the graph checkpointer's thread id.
+
+  responses:
+    NotFound:
+      description: "`NOT_FOUND` — no such submission, team record or clarification."
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

@@ -1,0 +1,31 @@
+html { text-size-adjust: 100%; }
+body { min-width: 320px; }
+button, a, input, select, textarea { max-width: 100%; }
+button, [role="button"], a { touch-action: manipulation; }
+button:disabled, input:disabled, select:disabled, textarea:disabled { cursor: not-allowed; opacity: .58; }
+input, textarea, select { min-width: 0; }
+textarea { overflow-wrap: anywhere; }
+td, th, p, strong, small, span, em, label { overflow-wrap: anywhere; }
+.table-title { min-width: 0; }
+.table-title strong, .table-title span, .table-title small { white-space: normal; }
+.table-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.shell-empty { display: grid; min-height: 150px; place-items: center; padding: 28px; color: var(--muted, #656565); text-align: center; }
+.shell-empty-compact { min-height: 64px; padding: 12px; font-size: 12px; }
+.shell-empty-page { min-height: min(560px, 70vh); align-content: center; gap: 8px; }
+.shell-empty-page strong { color: var(--ink, #313133); font-size: 18px; }
+.shell-empty-page span { max-width: 460px; font-size: 13px; line-height: 1.5; }
+.shell-error { display: grid; width: min(520px, 100%); gap: 8px; margin: 24px auto; padding: 18px; border: 1px solid var(--red, #d9144b); border-radius: 4px; color: var(--ink, #313133); background: var(--red-soft, #fde8ef); }
+.shell-error strong { font-size: 16px; }
+.shell-error span { font-size: 13px; line-height: 1.5; }
+.shell-error button { width: max-content; min-height: 36px; padding: 0 14px; border: 1px solid currentColor; border-radius: 999px; color: var(--red, #d9144b); background: #fff; font-weight: 700; }
+.data-table td { max-width: 460px; }
+.data-table a { color: var(--purple-700, #0079c2); text-decoration: underline; text-underline-offset: 2px; }
+.data-table-wrap { overscroll-behavior-inline: contain; }
+.agent-messages, .chat-messages, .review-chat-messages, .conversation { overflow-anchor: none; }
+[aria-live="polite"], [role="status"] { contain: content; }
+.workspace-dialog, .decision-dialog, .chat-panel, .detail-drawer, .form-drawer { overscroll-behavior: contain; }
+@media (max-width: 560px) {
+  .table-actions { display: grid; }
+  .table-actions > * { width: 100%; }
+  .shell-error { margin: 12px auto; }
+}

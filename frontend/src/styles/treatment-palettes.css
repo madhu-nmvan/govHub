@@ -1,0 +1,227 @@
+/*
+ * Adnan 2 keeps Adnan's component geometry through data-design-variant="adnan".
+ * This file supplies only Hybrid 2's Elevance palette and gradient treatments.
+ * The shared variables also repair Hybrid 2 on surfaces that do not load the
+ * original demo switcher stylesheet.
+ */
+:is(html[data-design-treatment="hybrid-2"], html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) {
+  --elevance-navy: #263f78;
+  --elevance-navy-mid: #2f639d;
+  --elevance-blue: #347fbf;
+  --elevance-cyan-mid: #3b90c9;
+  --elevance-cyan: #49b5e7;
+  --elevance-cyan-light: #72c7eb;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) {
+  --ux-navy-950: #172f63;
+  --ux-navy-900: #263f78;
+  --ux-navy-800: #2f639d;
+  --ux-blue: #347fbf;
+  --ux-blue-2: #3b90c9;
+  --ux-cyan: #49b5e7;
+  --ux-cyan-2: #72c7eb;
+  --ux-ink: #172544;
+  --ux-muted: #66758d;
+  --ux-line: #dce8f1;
+  --ux-canvas: #f5f9fc;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .uxified-app .ux-sidebar {
+  background:
+    #263f78;
+}
+
+/* Request status is an extension of the Adnan 2 navigation shell: the same
+ * navy depth and cyan light, with a pale content card for dense live data. */
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .status-snapshot {
+  border-color: rgba(73, 181, 231, .42);
+  color: #ffffff;
+  background:
+    #263f78;
+  box-shadow: 0 8px 22px rgba(23, 47, 99, .2);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .status-dot {
+  background: #72c7eb;
+  box-shadow: 0 0 0 3px rgba(114, 199, 235, .2);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .status-snapshot-copy strong,
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .status-snapshot-action {
+  color: #ffffff;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .status-snapshot-copy small {
+  color: rgba(233, 246, 255, .76);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .status-snapshot-action {
+  border-left-color: rgba(255, 255, 255, .18);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .status-snapshot-action svg {
+  stroke: #dff5ff;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .status-snapshot[aria-expanded="true"] {
+  border-color: #72c7eb;
+  box-shadow: 0 12px 28px rgba(23, 47, 99, .26);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .status-panel {
+  border-color: rgba(114, 199, 235, .42);
+  color: #ffffff;
+  background:
+    #263f78;
+  box-shadow: 0 26px 64px rgba(18, 42, 88, .34);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .status-panel-header h2 {
+  color: #ffffff;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .status-panel :is(.eyebrow, .status-section-label) {
+  color: #72c7eb;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .status-request-name {
+  color: rgba(233, 246, 255, .72);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .status-pill {
+  border: 1px solid rgba(114, 199, 235, .34);
+  color: #e9f8ff;
+  background: rgba(73, 181, 231, .18);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .approval-rail::before {
+  background: rgba(207, 231, 247, .3);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .approval-rail-step strong {
+  color: rgba(233, 246, 255, .7);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .stage-icon {
+  border-color: rgba(207, 231, 247, .48);
+  color: #d8edf9;
+  background: rgba(255, 255, 255, .08);
+  box-shadow: 0 0 0 4px rgba(23, 47, 99, .66);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .approval-rail-step:hover .stage-icon {
+  border-color: #72c7eb;
+  color: #ffffff;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .approval-rail-step.active .stage-icon {
+  border-color: #72c7eb;
+  color: #172f63;
+  background: #49b5e7;
+  box-shadow: 0 0 0 4px rgba(73, 181, 231, .2), 0 6px 14px rgba(8, 30, 70, .22);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .approval-rail-step.active strong,
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .approval-rail-step.complete strong {
+  color: #ffffff;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .approval-rail-step.selected::after,
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .approval-rail-step.complete.selected::after {
+  background: #72c7eb;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .approval-stage {
+  border-color: rgba(114, 199, 235, .68);
+  color: #172544;
+  background: #f7fbff;
+  box-shadow: 0 12px 30px rgba(8, 30, 70, .2);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .approval-stage.active .stage-panel-meta {
+  color: #ffffff;
+  background: #2f639d;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .approval-stage.active .stage-panel-meta time {
+  color: rgba(255, 255, 255, .76);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .progress-track > span {
+  background: #263f78;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .guided-topbar .done-for-you li {
+  border-left-color: #49b5e7;
+  background: #f7fbff;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) :is(.auth-submit, .dashboard-workspace-action),
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .uxified-app .ux-home-action,
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .uxified-app :is(.bk, .cgate-go, .tp-go, .stg-save, .send) {
+  border-color: transparent;
+  color: #ffffff;
+  background: #263f78;
+  box-shadow: 0 8px 20px rgba(38, 63, 120, .2);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) :is(.metric-grid > button, .role-metric, .dashboard-kpi) {
+  --hybrid-pill-ink: #ffffff;
+  --hybrid-pill-icon-ink: var(--elevance-navy);
+  --hybrid-pill-icon: rgba(255, 255, 255, .94);
+  min-width: 0;
+  overflow: hidden;
+  color: var(--hybrid-pill-ink) !important;
+  border-color: transparent !important;
+  background: var(--elevance-navy) !important;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) :is(.metric-grid > button, .role-metric, .dashboard-kpi):nth-child(4n + 1) {
+  --hybrid-pill-gradient: var(--elevance-navy);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) :is(.metric-grid > button, .role-metric, .dashboard-kpi):nth-child(4n + 2) {
+  --hybrid-pill-gradient: var(--elevance-navy-mid);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) :is(.metric-grid > button, .role-metric, .dashboard-kpi):nth-child(4n + 3) {
+  --hybrid-pill-ink: var(--elevance-navy);
+  --hybrid-pill-icon-ink: #ffffff;
+  --hybrid-pill-icon: var(--elevance-navy);
+  --hybrid-pill-gradient: var(--elevance-blue);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) :is(.metric-grid > button, .role-metric, .dashboard-kpi):nth-child(4n) {
+  --hybrid-pill-ink: var(--elevance-navy);
+  --hybrid-pill-icon-ink: #ffffff;
+  --hybrid-pill-icon: var(--elevance-navy);
+  --hybrid-pill-gradient: var(--elevance-cyan-mid);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) :is(.metric-grid > button, .role-metric, .dashboard-kpi) :is(small, strong, em) {
+  color: var(--hybrid-pill-ink) !important;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) :is(.metric-grid > button, .role-metric, .dashboard-kpi) > :is(.metric-icon, span:first-child, .kpi-icon) {
+  color: var(--hybrid-pill-icon-ink) !important;
+  background: var(--hybrid-pill-icon) !important;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) :is(.metric-grid > button, .role-metric, .dashboard-kpi) > :is(.metric-icon, span:first-child, .kpi-icon) svg,
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) :is(.metric-grid > button, .dashboard-kpi) > svg {
+  color: currentColor !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  opacity: 1;
+  visibility: visible;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) :is(.metric-grid > button, .role-metric, .dashboard-kpi):is(:hover, :focus-visible, :active, .active) {
+  color: var(--hybrid-pill-ink) !important;
+  border-color: transparent !important;
+  background: var(--elevance-navy) !important;
+  filter: none;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(38, 63, 120, .2);
+}

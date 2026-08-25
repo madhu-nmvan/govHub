@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-design-system="elevance">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1a3673" />
+    <link rel="preload" href="/fonts/ElevanceSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/lato-v14-latin-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Elevance Health's own typefaces, self-hosted from public/fonts:
+         ElevanceSans for headings and product chrome, Lato for body and the
+         dense 9.5-11px UI text ElevanceSans was never drawn for. Same pairing
+         elevancehealth.com uses. Self-hosted rather than CDN-linked so the app
+         renders identically on an air-gapped machine, and because there is no
+         public CDN for ElevanceSans. -->
+    <title>GovHub Unified</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/app/main.tsx"></script>
+  </body>
+</html>

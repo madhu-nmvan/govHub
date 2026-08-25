@@ -1,0 +1,117 @@
+/*
+ * Hybrid 2 contract: Hybrid's exact layout and components, with only its
+ * metric pills receiving gradients from the Elevance navy-to-cyan palette.
+ * The base document variant remains "hybrid", preventing this treatment from
+ * altering navigation, spacing, cards, drawers, or typography.
+ */
+
+.reporting-placeholder {
+  min-height: 330px;
+  margin-top: 14px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.reporting-placeholder > div { display: grid; justify-items: center; gap: 9px; padding: 36px; }
+.reporting-placeholder:has(.role-command-report) { min-height: 0; display: block; overflow: visible; text-align: left; }
+.reporting-placeholder:has(.role-command-report) > div { display: none; }
+.role-command-report { width: 100%; }
+.role-command-report .restored-report-card { margin: 0; border: 0; box-shadow: none; }
+.role-command-report:not([data-report-count="1"]) .restored-report-card { border: 1px solid rgba(26, 54, 115, .08); box-shadow: 0 6px 18px rgba(23, 52, 100, .035); }
+.reporting-placeholder > div > span { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 15px; color: var(--elevance-blue); background: #eaf3ff; }
+.reporting-placeholder > div > span svg { width: 25px; height: 25px; }
+.reporting-placeholder h2 { margin: 4px 0 0; font-size: 22px; }
+.reporting-placeholder p { margin: 0; color: #718096; font-size: 12px; }
+
+/* Keep the command-center canvas as the scroll owner on desktop. */
+@media (min-width: 761px) {
+  .dashboard-shell { height: 100dvh; overflow: hidden; }
+  .command-workspace { height: 100%; min-height: 0; overflow: hidden; }
+  .command-scroll {
+    min-height: 0;
+    overflow-y: scroll !important;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .command-scroll::-webkit-scrollbar { display: block; width: 8px; }
+  .command-scroll::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background: #aebdd0; background-clip: padding-box; }
+}
+
+html[data-design-variant="adnan"] .reporting-placeholder { border-radius: 4px; }
+html[data-design-variant="adnan"] .reporting-placeholder > div > span { border-radius: 3px; }
+html[data-design-treatment="hybrid-2"] .reporting-placeholder > div > span { color: #ffffff; background: var(--elevance-blue); }
+
+html[data-design-treatment="hybrid-2"] :is(.metric-grid > button, .role-metric, .dashboard-kpi) {
+  --hybrid-pill-ink: #ffffff;
+  --hybrid-pill-icon-ink: var(--elevance-navy);
+  --hybrid-pill-icon: rgba(255, 255, 255, .94);
+  min-width: 0;
+  overflow: hidden;
+  color: var(--hybrid-pill-ink);
+  border-color: transparent;
+  background-color: var(--elevance-navy) !important;
+  background-color: var(--hybrid-pill-gradient) !important;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+html[data-design-treatment="hybrid-2"] :is(.metric-grid > button, .role-metric, .dashboard-kpi):nth-child(4n + 1) { --hybrid-pill-gradient: var(--elevance-navy); }
+
+html[data-design-treatment="hybrid-2"] :is(.metric-grid > button, .role-metric, .dashboard-kpi):nth-child(4n + 2) { --hybrid-pill-gradient: var(--elevance-navy-mid); }
+
+html[data-design-treatment="hybrid-2"] :is(.metric-grid > button, .role-metric, .dashboard-kpi):nth-child(4n + 3) {
+  --hybrid-pill-ink: var(--elevance-navy);
+  --hybrid-pill-icon-ink: #ffffff;
+  --hybrid-pill-icon: var(--elevance-navy);
+  --hybrid-pill-gradient: var(--elevance-blue);
+}
+
+html[data-design-treatment="hybrid-2"] :is(.metric-grid > button, .role-metric, .dashboard-kpi):nth-child(4n) {
+  --hybrid-pill-ink: var(--elevance-navy);
+  --hybrid-pill-icon-ink: #ffffff;
+  --hybrid-pill-icon: var(--elevance-navy);
+  --hybrid-pill-gradient: var(--elevance-cyan-mid);
+}
+
+html[data-design-treatment="hybrid-2"] :is(.metric-grid > button, .role-metric, .dashboard-kpi):is(:hover, :focus-visible, :active, .active) {
+  color: var(--hybrid-pill-ink);
+  border-color: transparent;
+  background-color: var(--elevance-navy) !important;
+  background-color: var(--hybrid-pill-gradient) !important;
+  filter: none;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(38, 63, 120, .2);
+}
+
+html[data-design-treatment="hybrid-2"] :is(.metric-grid > button, .role-metric, .dashboard-kpi) > span { min-width: 0; }
+html[data-design-treatment="hybrid-2"] :is(.metric-grid > button, .role-metric, .dashboard-kpi) :is(small, strong, em) { color: var(--hybrid-pill-ink); }
+html[data-design-treatment="hybrid-2"] :is(.metric-grid > button, .role-metric, .dashboard-kpi) :is(small, em) { white-space: normal; overflow-wrap: anywhere; }
+html[data-design-treatment="hybrid-2"] :is(.metric-grid > button, .role-metric, .dashboard-kpi) > :is(.metric-icon, span:first-child, .kpi-icon) {
+  color: var(--hybrid-pill-icon-ink) !important;
+  background: var(--hybrid-pill-icon) !important;
+  opacity: 1;
+}
+
+html[data-design-treatment="hybrid-2"] :is(.metric-grid > button, .role-metric, .dashboard-kpi) > :is(.metric-icon, span:first-child, .kpi-icon) svg {
+  color: var(--hybrid-pill-icon-ink) !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  opacity: 1;
+  visibility: visible;
+}
+
+html[data-design-treatment="hybrid-2"] :is(.metric-grid > button, .dashboard-kpi) > svg {
+  color: var(--hybrid-pill-ink) !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  opacity: .88;
+  visibility: visible;
+}
+
+html[data-design-treatment="hybrid-2"] :is(.dashboard-brand strong, .sidebar-brand-copy strong, .review-brand strong) { color: #ffffff; }
+html[data-design-treatment="hybrid-2"] :is(.dashboard-brand small, .sidebar-brand-copy span, .sidebar-brand-copy small, .review-brand small) { color: #b9cee2; }
+html[data-design-treatment="hybrid-2"] :is(.dashboard-nav-link, .rail-link, .review-nav-link) :is(svg, span, strong) { color: inherit; }

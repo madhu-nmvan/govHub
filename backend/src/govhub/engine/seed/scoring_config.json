@@ -1,0 +1,9 @@
+{
+  "qualityAcceptThreshold": 70,
+  "riskBands": [
+    { "band": "low", "min": 0, "max": 39 },
+    { "band": "medium", "min": 40, "max": 69 },
+    { "band": "high", "min": 70, "max": 100 }
+  ],
+  "weightPoints": { "high": 3, "medium": 2, "low": 1 }
+}

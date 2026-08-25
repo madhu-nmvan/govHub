@@ -1,0 +1,31 @@
+{
+  "name": "govhub-unified",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -b",
+    "gen:teams": "node scripts/gen-teams.mjs",
+    "gen:teams:check": "node scripts/gen-teams.mjs --check",
+    "build": "node scripts/gen-teams.mjs --check && tsc -b && vite build",
+    "test": "node scripts/verify-ui-treatments.mjs && node --experimental-strip-types scripts/verify-score-narrative.mjs && node --experimental-strip-types scripts/verify-relevance-mark.mjs",
+    "preview": "vite preview",
+    "lint": "oxlint"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.62.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^6.0.5",
+    "oxlint": "^1.75.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.2.1"
+  }
+}

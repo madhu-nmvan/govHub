@@ -1,0 +1,93 @@
+:root {
+  --elevance-navy: #263f78;
+  --elevance-navy-mid: #2f639d;
+  --elevance-blue: #347fbf;
+  --elevance-cyan-mid: #3b90c9;
+  --elevance-cyan: #49b5e7;
+  --elevance-cyan-light: #72c7eb;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { min-height: 100%; margin: 0; }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+
+.auth-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(520px, 1.12fr) minmax(440px, .88fr);
+  color: #172544;
+  background: #ffffff;
+  font-family: var(--font-ui);
+}
+
+.auth-story {
+  min-height: 100vh;
+  padding: clamp(38px, 5vw, 72px) clamp(46px, 7vw, 112px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  color: #ffffff;
+  background: #172f67;
+}
+
+.auth-brand { width: min(500px, 88%); }
+.auth-message { align-self: center; max-width: 720px; padding-bottom: 6vh; }
+.auth-message > span { color: var(--elevance-cyan-light); font-size: 12px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+.auth-message h1 { max-width: 700px; margin: 20px 0 22px; font-size: clamp(48px, 5.7vw, 82px); line-height: .98; letter-spacing: -.06em; }
+.auth-message p { max-width: 650px; margin: 0; color: rgba(255, 255, 255, .76); font-size: clamp(17px, 1.4vw, 21px); line-height: 1.65; }
+
+.auth-panel {
+  min-width: 0;
+  padding: 40px clamp(34px, 5vw, 74px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: #f8fafc;
+}
+
+.auth-card {
+  width: min(480px, 100%);
+  padding: 38px 40px 42px;
+  border: 1px solid #dce4ed;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 20px 54px rgba(23, 47, 103, .1);
+  transition: border-radius 180ms ease, box-shadow 180ms ease;
+}
+
+.auth-card h2 { margin: 0 0 28px; color: var(--elevance-navy); font-size: 34px; line-height: 1; letter-spacing: -.045em; }
+.auth-card label { display: grid; gap: 8px; margin: 0 0 17px; }
+.auth-card label span { color: #42516a; font-size: 12px; font-weight: 800; }
+.auth-card input { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid #cfd9e4; border-radius: 9px; outline: none; color: #172544; background: #ffffff; }
+.auth-card input:focus { border-color: var(--elevance-blue); box-shadow: 0 0 0 3px rgba(52, 127, 191, .13); }
+.auth-submit { width: 100%; min-height: 49px; margin-top: 4px; border: 0; border-radius: 9px; color: #ffffff; background: var(--elevance-blue); font-weight: 850; }
+.auth-submit:hover:not(:disabled) { filter: brightness(.96); }
+.auth-submit:disabled { cursor: wait; opacity: .68; }
+.auth-error { margin: 0 0 14px; padding: 10px 11px; border-radius: 8px; color: #a52e43; background: #fff0f2; font-size: 12px; font-weight: 700; }
+/* An expired session is not a failure the person caused — it is information.
+   Amber, not red: red beside a sign-in form reads as "you got that wrong". */
+.auth-notice { margin: 0 0 14px; padding: 10px 11px; border-radius: 8px; color: #8a5a00; background: #fff7e6; font-size: 12px; font-weight: 600; }
+.auth-loading { min-height: 100vh; display: grid; place-items: center; color: var(--elevance-navy); background: #f3f6f9; font: 800 13px var(--font-ui); }
+
+/* Adnan uses the sharper reference composition. */
+html[data-design-variant="adnan"] .auth-panel { background: #f3f6f9; }
+html[data-design-variant="adnan"] .auth-card { border-left: 5px solid var(--elevance-cyan); border-radius: 2px; box-shadow: 0 12px 30px rgba(23, 37, 68, .08); }
+html[data-design-variant="adnan"] .auth-card :is(input, button) { border-radius: 2px; }
+
+/* Hybrid keeps the softer base form geometry with Elevance colors. */
+html[data-design-variant="hybrid"] .auth-card { border-radius: 18px; }
+
+/* Hybrid 2 keeps Hybrid's form and uses a flat Elevance navy treatment. */
+html[data-design-treatment="hybrid-2"] .auth-submit { background: var(--elevance-navy); }
+html[data-design-treatment="hybrid-2"] .auth-submit { background: var(--elevance-navy); }
+
+@media (max-width: 900px) {
+  .auth-shell { grid-template-columns: 1fr; }
+  .auth-story { min-height: 480px; padding: 38px 30px 52px; }
+  .auth-brand { width: min(430px, 88vw); }
+  .auth-message { padding: 72px 0 18px; }
+  .auth-message h1 { font-size: clamp(42px, 11vw, 64px); }
+  .auth-panel { padding: 34px 20px 48px; }
+}

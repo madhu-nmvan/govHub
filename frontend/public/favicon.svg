@@ -1,0 +1,8 @@
+<!-- The Elevance Health chevron, geometry taken verbatim from the corporate
+     lockup, on the brand navy. Cyan mark, matching the logo. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="9" fill="#1a3673"/>
+  <g transform="translate(16 16) scale(0.235) translate(-81.08 -25.7)">
+    <polygon fill="#44b8f3" points="110.3479309,51.4303741 81.075531,22.1590919 51.8032455,51.429924 40.7237663,40.3518219 81.0757751,0 121.4276505,40.3524437"/>
+  </g>
+</svg>

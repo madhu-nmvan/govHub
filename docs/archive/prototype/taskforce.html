@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+    <meta name="description" content="GovHub Task Force Lead workspace for portfolio oversight, intervention, escalation, and reporting." />
+    <title>GovHub Task Force Lead</title>
+    <link rel="stylesheet" href="dashboard.css" />
+    <link rel="stylesheet" href="operations.css" />
+    <link rel="stylesheet" href="frontend-shell.css" />
+    <link rel="stylesheet" href="design-brand.css" />
+    <link rel="stylesheet" href="design-eds.css" />
+    <script src="design-variant.js"></script>
+    <script src="govhub-core.js"></script>
+  </head>
+  <body class="dashboard-nav-collapsed">
+    <svg class="icon-library" aria-hidden="true">
+      <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 2.7 20 6v5.4c0 5.2-3.2 8.8-8 10.3-4.8-1.5-8-5.1-8-10.3V6l8-3.3Z"/><path d="M8.7 12h6.6M12 8.7v6.6"/></symbol>
+      <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+      <symbol id="icon-lead" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 4v8M13 8h8"/></symbol>
+      <symbol id="icon-alert" viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17.5v.1"/></symbol>
+      <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+      <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></symbol>
+      <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+      <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5L6 17Z"/><path d="M10 20h4"/></symbol>
+      <symbol id="icon-chevron" viewBox="0 0 20 20"><path d="m7 5 5 5-5 5"/></symbol>
+      <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="icon-team" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M2.5 20v-2a5.5 5.5 0 0 1 11 0v2M14 14a5 5 0 0 1 7.5 4.3V20"/></symbol>
+      <symbol id="icon-route" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M8 5h2a3 3 0 0 1 3 3v1a3 3 0 0 0 3 3M8 19h2a3 3 0 0 0 3-3v-1a3 3 0 0 1 3-3"/></symbol>
+      <symbol id="icon-transfer" viewBox="0 0 24 24"><path d="M4 7h14M14 3l4 4-4 4M20 17H6M10 13l-4 4 4 4"/></symbol>
+      <symbol id="icon-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+      <symbol id="icon-message" viewBox="0 0 24 24"><path d="M5 5.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 3v-3H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><path d="M7.5 10h9M7.5 13.5h6"/></symbol>
+      <symbol id="icon-send" viewBox="0 0 24 24"><path d="m3.5 4 17 8-17 8 3.2-8L3.5 4Z"/><path d="M7 12h13"/></symbol>
+      <symbol id="icon-spark" viewBox="0 0 24 24"><path d="m12 3 1.3 4.2L17.5 9l-4.2 1.8L12 15l-1.3-4.2L6.5 9l4.2-1.8L12 3ZM18.5 15l.7 2.2 2.3.8-2.3.9-.7 2.1-.7-2.1-2.3-.9 2.3-.8.7-2.2Z"/></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></symbol>
+      <symbol id="icon-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
+    </svg>
+
+    <div class="dashboard-shell">
+      <aside class="dashboard-nav" aria-label="Task Force Lead navigation">
+        <button class="dashboard-brand" id="workspace-nav-toggle" type="button" aria-expanded="false" aria-label="Expand navigation">
+          <span class="dashboard-brand-mark"><svg><use href="#icon-shield" /></svg></span>
+          <span class="nav-expanded"><strong>GovHub</strong><small>Task Force Lead</small></span>
+        </button>
+        <nav class="dashboard-nav-links">
+          <a class="dashboard-nav-link" href="index.html" title="Command center"><svg><use href="#icon-grid" /></svg><span class="nav-expanded">Command center</span></a>
+          <button class="dashboard-nav-link active" type="button" data-tfl-filter="all" title="Portfolio"><svg><use href="#icon-lead" /></svg><span class="nav-expanded">My portfolio</span><strong class="nav-expanded" id="nav-active-count">0</strong></button>
+          <button class="dashboard-nav-link" type="button" data-tfl-filter="inactive" title="Inactive"><svg><use href="#icon-clock" /></svg><span class="nav-expanded">Inactive</span><strong class="nav-expanded" id="nav-inactive-count">0</strong></button>
+          <button class="dashboard-nav-link" type="button" data-tfl-filter="overdue" title="Overdue"><svg><use href="#icon-alert" /></svg><span class="nav-expanded">Overdue</span></button>
+          <button class="dashboard-nav-link" type="button" data-tfl-filter="meetings" title="Meetings"><svg><use href="#icon-calendar" /></svg><span class="nav-expanded">Meetings</span></button>
+          <button class="dashboard-nav-link" type="button" data-tfl-view="reports" title="Reports"><svg><use href="#icon-chart" /></svg><span class="nav-expanded">Reports</span></button>
+        </nav>
+        <div class="dashboard-nav-bottom">
+          <a class="dashboard-nav-link" href="reviewer.html" title="Reviewer workspace"><svg><use href="#icon-team" /></svg><span class="nav-expanded">Reviewer workspace</span></a>
+          <a class="dashboard-nav-link" href="admin.html" title="Administration"><svg><use href="#icon-settings" /></svg><span class="nav-expanded">Administration</span></a>
+          <button class="dashboard-profile" id="workspace-profile" type="button" aria-expanded="false">
+            <span class="dashboard-avatar">CH</span><span class="nav-expanded"><strong>Carol Haupt</strong><small>Task Force Lead</small></span><svg class="nav-expanded"><use href="#icon-chevron" /></svg>
+          </button>
+          <div class="dashboard-profile-menu" id="workspace-profile-menu" hidden><button type="button">Profile</button><button type="button">Notification settings</button><a href="index.html">Switch workspace</a></div>
+        </div>
+      </aside>
+
+      <main class="command-workspace">
+        <header class="command-header">
+          <div class="command-heading">
+            <button class="mobile-nav-button" id="workspace-mobile-nav" type="button" aria-label="Open navigation"><svg><use href="#icon-menu" /></svg></button>
+            <div><span>GovHub</span><h1>Task Force Lead</h1></div>
+          </div>
+          <label class="global-search"><svg><use href="#icon-search" /></svg><input id="portfolio-search" type="search" placeholder="Search requests, teams, or owners…" /><kbd>⌘ K</kbd></label>
+          <div class="command-header-actions"><span class="live-state"><i></i> Live portfolio</span><button class="notification-button" id="workspace-notifications" type="button" aria-label="Notifications" aria-expanded="false"><svg><use href="#icon-bell" /></svg><i></i></button></div>
+          <div class="notification-panel" id="workspace-notification-panel" hidden>
+            <div><strong>Task Force alerts</strong><span id="notification-count">0 new</span></div>
+            <section class="notification-list" id="notification-list"></section>
+          </div>
+        </header>
+
+        <div class="command-scroll workspace-scroll">
+          <section class="role-intro">
+            <div><span class="section-kicker">Portfolio oversight</span><h2>Good morning, Carol</h2><p>Every request keeps moving without waiting on you. Step in only when work stalls, a material blocker appears, or a live review needs coordination.</p></div>
+            <div class="role-intro-actions"><button class="role-button" type="button" data-tfl-filter="inactive"><svg><use href="#icon-clock" /></svg> Review inactive</button><button class="role-button primary" type="button" data-agent-query="What needs my attention today?"><svg><use href="#icon-spark" /></svg> Brief me</button></div>
+          </section>
+
+          <section class="role-metrics" aria-label="Task Force portfolio summary">
+            <button class="role-metric active" type="button" data-tfl-filter="all"><span><svg><use href="#icon-lead" /></svg></span><span><small>Active requests</small><strong id="metric-active">0</strong><em>Assigned to you</em></span></button>
+            <button class="role-metric alert" type="button" data-tfl-filter="inactive"><span><svg><use href="#icon-clock" /></svg></span><span><small>Inactive</small><strong id="metric-inactive">0</strong><em>No recent activity</em></span></button>
+            <button class="role-metric danger" type="button" data-tfl-filter="overdue"><span><svg><use href="#icon-alert" /></svg></span><span><small>Overdue teams</small><strong id="metric-overdue">0</strong><em>Cycle clock exceeded</em></span></button>
+            <button class="role-metric info" type="button" data-tfl-filter="meetings"><span><svg><use href="#icon-calendar" /></svg></span><span><small>Meetings</small><strong id="metric-meetings">0</strong><em>Require coordination</em></span></button>
+          </section>
+
+          <section class="role-card portfolio-section" id="portfolio-section">
+            <header class="role-card-header">
+              <div><h2 id="portfolio-title">My portfolio</h2><p id="portfolio-subtitle">Sorted by nearest team due date.</p></div>
+              <div class="portfolio-tools"><select class="compact-select" id="portfolio-state"><option value="all">All states</option><option value="In review">In review</option><option value="Waiting on submitter">Waiting on submitter</option><option value="On hold">On hold</option></select><select class="compact-select" id="portfolio-sort"><option value="due">Sort: nearest due</option><option value="inactive">Sort: most inactive</option><option value="age">Sort: oldest request</option></select></div>
+            </header>
+            <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Request</th><th>Holding point</th><th>Team progress</th><th>Nearest clock</th><th>Inactive</th><th></th></tr></thead><tbody id="portfolio-body"></tbody></table></div>
+          </section>
+
+          <div class="role-secondary-grid" id="reports-section">
+            <section class="role-card"><header class="role-card-header"><div><h2>Intervention signals</h2><p>Inactivity and repeated-review alerts stay separate from overdue work.</p></div></header><div class="signal-list" id="signal-list"></div></section>
+            <section class="role-card"><header class="role-card-header"><div><h2>Current team SLA health</h2><p>Decision-bearing routes that are complete or still inside their configured clock.</p></div><button class="inline-action" type="button" data-agent-query="Show SLA performance by team">Ask about this</button></header><div class="mini-chart" id="team-sla-chart"></div></section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div class="detail-backdrop" id="request-backdrop" hidden></div>
+    <aside class="detail-drawer" id="request-drawer" aria-label="Request details" hidden>
+      <header class="drawer-header"><div><small id="drawer-request-id"></small><h2 id="drawer-request-title"></h2></div><button class="drawer-close" id="drawer-close" type="button" aria-label="Close request details">×</button></header>
+      <div class="drawer-body" id="drawer-body"></div>
+      <footer class="drawer-actions" id="drawer-actions"></footer>
+    </aside>
+
+    <button class="chat-launcher" id="tfl-chat-launcher" type="button" aria-label="Ask GovHub" aria-expanded="false"><svg><use href="#icon-spark" /></svg></button>
+    <section class="chat-panel" id="tfl-chat-panel" aria-label="GovHub reporting assistant" hidden>
+      <header class="chat-panel-header"><span><svg><use href="#icon-spark" /></svg></span><div><strong>GovHub portfolio analyst</strong><small>Numbers computed from the portfolio</small></div><button id="tfl-chat-close" type="button" aria-label="Close assistant">×</button></header>
+      <div class="chat-messages" id="tfl-chat-messages"><div class="chat-message">Ask what is stuck, which SLA is at risk, or how volumes are moving.</div></div>
+      <div class="chat-suggestions"><button type="button" data-agent-query="What needs my attention today?">What needs me?</button><button type="button" data-agent-query="Show inactive requests">Inactive requests</button><button type="button" data-agent-query="Show SLA performance by team">SLA by team</button></div>
+      <form class="chat-form" id="tfl-chat-form"><input id="tfl-chat-input" type="text" placeholder="Ask about the portfolio…" /><button type="submit" aria-label="Send"><svg><use href="#icon-send" /></svg></button></form>
+    </section>
+
+    <div class="workspace-modal" id="workspace-modal" hidden>
+      <form class="workspace-dialog" id="workspace-modal-form"><header class="workspace-modal-header"><h2 id="workspace-modal-title"></h2><button type="button" data-close-modal aria-label="Close">×</button></header><div class="workspace-modal-body" id="workspace-modal-body"></div><footer class="workspace-modal-footer"><button type="button" data-close-modal>Cancel</button><button id="workspace-modal-submit" type="submit">Save</button></footer></form>
+    </div>
+    <div class="dashboard-toast" id="workspace-toast" role="status" hidden></div>
+    <script src="workspace-common.js"></script>
+    <script src="taskforce.js"></script>
+  </body>
+</html>

@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta
+      name="description"
+      content="A conversational governance intake with a synchronized form view."
+    />
+    <title>GovHub Guided Intake</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="frontend-shell.css" />
+    <link rel="stylesheet" href="design-brand.css" />
+    <link rel="stylesheet" href="design-eds.css" />
+    <script src="design-variant.js"></script>
+    <script src="govhub-core.js"></script>
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <aside class="nav-rail" id="nav-sidebar" aria-label="Request chats">
+        <div class="sidebar-brand">
+          <button
+            class="brand-mark"
+            id="sidebar-toggle"
+            type="button"
+            aria-controls="nav-sidebar"
+            aria-expanded="false"
+            aria-label="Expand request sidebar"
+            title="Expand request sidebar"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.7 20 6v5.4c0 5.2-3.2 8.8-8 10.3-4.8-1.5-8-5.1-8-10.3V6l8-3.3Z" />
+              <path d="M8.7 12h6.6M12 8.7v6.6" />
+            </svg>
+          </button>
+          <div class="sidebar-brand-copy sidebar-expanded-only">
+            <strong>GovHub</strong>
+            <span>Request conversations</span>
+          </div>
+        </div>
+
+        <nav class="rail-links">
+          <button class="rail-link new-request-button" id="new-request-button" type="button" aria-label="Start a new request" title="Start a new request">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            <span class="sidebar-expanded-only">Start new request</span>
+          </button>
+        </nav>
+
+        <section class="request-metrics sidebar-expanded-only" aria-label="Request totals">
+          <div><span>Total</span><strong id="metric-total">0</strong></div>
+          <div><span>In progress</span><strong id="metric-progress">0</strong></div>
+          <div><span>Approved</span><strong id="metric-approved">0</strong></div>
+          <div><span>Rejected</span><strong id="metric-rejected">0</strong></div>
+        </section>
+
+        <section class="request-chat-section sidebar-expanded-only" aria-labelledby="request-chats-title">
+          <div class="sidebar-section-heading">
+            <span id="request-chats-title">Recent requests</span>
+            <span id="active-request-count">0</span>
+          </div>
+          <div class="request-chat-list" id="active-request-list"></div>
+        </section>
+
+        <div class="sidebar-bottom">
+          <div class="archive-block">
+            <button
+              class="sidebar-utility"
+              id="archive-toggle"
+              type="button"
+              aria-controls="archive-list"
+              aria-expanded="false"
+              title="Archived requests"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v4H4zM6 10h12v10H6zM10 14h4" /></svg>
+              <span class="sidebar-expanded-only">Archive</span>
+              <span class="utility-count sidebar-expanded-only" id="archive-count">0</span>
+            </button>
+            <div class="archive-list sidebar-expanded-only" id="archive-list" hidden></div>
+          </div>
+
+          <div class="profile-wrap">
+            <button
+              class="profile-button"
+              id="profile-toggle"
+              type="button"
+              aria-controls="profile-menu"
+              aria-expanded="false"
+              title="Account menu"
+            >
+              <span class="avatar" aria-hidden="true">AK</span>
+              <span class="profile-copy sidebar-expanded-only"><strong>AK</strong><small>Request owner</small></span>
+              <svg class="profile-chevron sidebar-expanded-only" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" /></svg>
+            </button>
+            <div class="profile-menu" id="profile-menu" hidden>
+              <a href="index.html">GovHub dashboard</a>
+              <a href="reviewer.html">Reviewer workspace</a>
+              <button type="button" data-profile-action="Profile">Profile</button>
+              <button type="button" data-profile-action="Preferences">Preferences</button>
+              <button type="button" data-profile-action="Sign out">Sign out</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <aside class="form-drawer" id="form-drawer" aria-label="Request form view" aria-hidden="true">
+        <div class="drawer-header">
+          <div>
+            <span class="eyebrow">Form view</span>
+            <h2>Request details</h2>
+          </div>
+        </div>
+
+        <div class="form-picker" id="form-picker" hidden>
+          <span>Choose form</span>
+          <div class="form-select-shell" id="form-select">
+            <button
+              class="form-select-trigger"
+              id="form-select-trigger"
+              type="button"
+              aria-haspopup="listbox"
+              aria-controls="form-select-menu"
+              aria-expanded="false"
+            >
+              <span class="picker-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M7 3h10v4H7zM5 5h14v16H5zM8 11h8M8 15h6" /></svg>
+              </span>
+              <span class="form-select-label" id="form-select-label">General</span>
+              <svg class="picker-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" /></svg>
+            </button>
+            <div class="form-select-menu" id="form-select-menu" role="listbox" aria-label="Choose a form" hidden></div>
+          </div>
+        </div>
+
+        <div class="drawer-sync-note" id="drawer-sync-note" hidden>
+          <span class="sync-dot" aria-hidden="true"></span>
+          Synced with this conversation
+        </div>
+
+        <form id="details-form" hidden>
+          <div class="form-scroll" id="form-fields"></div>
+          <div class="form-footer">
+            <p id="save-note">Changes are shared with chat.</p>
+            <button class="primary-button" id="save-form" type="submit">Save changes</button>
+          </div>
+        </form>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div class="title-block">
+            <button
+              class="form-toggle"
+              id="form-toggle"
+              type="button"
+              aria-controls="form-drawer"
+              aria-expanded="false"
+              aria-label="Toggle form view"
+              title="Toggle form view"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4" />
+              </svg>
+            </button>
+            <div class="title-copy">
+              <div class="channel-title"><span>#</span><h1>governance-permission</h1></div>
+              <p>AI Prior Authorization Assistant</p>
+            </div>
+          </div>
+
+          <div class="status-wrap">
+            <button
+              class="status-snapshot"
+              id="status-toggle"
+              type="button"
+              aria-controls="status-panel"
+              aria-expanded="false"
+            >
+              <span class="status-dot" aria-hidden="true"></span>
+              <span class="status-snapshot-copy">
+                <strong id="status-label">Not started</strong>
+                <small id="status-snapshot-detail">0 of 12 details</small>
+              </span>
+              <span class="status-snapshot-action">
+                <span>View status</span>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" /></svg>
+              </span>
+            </button>
+
+            <section class="status-panel" id="status-panel" aria-label="Request progress details" hidden>
+              <div class="status-panel-header">
+                <div>
+                  <span class="eyebrow">Current request</span>
+                  <h2>Approval snapshot</h2>
+                </div>
+                <span class="status-pill" id="status-panel-pill">Not started</span>
+              </div>
+
+              <div class="status-section-label approval-label">Approval process</div>
+              <div class="approval-stages" id="approval-stages">
+                <div class="approval-rail" role="tablist" aria-label="Approval stages">
+                  <button
+                    class="approval-rail-step active selected"
+                    id="approval-step-intake"
+                    type="button"
+                    role="tab"
+                    aria-controls="stage-intake"
+                    aria-selected="true"
+                    data-stage-target="stage-intake"
+                  >
+                    <span class="stage-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M9.7 9a2.4 2.4 0 1 1 3.5 2.1c-.8.4-1.2.9-1.2 1.9M12 16.7h.01" /></svg>
+                    </span>
+                    <strong>Intake</strong>
+                  </button>
+                  <button
+                    class="approval-rail-step"
+                    id="approval-step-submitted"
+                    type="button"
+                    role="tab"
+                    aria-controls="stage-submitted"
+                    aria-selected="false"
+                    data-stage-target="stage-submitted"
+                    tabindex="-1"
+                  >
+                    <span class="stage-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="m4 4 16 8-16 8 3-8-3-8ZM7 12h13" /></svg>
+                    </span>
+                    <strong>Request summary</strong>
+                  </button>
+                  <button
+                    class="approval-rail-step"
+                    id="approval-step-team-review"
+                    type="button"
+                    role="tab"
+                    aria-controls="stage-team-review"
+                    aria-selected="false"
+                    data-stage-target="stage-team-review"
+                    tabindex="-1"
+                  >
+                    <span class="stage-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3" /><circle cx="17" cy="10" r="2.4" /><path d="M3.5 19c.3-3.5 2.2-5.5 5.5-5.5s5.2 2 5.5 5.5M14.2 14.2c3.5-.6 5.8 1.1 6.3 4.3" /></svg>
+                    </span>
+                    <strong>Team review</strong>
+                  </button>
+                  <button
+                    class="approval-rail-step"
+                    id="approval-step-decision"
+                    type="button"
+                    role="tab"
+                    aria-controls="stage-decision"
+                    aria-selected="false"
+                    data-stage-target="stage-decision"
+                    tabindex="-1"
+                  >
+                    <span class="stage-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M9 4h6v5.2c0 1.1.5 2.1 1.4 2.8l1.1.8V16h-11v-3.2l1.1-.8A3.5 3.5 0 0 0 9 9.2V4ZM5 20h14M9.2 14h5.6" /><path d="m10 8 1.3 1.3L14 6.7" /></svg>
+                    </span>
+                    <strong>Approval</strong>
+                  </button>
+                </div>
+
+                <div class="approval-stage-panels">
+                  <details class="approval-stage active" id="stage-intake" role="tabpanel" aria-labelledby="approval-step-intake" open>
+                    <summary class="sr-only">Intake details</summary>
+                    <div class="stage-panel-meta">
+                      <span id="lifecycle-intake-detail">Waiting to start</span>
+                      <time id="stage-intake-time">Not started</time>
+                    </div>
+                    <div class="stage-content">
+                      <div class="overall-progress">
+                        <div>
+                          <span>Question progress</span>
+                          <strong id="overall-question-status">0 of 12 captured</strong>
+                        </div>
+                        <span id="overall-percentage">0%</span>
+                      </div>
+                      <div class="progress-track overall-track" aria-hidden="true"><span id="overall-progress-fill"></span></div>
+
+                      <div class="progress-card" id="general-progress-card">
+                        <div class="progress-card-heading">
+                          <div>
+                            <small>General questions</small>
+                            <strong><span id="general-total">8</span> total</strong>
+                          </div>
+                          <span id="general-status">0 of 8 answered</span>
+                        </div>
+                        <div class="progress-track" aria-hidden="true"><span id="general-progress-fill"></span></div>
+                      </div>
+
+                      <div class="questionnaire-progress-list" id="questionnaire-progress-list" aria-label="Routed questionnaire progress" hidden></div>
+                    </div>
+                  </details>
+
+                  <details class="approval-stage" id="stage-submitted" role="tabpanel" aria-labelledby="approval-step-submitted">
+                    <summary class="sr-only">Request submitted details</summary>
+                    <div class="stage-panel-meta">
+                      <span id="submitted-stage-summary">Not submitted</span>
+                      <time id="stage-submitted-time">Pending</time>
+                    </div>
+                    <div class="stage-content stage-message" id="submitted-stage-message">Submission details will appear here after the request is sent.</div>
+                  </details>
+
+                  <details class="approval-stage" id="stage-team-review" role="tabpanel" aria-labelledby="approval-step-team-review">
+                    <summary class="sr-only">Team review details</summary>
+                    <div class="stage-panel-meta">
+                      <span id="team-review-stage-summary">Waiting for submission</span>
+                      <time id="stage-team-review-time">Pending</time>
+                    </div>
+                    <div class="stage-content">
+                      <p class="stage-message" id="team-review-empty">Routing and SLA details will appear after submission.</p>
+                      <div class="status-routing" id="status-routing" hidden></div>
+                    </div>
+                  </details>
+
+                  <details class="approval-stage" id="stage-decision" role="tabpanel" aria-labelledby="approval-step-decision">
+                    <summary class="sr-only">Approval decision details</summary>
+                    <div class="stage-panel-meta">
+                      <span id="decision-stage-summary">No decision yet</span>
+                      <time id="stage-decision-time">Pending</time>
+                    </div>
+                    <div class="stage-content stage-message">No approval decision has been recorded. The decision, reviewer, conditions, and timestamp will appear here when available.</div>
+                  </details>
+                </div>
+              </div>
+            </section>
+          </div>
+        </header>
+
+        <section class="conversation" id="conversation" aria-label="Guided intake conversation" aria-live="polite">
+          <div class="conversation-inner" id="conversation-inner">
+            <div class="date-divider"><span>Today</span></div>
+            <article class="message assistant">
+              <div class="guide-avatar" aria-hidden="true">G</div>
+              <div class="message-body">
+                <div class="message-meta"><strong>Governance guide</strong><time id="initial-message-time"></time></div>
+                <div class="assistant-bubble">
+                  <p>Hi AK — I’ll help you get permission to launch a product, use AI, accept a security risk, or combine all three.</p>
+                  <p><strong>Click “Start my request” below</strong> and answer naturally, one question at a time. Attach a brief if you want a head start, or open the form icon anytime to see and edit the same answers.</p>
+                  <p><strong>And no, you won’t have to answer 5,000 questions.</strong> I reuse what you have already told me, remove duplicated questions, and ask only for genuinely missing details.</p>
+                  <p>If anything is unclear, just ask—I’ll guide you through each step.</p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <footer class="composer-area">
+          <section class="attachment-menu" id="attachment-menu" aria-label="Document autofill" hidden>
+            <label class="upload-dropzone" id="upload-dropzone" for="document-upload">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" /></svg>
+              <strong>Drag and drop a document</strong>
+              <small>or click to browse</small>
+            </label>
+            <input id="document-upload" type="file" accept=".docx,.pdf,.txt" hidden />
+          </section>
+          <div class="suggestions" id="suggestions">
+            <button type="button" data-message="Start my request">Start my request</button>
+            <button type="button" data-message="How does this work?">How does this work?</button>
+          </div>
+          <form class="composer" id="composer">
+            <button class="attach-button" id="attach-button" type="button" aria-label="Attach a document to autofill answers" aria-expanded="false" aria-controls="attachment-menu" title="Attach a document to autofill answers">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5 12 20a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 1 1-2.9-2.8l8.4-8.5" /></svg>
+            </button>
+            <label class="sr-only" for="message-input">Message Governance guide</label>
+            <textarea id="message-input" rows="1" placeholder="Message Governance guide…"></textarea>
+            <button class="send-button" type="submit" aria-label="Send message">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 16 8-16 8 3-8-3-8ZM7 12h13" /></svg>
+            </button>
+          </form>
+          <p class="privacy-note">Do not enter member-level PHI</p>
+        </footer>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+    <script src="app.js"></script>
+  </body>
+</html>

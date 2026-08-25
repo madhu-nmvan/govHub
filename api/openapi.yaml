@@ -1,0 +1,3005 @@
+openapi: 3.0.3
+info:
+  title: Agentic Governance Hub — Submitter Flow API
+  version: "0.2.0"
+  description: >
+    Submitter-facing API for the intake flow: **one LangGraph run per
+    submission**, checkpointed at every human interrupt, from session init
+    through dispatch and any post-dispatch clarification.
+
+
+    **The graph state IS the response.** Every state-changing operation returns
+    an `AgentState` — the complete submitter-visible world (phase, the question
+    on screen, every answer, live routing, what was skipped and why, progress,
+    team questions, ticket). It is a direct projection of the checkpointed graph
+    state, so a client never stitches two calls together to know what to render,
+    and server and client cannot disagree about where the submission is.
+
+
+    **There is no phase field a server may store.** The checkpointer is the sole
+    source of truth for graph position; `AgentState.phase` and
+    `Session.status` are derived at response time. An implementation that
+    persists phase separately is not compliant.
+
+
+    **The interview is adaptive, and stops when it is provably done.** Routing is
+    evaluated over partial knowledge with three-valued logic: a team is triggered
+    the moment one of its rules is fully satisfied, ruled out when every rule has
+    a known-false condition, and undecided otherwise. `routing.complete` is true
+    when no team is undecided — at which point no further answer can change the
+    triggered set, which is what licenses ending the interview early. Questions
+    the engine will never ask are reported in `skipped[]` with a reason rather
+    than silently omitted.
+
+
+    Every operation below is tagged `x-agency` (RULE / LLM / HUMAN), matching the
+    agency discipline in `docs/PRD.md` §9 — RULE is deterministic code, LLM is
+    bounded reasoning always routed through the configured provider (ESG-approved
+    models only), HUMAN is a hard stop that nothing can be inferred past.
+
+
+    **OPEN — CONFIRM** items inherited from the source design (see PRD §10):
+    exact provenance tag taxonomy, exact DynamoDB key schema, per-Lambda IAM
+    policy boundaries. None affect this contract's shape, but they affect what a
+    compliant server implementation may do internally.
+
+servers:
+  - url: https://api.submitter.governance-hub.internal/v1
+    description: Private REST API Gateway endpoint (VPC-internal only — OPEN, exact domain TBD)
+  - url: http://localhost:8000
+    description: Local build (backend/) — no AWS, no managed model gateway; see README.md
+
+security:
+  - okta_jwt: []
+
+tags:
+  - name: Session
+    description: The graph run — init, resume, answering, chat, evidence, seal
+  - name: Submissions
+    description: Dispatch, status, and withdrawal
+  - name: Clarifications
+    description: Post-dispatch clarification
+  - name: Audit
+    description: Read-only, append-only audit trail
+  - name: Task Force Lead
+    description: Portfolio oversight — holds, transfer, cancellation, and the live review meeting
+
+paths:
+  /sessions:
+    post:
+      tags: [Session]
+      operationId: startOrResumeSession
+      summary: Start a new submission, or resume an existing one
+      description: >
+        Idempotent on `sessionId`. Omit it to start a new submission (a new
+        graph run, checkpointed under a new thread). Supply one to resume the
+        existing run — a retry NEVER starts a second run and never rewinds the
+        interview.
+      x-agency: RULE
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionCreateRequest"
+      responses:
+        "200":
+          description: Session started or resumed, with the current graph state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionCreated"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: A `sessionId` was supplied that does not exist.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /sessions/{sessionId}:
+    get:
+      tags: [Session]
+      operationId: getSession
+      summary: Read the current state of a submission
+      description: >
+        `status` is a projection over graph state plus recorded facts
+        (`active` → `sealed` → `dispatched`, or `discarded`), never a stored
+        column.
+      x-agency: RULE
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Current session and graph state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionView"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /sessions/{sessionId}/answer:
+    post:
+      tags: [Session]
+      operationId: submitAnswer
+      summary: Answer the question currently being asked
+      description: >
+        Records a directly-typed answer (`source: typed`) and resumes the graph
+        thread. `questionId` must be either a question the submission is
+        currently asking, or one already answered — so a mistake can be
+        corrected. Anything else is 422 `NOT_ASKABLE`.
+
+
+        Re-answering overwrites the answer of record rather than accumulating
+        duplicates, and everything downstream is re-derived: correcting
+        `request_type` genuinely re-opens routing, rebuilds the question set,
+        and DROPS answers that only applied under the old value (an answer to
+        an `askWhen`-gated question whose gate no longer holds, or to a team
+        question no longer asked). A sealed package therefore never contains an
+        answer to a question this submission did not ask.
+      x-agency: HUMAN
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerRequest"
+      responses:
+        "200":
+          description: Answer recorded; the new state includes the next question.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StateEnvelope"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: >
+            The submission is sealed, already dispatched, or withdrawn
+            (`ALREADY_SEALED` / `ALREADY_DISPATCHED` / `SUBMISSION_DISCARDED`).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422":
+          description: "`NOT_ASKABLE` — that question is not currently being asked."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /sessions/{sessionId}/answers:
+    post:
+      tags: [Session]
+      operationId: submitAnswers
+      summary: Answer a block of reference fields in one request
+      description: >
+        Identical to `/answer` in validation and effect — same `NOT_ASKABLE`
+        gate on every id, same graph resume, same `source: typed` — but for a
+        whole `kind: "field"` group at once.
+
+
+        This exists because a person's contact card is one thing, not four:
+        OAGC alone asks for a business owner's name, email, department and
+        supervisor, then repeats it for a secondary owner. Asked one per
+        request that is eleven round trips to fill in one card.
+
+
+        All-or-nothing: if any id fails the gate the whole batch is refused,
+        so a submitter never has to work out which half landed.
+      x-agency: HUMAN
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerBatchRequest"
+      responses:
+        "200":
+          description: Answers recorded; the new state includes the next question.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StateEnvelope"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: The submission is sealed, dispatched, or withdrawn.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422":
+          description: "`NOT_ASKABLE` — `details.questionIds` names the offending ids."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /sessions/{sessionId}/confirm:
+    post:
+      tags: [Session]
+      operationId: confirmAnswers
+      summary: Accept machine-derived answers already on record
+      description: >
+        Accepts prefills — a document extraction, a carry-over from intake, an
+        artifact match — exactly as they stand, in one request. Only `source`
+        changes, to `confirmed`; the value, the `relevanceScore` and the
+        `provenance` are carried over untouched.
+
+
+        Distinct from re-submitting the same value through `/answer`, which
+        records it as freshly `typed` and re-runs the relevance judge on it.
+        That is a live model call per free-text answer, so "accept everything
+        at or above 90%" would cost fifty of them on a real submission — and
+        it would discard the evidence trail that made the answer worth
+        accepting. The score is a property of the value against the question;
+        a human agreeing with it changes neither.
+
+
+        Ids that are not currently unconfirmed prefills are SKIPPED, not
+        refused: a bulk accept is issued against a snapshot the client
+        rendered a moment earlier, and failing the whole batch because one
+        answer was accepted by hand in the meantime would be hostile. An
+        empty effective set is a 200 with unchanged state, so the call is
+        idempotent — running it twice confirms nothing the second time.
+      x-agency: HUMAN
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmRequest"
+      responses:
+        "200":
+          description: >
+            Confirmed. The returned state carries the affected answers with
+            `source: confirmed`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StateEnvelope"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: The submission is sealed, dispatched, or withdrawn.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /sessions/{sessionId}/chat:
+    post:
+      tags: [Session]
+      operationId: chatTurn
+      summary: One free-text interview turn
+      description: >
+        Runs the message through the interview agent over the questions that are
+        live right now. A single message may answer more than the question on
+        screen: the question actually being asked is captured as `typed`, while
+        anything else the agent picks up is `ai_inferred` and carries its
+        relevance score and evidence. Both kinds count for routing identically —
+        provenance is recorded, not privileged.
+      x-agency: LLM
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: The agent's reply, what it captured, and the new state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResult"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: The submission is sealed, dispatched, or withdrawn.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /sessions/{sessionId}/documents:
+    post:
+      tags: [Session]
+      operationId: uploadDocuments
+      summary: Upload evidence and pre-fill from it
+      description: >
+        Stores each file and runs extraction against the pending question bank
+        as it stands at that moment — recomputed between files, so a second
+        document is never asked to re-extract what the first already filled.
+        Extracted answers are recorded with `source: doc_extracted` plus their
+        relevance score and evidence. A file that cannot be parsed comes back
+        with `extractionStatus: failed` and does not fail the request.
+      x-agency: LLM
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [files]
+              properties:
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        "200":
+          description: Documents stored, extraction applied, new state returned.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentUploadResult"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: The submission is sealed, dispatched, or withdrawn.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "413":
+          description: "`FILE_TOO_LARGE` — a file exceeded the configured limit."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422":
+          description: "`UNSUPPORTED_DOC_TYPE` — only docx, pptx and pdf are accepted."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /sessions/{sessionId}/documents/discard:
+    post:
+      tags: [Session]
+      operationId: discardDocuments
+      summary: Take uploads back out of the request
+      description: >
+        Removes the named documents and, with them, the machine-derived answers
+        they produced. Used when a submitter replaces a file — most often one
+        the advisory relevance check flagged as not belonging.
+
+
+        Answers the SUBMITTER typed are never withdrawn. They stand on the
+        person's say-so rather than on the document, even where a document is
+        what prompted the question, so removing them would be deleting work
+        somebody did.
+
+
+        Idempotent: ids that are unknown or already removed are ignored, and
+        the current state comes back unchanged. A client retrying a request
+        that actually succeeded must not be told it failed.
+      x-agency: HUMAN
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DiscardDocumentsRequest" }
+      responses:
+        "200":
+          description: The recomputed state, with those documents and their answers gone.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StateEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          description: "`NOT_WRITABLE` — a sealed or dispatched package is closed for writes."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /sessions/{sessionId}/ingest-progress:
+    get:
+      tags: [Session]
+      operationId: getIngestProgress
+      summary: How far through the current upload the extraction is
+      description: >
+        Polled while `POST /sessions/{sessionId}/documents` is still in flight.
+        That call is the longest in the product — text parsing per file, then
+        batched model passes over the pending bank, then a cross-document sweep
+        against the triggered teams' questions — and this reports which of
+        those stages is running and how far into it.
+
+
+        Every counter is observed, never interpolated: `passesDone` ticks when
+        a batched model call actually resolves, `characters` is the length of
+        text genuinely parsed out of a file. Nothing advances on a timer, so a
+        stalled stage visibly stalls rather than animating toward a completion
+        that is not coming.
+
+
+        Progress is held in memory by the process serving the upload, so it is
+        never restored by a restart and never survives one. `null` is the
+        correct, expected answer before any upload has run on this session.
+        Clients must treat it as advisory: the upload's own response remains
+        the only source of truth for what was extracted.
+      x-agency: RULE
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: >
+            The current snapshot, or `null` if no upload has run on this
+            session in this process.
+          content:
+            application/json:
+              schema:
+                # `allOf` + `nullable`, not `oneOf` with `type: "null"` —
+                # this document is OpenAPI 3.0, where a null type does not
+                # exist and `nullable` cannot sit beside a bare `$ref`.
+                allOf: [{ $ref: "#/components/schemas/IngestProgress" }]
+                nullable: true
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /sessions/{sessionId}/turn-progress:
+    get:
+      tags: [Session]
+      operationId: getTurnProgress
+      summary: Which part of the current chat turn is running
+      description: >
+        Polled while `POST /sessions/{sessionId}/chat` is in flight. That call
+        is short but it is not one thing: it extracts answers from the message,
+        validates and judges them, writes the reply, and re-reads that reply
+        before it is shown. Which of those is running is the only informative
+        thing about the wait, and it is what this returns.
+
+
+        A stage is reported ONLY while that work is genuinely happening. There
+        is no canned sequence and nothing advances on a timer: `reviewing`
+        appears when the reflect pass actually runs and does not appear when it
+        does not, and when the turn ends — by success, by failure, or by an
+        exception — the response goes back to `null` rather than holding the
+        last stage on screen. Clients must render this as reported and must not
+        interpolate the stages they did not see; a status line that lies is
+        worse than the spinner it replaces.
+
+
+        Held in memory by the process serving the turn, so it never survives a
+        restart. `null` is the correct, expected answer whenever no turn is in
+        flight, which is most of the time. Advisory: the `/chat` response
+        remains the only source of truth for what the turn captured.
+      x-agency: RULE
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: >
+            The stage running right now, or `null` if no turn is in flight on
+            this session in this process.
+          content:
+            application/json:
+              schema:
+                # `allOf` + `nullable` for the same OpenAPI 3.0 reason as the
+                # operation above.
+                allOf: [{ $ref: "#/components/schemas/TurnProgress" }]
+                nullable: true
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /sessions/{sessionId}/reaction:
+    get:
+      tags: [Session]
+      operationId: getAnswerReaction
+      summary: One line the assistant says about the answer just recorded
+      description: >
+        Written against the question that was answered, what the submitter
+        said, and the question that comes next — the sentence a person running
+        an intake says between two questions.
+
+
+        A SEPARATE request from `POST /sessions/{sessionId}/answer`, and that
+        is the whole point. Answering a Yes/No records deterministically with a
+        by-construction relevance score and no model call at all, so that
+        endpoint returns in about 10ms; composing this inline would put a model
+        round trip in front of every one of roughly eighty clicks in an
+        interview. The next question is served immediately as it always was and
+        this arrives a beat later, above it.
+
+
+        Advisory, and empty is a normal answer. `text: ""` is returned whenever
+        no reaction could be produced — no provider configured, the call failed,
+        it came back too long, the question is unknown, or the answer was a
+        deliberate blank (skipped / not available / not applicable, which the
+        client already has specific wording for). Clients MUST have their own
+        fallback line and MUST NOT block rendering the next question on this.
+
+
+        Records nothing and changes no state: the answer of record was settled
+        by the POST that preceded this. `previousReaction` is what the client
+        rendered last turn — the server keeps no memory of it, and without it a
+        run of "No" answers all come back phrased identically.
+      x-agency: RULE
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+        - name: answeredQuestionId
+          in: query
+          required: true
+          schema: { type: string }
+          description: The question whose answer is being reacted to.
+        - name: previousReaction
+          in: query
+          required: false
+          schema: { type: string }
+          description: >
+            The line shown on the previous turn, so this one does not repeat
+            its construction. Omit on the first answer of a session.
+      responses:
+        "200":
+          description: >
+            The sentence, or an empty string when none could be produced.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Reaction" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /sessions/{sessionId}/seal:
+    post:
+      tags: [Session]
+      operationId: sealSubmission
+      summary: Seal the package
+      description: >
+        A hard human gate, only available at `phase: SEAL` (routing complete and
+        every applicable team question answered). Sealing does NOT dispatch —
+        dispatch is a separate, idempotent call, so the submitter chooses the
+        instant every team's SLA clock starts. Sealing an already-sealed
+        submission is a no-op, not an error.
+      x-agency: HUMAN
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Sealed (or already sealed).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StateEnvelope"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: "`SEAL_NOT_READY` — questions are still outstanding."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /settings/ai:
+    get:
+      tags: [Settings]
+      operationId: getAiSettings
+      summary: Which AI provider is selected, and whether it is configured
+      description: >-
+        Never returns a credential. The response carries a configured flag and
+        the last four characters of each stored key — enough to tell two keys
+        apart on screen, useless to anyone who intercepts it. There is no
+        shape of request to this API that returns a key.
+      responses:
+        '200':
+          description: Provider state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AiSettings' }
+    put:
+      tags: [Settings]
+      operationId: updateAiSettings
+      summary: Set the provider and its credentials
+      description: >-
+        Partial update, written through to `backend/.env` (gitignored, chmod
+        600) so it survives a restart, and effective on the next model call —
+        the provider is resolved per call, not cached at startup.
+
+
+        `null` means "leave alone"; `""` means "clear". The settings screen
+        never resends a key it cannot read, so a save that only changes the
+        model must not blank the credential already stored.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                provider: { type: string, enum: [stub, azure_openai, gemini], nullable: true }
+                azureApiKey: { type: string, nullable: true }
+                azureEndpoint: { type: string, nullable: true }
+                azureDeployment: { type: string, nullable: true }
+                azureApiVersion: { type: string, nullable: true }
+                geminiApiKey: { type: string, nullable: true }
+                geminiModel: { type: string, nullable: true }
+      responses:
+        '200':
+          description: The new state, masked as above
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AiSettings' }
+
+  /settings/ai/test:
+    post:
+      tags: [Settings]
+      operationId: testAiSettings
+      summary: Make one real call and report what happened
+      description: >-
+        Saving proves a string reached the server; only a round trip proves the
+        credential works. Never raises — a bad key is the expected finding
+        here, so it returns `ok: false` with the provider's own message rather
+        than a 500 the UI has to unpick.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                provider: { type: string, nullable: true }
+      responses:
+        '200':
+          description: Outcome of the round trip
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, provider, message]
+                properties:
+                  ok: { type: boolean }
+                  provider: { type: string }
+                  message: { type: string }
+
+  /question-bank:
+    get:
+      tags: [Question bank]
+      operationId: getQuestionBank
+      summary: The published question catalogue and its version
+      description: >-
+        The bank the client should render. The version is derived from the
+        content of the intake questions AND the team trigger rules hashed
+        together, so it is immutable: the same version always means the same
+        bytes. That is what makes the ETag exact rather than advisory — a
+        matching If-None-Match is answered 304 with no body, and a publish
+        simply produces a different version.
+
+
+        Exists so an edit in Administration reaches a live user without
+        rebuilding the client, which today bundles the catalogue at build time.
+      parameters:
+        - in: header
+          name: If-None-Match
+          required: false
+          schema: { type: string }
+          description: A previously returned ETag. Matching returns 304.
+      responses:
+        '200':
+          description: The published bank
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version, intake, teams]
+                properties:
+                  version:
+                    type: string
+                    description: Content address of this bank, e.g. qb-a4774ae2f6
+                  intake:
+                    type: array
+                    items: { type: object }
+                  teams:
+                    type: array
+                    items: { type: object }
+        '304':
+          description: The held version is still current; nothing is re-sent
+
+  /admin/question-bank/publish:
+    post:
+      tags: [Admin]
+      operationId: publishQuestionBank
+      summary: Publish a bank version and notify the teams it affects
+      description: >-
+        Idempotent on content. Publishing an unchanged bank mints no second
+        version and sends no notification, because the version IS the content.
+
+
+        A team is notified only when a question it owns changed, or when a
+        routing question its activation rules depend on changed. Twenty-three
+        teams share this catalogue; notifying all of them about one edit trains
+        people to ignore the bell.
+
+
+        Requests already in flight keep the version they were created against —
+        the wording a submitter read is the wording their answers are filed
+        under.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [teams, intake]
+              properties:
+                teams:
+                  type: array
+                  minItems: 1
+                  items: { type: object }
+                intake:
+                  type: array
+                  minItems: 1
+                  items: { type: object }
+                actor: { type: string, default: admin }
+      responses:
+        '200':
+          description: The resulting version and who was told
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version, created, notified]
+                properties:
+                  version: { type: string }
+                  created:
+                    type: boolean
+                    description: False when the content was unchanged
+                  notified:
+                    type: array
+                    items: { type: string }
+                  changes:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      properties:
+                        added:    { type: array, items: { type: string } }
+                        reworded: { type: array, items: { type: string } }
+                        removed:  { type: array, items: { type: string } }
+        '422':
+          description: An empty catalogue was refused
+
+  /admin/question-bank/team-published:
+    post:
+      tags: [Admin]
+      operationId: teamQuestionnairePublished
+      summary: Tell one governance team its questionnaire changed
+      description: >-
+        Administration stores questionnaires in the task-admin service, whose
+        question schema is not the engine's teams.json shape. Rather than
+        translate between two models — and risk notifying people from a diff
+        computed off a bad mapping — Administration reports what IT changed and
+        the engine raises the notification.
+
+
+        A change set of all zeroes notifies nobody: a save that changed nothing
+        is not news. An unknown teamId is refused rather than writing a row no
+        one will read.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [teamId]
+              properties:
+                teamId:   { type: string }
+                teamName: { type: string }
+                version:  { type: integer, nullable: true }
+                added:    { type: integer, default: 0 }
+                reworded: { type: integer, default: 0 }
+                removed:  { type: integer, default: 0 }
+      responses:
+        '200':
+          description: Whether a notification was raised
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  notified:
+                    type: string
+                    nullable: true
+                    description: The recipient actorId, or null when nothing changed
+                  reason: { type: string }
+        '404':
+          description: No governance team with that id
+
+  /admin/data-summary:
+    get:
+      tags: [Admin]
+      operationId: getDataSummary
+      summary: What currently exists, so a reset dialog can name it
+      description: >-
+        Read-only. Exists so the destructive endpoints below can be confirmed
+        against real counts rather than asking someone to delete on faith.
+      responses:
+        '200':
+          description: Row counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [submissions, dispatched, answers, documents, reviews, decisions, notifications]
+                properties:
+                  submissions: { type: integer }
+                  dispatched: { type: integer }
+                  answers: { type: integer }
+                  documents: { type: integer }
+                  reviews: { type: integer }
+                  decisions: { type: integer }
+                  notifications: { type: integer }
+
+  /admin/reset/reviews:
+    post:
+      tags: [Admin]
+      operationId: resetReviews
+      summary: Delete every decision, clock and notification
+      description: >-
+        DESTRUCTIVE. Submissions and their dispatches survive, so the same
+        request can be reviewed again without re-answering the interview.
+
+
+        Deliberately does NOT touch `TeamRecord`: those rows carry
+        `sla_start_at`, the dispatch instant, and re-deriving it would quietly
+        hand every team a fresh allowance.
+
+
+        A demo affordance. In the deployed system this is an Admin capability
+        behind an AD group, and audited rather than silent.
+      responses:
+        '200':
+          description: What was deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResetResult' }
+
+  /admin/reset/submissions:
+    post:
+      tags: [Admin]
+      operationId: resetSubmissions
+      summary: Delete every submission, and everything downstream
+      description: >-
+        DESTRUCTIVE. Takes the reviews with it — a review of a submission that
+        no longer exists is unrenderable — along with the LangGraph
+        checkpoints and stored uploads.
+
+
+        Clearing the checkpointer is not optional: it is the actual source of
+        truth for every answer, so wiping SQL rows alone would resurrect every
+        submission on the next read.
+      responses:
+        '200':
+          description: What was deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResetResult' }
+
+  /submissions/previous:
+    get:
+      tags: [Reuse]
+      operationId: listPreviousSubmissions
+      summary: Sealed submissions worth starting from
+      description: >-
+        SUB-14. Only SEALED submissions are offered. A half-finished draft has
+        answers that were never confirmed and often never routed, so offering
+        it as a starting point would propagate exactly the uncertainty this
+        flow exists to resolve.
+      parameters:
+        - { name: exclude, in: query, required: false, schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer, default: 10 } }
+      responses:
+        '200':
+          description: Prior submissions, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [submissionId, label]
+                      properties:
+                        submissionId: { type: string }
+                        ticketId: { type: string, nullable: true }
+                        label: { type: string }
+                        requestType: { type: string, nullable: true }
+                        sealedAt: { type: string, format: date-time, nullable: true }
+                        answerCount: { type: integer }
+                        teamCount: { type: integer }
+
+  /submissions/{submissionId}/copyable:
+    get:
+      tags: [Reuse]
+      operationId: listCopyableAnswers
+      summary: What could be carried over from an earlier submission
+      description: >-
+        SUB-14. Returns candidates WITHOUT applying any of them — the submitter
+        picks. `stale` marks answers that describe this request rather than the
+        product (dates, volumes, request type); the UI offers those unticked.
+      parameters:
+        - $ref: '#/components/parameters/SubmissionId'
+        - name: from_
+          in: query
+          required: true
+          description: The submission to copy from.
+          schema: { type: string }
+      responses:
+        '200':
+          description: Copy candidates
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [questionId, text, value, stale]
+                      properties:
+                        questionId: { type: string }
+                        text: { type: string }
+                        value: {}
+                        stale: { type: boolean }
+                        scope:
+                          type: string
+                          enum: [intake, team]
+                          description: >-
+                            `intake` answers always apply. A `team` answer only
+                            survives if this request engages that team —
+                            routing resolution drops the rest.
+                        teamId: { type: string, nullable: true }
+                        sourceLabel: { type: string }
+
+  /sessions/{sessionId}/copy-forward:
+    post:
+      tags: [Reuse]
+      operationId: copyAnswersForward
+      summary: Bring chosen answers over as unconfirmed prefills
+      description: >-
+        SUB-14. Copied values are recorded as `cascaded`, never `typed` — the
+        submitter answered them once under a different request's framing, and
+        only they can say the answer still holds. Every copied value therefore
+        lands in the same confirm gate as a document extraction.
+
+
+        Hangs off `/sessions` rather than `/submissions` because it resumes the
+        graph, and the session id is the graph handle. Never overwrites an
+        answer already given on this submission.
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sourceSubmissionId, questionIds]
+              properties:
+                sourceSubmissionId: { type: string }
+                questionIds:
+                  type: array
+                  items: { type: string }
+      responses:
+        '200':
+          description: The updated agent state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StateEnvelope' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: "`SEALED` — the submission is no longer writable."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /submissions/{submissionId}/duplicate-check:
+    get:
+      tags: [Reuse]
+      operationId: checkForDuplicates
+      summary: Prior requests that look like this one
+      description: >-
+        SUB-13. WARNS, never blocks. A genuine duplicate is common and cheap to
+        resolve; a false positive that blocked would strand someone raising a
+        legitimately similar second request with no way past it.
+
+
+        Gated on request type first — an expansion of data use and a vendor
+        renewal share most of their intake answers by construction and would
+        otherwise score as near duplicates on raw agreement alone.
+      parameters:
+        - $ref: '#/components/parameters/SubmissionId'
+      responses:
+        '200':
+          description: Possible duplicates, strongest and most recent first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [submissionId, matches]
+                properties:
+                  submissionId: { type: string }
+                  totalMatches:
+                    type: integer
+                    description: Before truncation to the top 5.
+                  matches:
+                    type: array
+                    items:
+                      type: object
+                      required: [submissionId, label, similarity]
+                      properties:
+                        submissionId: { type: string }
+                        ticketId: { type: string, nullable: true }
+                        label: { type: string }
+                        similarity: { type: number }
+                        sealedAt: { type: string, format: date-time, nullable: true }
+                        matchedOn:
+                          type: array
+                          description: The fields that agreed — what makes this checkable.
+                          items:
+                            type: object
+                            properties:
+                              questionId: { type: string }
+                              text: { type: string }
+                              value: {}
+                        differsOn:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              questionId: { type: string }
+                              text: { type: string }
+                              yours: {}
+                              theirs: {}
+
+  /submissions/{submissionId}/document-warnings:
+    get:
+      tags: [Reuse]
+      operationId: listDocumentWarnings
+      summary: Uploaded documents that answered nothing
+      description: >-
+        SUB-03. Flags a document that extraction READ successfully and got
+        nothing out of — either the wrong file, or a scan with no text layer.
+        Both are worth a sentence before the submitter answers forty questions
+        by hand.
+
+
+        Deliberately not attempted: inferring a request type from prose and
+        comparing it to the declared one. Nothing stores a per-document request
+        type, and a warning built on a guess is worse than no warning.
+      parameters:
+        - $ref: '#/components/parameters/SubmissionId'
+      responses:
+        '200':
+          description: Document warnings
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [submissionId, warnings]
+                properties:
+                  submissionId: { type: string }
+                  warnings:
+                    type: array
+                    items:
+                      type: object
+                      required: [documentId, filename, message]
+                      properties:
+                        documentId: { type: string }
+                        filename: { type: string }
+                        message: { type: string }
+
+  /submissions/{submissionId}/dispatch:
+    post:
+      tags: [Submissions]
+      operationId: dispatchSubmission
+      summary: Dispatch to every triggered team at once
+      description: >
+        Atomic and idempotent on `submissionId`. Creates one ticket and one
+        record per triggered team, all sharing a single `slaStartAt`, so no
+        team's clock starts late. Returns 201 on the dispatch that actually
+        fired and 200 on every replay, with byte-identical `ticketId`,
+        `dispatchedAt` and `recordId`s.
+      x-agency: RULE
+      parameters:
+        - $ref: "#/components/parameters/SubmissionId"
+      responses:
+        "201":
+          description: Dispatched.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DispatchResult"
+        "200":
+          description: Already dispatched — the original result, replayed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DispatchResult"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: >
+            `DISPATCH_NOT_READY` — not sealed yet, or no team was triggered.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /submissions/{submissionId}/status:
+    get:
+      tags: [Submissions]
+      operationId: getSubmissionStatus
+      summary: Submission status and per-team decisions
+      x-agency: RULE
+      parameters:
+        - $ref: "#/components/parameters/SubmissionId"
+      responses:
+        "200":
+          description: Current status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmissionStatus"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /submissions/{submissionId}:
+    patch:
+      tags: [Submissions]
+      operationId: renameSubmission
+      summary: Rename a request
+      description: >
+        Sets the submitter-facing name. Allowed at ANY point in the lifecycle,
+        including after dispatch — unlike every other write, which closes at
+        the seal. A name is not part of the package a governance team decided
+        on, and someone looking at a submitted request in their list is exactly
+        the person who needs to tell it apart from their other four.
+
+
+        A name set here is final until a person changes it again: later
+        document uploads will not overwrite it.
+      x-agency: HUMAN
+      parameters:
+        - $ref: "#/components/parameters/SubmissionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RenameSubmissionRequest" }
+      responses:
+        "200":
+          description: The request's status, carrying the new name.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubmissionStatus" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422":
+          description: "`EMPTY_TITLE` — a request needs a name."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    delete:
+      tags: [Submissions]
+      operationId: discardSubmission
+      summary: Withdraw a draft
+      description: >
+        Soft delete, and idempotent. Nothing is erased — the graph checkpoint,
+        every answer and every audit entry stay exactly where they were; the
+        submission is simply marked withdrawn and closed for writes. A
+        dispatched submission cannot be withdrawn by the Submitter.
+      x-agency: HUMAN
+      parameters:
+        - $ref: "#/components/parameters/SubmissionId"
+      responses:
+        "204":
+          description: Withdrawn (or already withdrawn).
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: "`DISCARD_NOT_ALLOWED` — the submission was already dispatched."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /submissions/{submissionId}/clarifications:
+    get:
+      tags: [Clarifications]
+      operationId: listClarifications
+      summary: Clarifications raised by reviewers after dispatch
+      description: >
+        Two teams asking the same question fold into ONE clarification carrying
+        both in `dedupedTeams`, so the submitter answers once and every waiting
+        team is released together.
+      x-agency: RULE
+      parameters:
+        - $ref: "#/components/parameters/SubmissionId"
+      responses:
+        "200":
+          description: Clarifications for this submission.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Clarification"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /submissions/{submissionId}/clarifications/{clarificationId}/answer:
+    post:
+      tags: [Clarifications]
+      operationId: answerClarification
+      summary: Answer a clarification
+      description: >
+        The answer is recorded on the clarification and every team in
+        `dedupedTeams` returns to `in_review`. It deliberately does NOT rewrite
+        the sealed package: an addendum after dispatch is a distinct artifact
+        from an answer given before the seal, so a record cannot change under a
+        reviewer mid-review.
+      x-agency: HUMAN
+      parameters:
+        - $ref: "#/components/parameters/SubmissionId"
+        - $ref: "#/components/parameters/ClarificationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerClarificationRequest"
+      responses:
+        "200":
+          description: Answered.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Clarification"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: "`ALREADY_ANSWERED` — this clarification was already answered."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /submissions/{submissionId}/audit:
+    get:
+      tags: [Audit]
+      operationId: getAuditTrail
+      summary: Append-only audit trail
+      x-agency: RULE
+      parameters:
+        - $ref: "#/components/parameters/SubmissionId"
+        - name: since
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+          description: Return only entries at or after this timestamp.
+      responses:
+        "200":
+          description: Audit entries, oldest first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditEntry"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ---------------------------------------------------------------------------
+  # Task Force Lead
+  #
+  # A READER of the same submission, activation and review-state data the
+  # Submitter and Reviewer surfaces already write, plus the small amount of
+  # genuinely new state in app/taskforce/models.py: who is assigned, request
+  # holds, and the one meeting a request can have.
+  #
+  # `submissionId` on these paths accepts the human-readable governance ticket
+  # (GOV-2026-4F9C2A) as well as the internal id, because the portfolio item a
+  # client round-trips carries the ticket. See `resolve_submission_id` in
+  # app/routers/taskforce.py.
+  #
+  # Every mutating operation returns the WHOLE request detail rather than a
+  # partial diff, matching the workspace's own contract of re-rendering a
+  # request card from a fresh read. `RequestDetail` is deliberately loose
+  # (`type: object`) — its shape is set by what the workspace dereferences and
+  # it is not a stable published contract yet.
+  # ---------------------------------------------------------------------------
+  /taskforce/portfolio:
+    get:
+      tags: [Task Force Lead]
+      operationId: getTaskForcePortfolio
+      summary: The requests assigned to this Task Force Lead
+      responses:
+        "200":
+          description: One entry per assigned request.
+          content:
+            application/json:
+              schema: { type: array, items: { type: object } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /taskforce/configuration:
+    get:
+      tags: [Task Force Lead]
+      operationId: getTaskForceConfiguration
+      summary: Configured hold reasons, cancellation reasons, meeting types and vocabulary
+      responses:
+        "200":
+          description: Configuration for the workspace's own forms.
+          content:
+            application/json:
+              schema: { type: object }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /taskforce/leads:
+    get:
+      tags: [Task Force Lead]
+      operationId: getTaskForceLeads
+      summary: Every Task Force Lead group, for transfer
+      responses:
+        "200":
+          description: Lead groups, ordered by lead name.
+          content:
+            application/json:
+              schema: { type: array, items: { type: object } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /taskforce/requests/{submissionId}:
+    get:
+      tags: [Task Force Lead]
+      operationId: getTaskForceRequest
+      summary: One request in full — clocks, teams, holds, meeting, activity
+      parameters:
+        - $ref: "#/components/parameters/SubmissionId"
+      responses:
+        "200":
+          description: The whole request as the workspace renders it.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequestDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /taskforce/requests/{submissionId}/hold:
+    post:
+      tags: [Task Force Lead]
+      operationId: holdTaskForceRequest
+      summary: Place a request-level hold
+      description: >
+        Pauses every unfinished decision team's state and records what each
+        was doing, so release restores it precisely. At most one active hold
+        per request; a second is refused rather than stacked.
+      parameters:
+        - $ref: "#/components/parameters/SubmissionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  description: Must be one of the configured material blockers.
+                note: { type: string, nullable: true }
+      responses:
+        "200":
+          description: The request after the hold.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequestDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Already on hold, or the request is closed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /taskforce/requests/{submissionId}/release:
+    post:
+      tags: [Task Force Lead]
+      operationId: releaseTaskForceRequest
+      summary: Release the active request-level hold
+      parameters:
+        - $ref: "#/components/parameters/SubmissionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note: { type: string, nullable: true }
+      responses:
+        "200":
+          description: The request after the release.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequestDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: There is no active hold to release.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /taskforce/requests/{submissionId}/cancel:
+    post:
+      tags: [Task Force Lead]
+      operationId: cancelTaskForceRequest
+      summary: Close a request incomplete
+      description: >
+        The same soft delete submitter-initiated withdrawal uses — the request
+        leaves active reviewer work and is marked Withdrawn, while the audit
+        trail, team records and ticket stay intact. The response is the state
+        as it stood the instant before closing, because every read AFTER this
+        one correctly 404s.
+      parameters:
+        - $ref: "#/components/parameters/SubmissionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  description: Must be one of the configured cancellation reasons.
+                note: { type: string, nullable: true }
+      responses:
+        "200":
+          description: The request as it stood immediately before closing.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequestDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /taskforce/requests/{submissionId}/transfer:
+    post:
+      tags: [Task Force Lead]
+      operationId: transferTaskForceRequest
+      summary: Reassign the request to another Task Force Lead group
+      parameters:
+        - $ref: "#/components/parameters/SubmissionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [groupId, reason]
+              properties:
+                groupId: { type: string }
+                reason: { type: string }
+      responses:
+        "200":
+          description: The request after the transfer.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequestDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Already assigned to that group.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /taskforce/requests/{submissionId}/interventions:
+    post:
+      tags: [Task Force Lead]
+      operationId: recordTaskForceIntervention
+      summary: Nudge, message, or ask a team for a status update
+      parameters:
+        - $ref: "#/components/parameters/SubmissionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, message]
+              properties:
+                type:
+                  type: string
+                  enum: [NUDGE, MESSAGE, STATUS_REQUEST, ESCALATE, COMMENT]
+                team:
+                  type: string
+                  nullable: true
+                  description: Omit to address the submitter rather than a team.
+                message: { type: string }
+      responses:
+        "200":
+          description: The request after the intervention is recorded.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequestDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /taskforce/requests/{submissionId}/meeting:
+    post:
+      tags: [Task Force Lead]
+      operationId: scheduleReviewMeeting
+      summary: Give the live review meeting a type and a date
+      description: >
+        Only the Task Force Lead can. Works whether or not a reviewing team
+        asked first — a Lead may call a review off their own bat — and when
+        there IS a request, the reason that team wrote survives untouched.
+
+
+        Rescheduling never clears recorded minutes: `summary` and
+        `attachmentName` are applied when present and are otherwise left
+        alone, because moving a date sends neither. Recording the outcome is
+        `POST .../minutes`.
+
+
+        The submitter and every activated team are notified of the date.
+      parameters:
+        - $ref: "#/components/parameters/SubmissionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [scheduledAt, meetingType]
+              properties:
+                scheduledAt: { type: string, format: date-time }
+                meetingType:
+                  type: string
+                  description: One of the configured meeting types.
+                summary: { type: string, nullable: true }
+                attachmentName: { type: string, nullable: true }
+      responses:
+        "200":
+          description: The request with the scheduled meeting.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequestDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: No assignment, or the request has not been dispatched.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "409":
+          description: The request is closed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /taskforce/requests/{submissionId}/minutes:
+    post:
+      tags: [Task Force Lead]
+      operationId: recordReviewMeetingMinutes
+      summary: Record what happened in the meeting
+      description: >
+        Typed notes, an attached file, or both — at least one of the two. A
+        minutes entry with neither is refused, because it would mark the
+        meeting as minuted over an empty record.
+
+
+        The file arrives base64-encoded inside the JSON body rather than as
+        multipart: the Task Force Lead's browser reaches this engine through a
+        relay that parses and re-serialises JSON, and teaching that relay to
+        carry raw bytes would change the same path every Submitter and
+        Reviewer call already takes. The decoded size is held to the same
+        upload ceiling as submitted documents.
+
+
+        The submitter and every activated team are notified that minutes exist.
+      parameters:
+        - $ref: "#/components/parameters/SubmissionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                notes: { type: string, nullable: true }
+                attachmentName: { type: string, nullable: true }
+                attachmentBase64:
+                  type: string
+                  nullable: true
+                  description: The file's bytes, base64-encoded, without a data-URL preamble.
+      responses:
+        "200":
+          description: The request with the recorded outcome.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequestDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: No assignment, or no meeting to record minutes against.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "409":
+          description: The request is closed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "413":
+          description: The attached file is over the upload ceiling.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /taskforce/requests/{submissionId}/minutes/file:
+    get:
+      tags: [Task Force Lead]
+      operationId: getReviewMeetingMinutesFile
+      summary: Download the attached minutes
+      description: >
+        Readable by everyone the meeting concerns — the reviewing teams who
+        attended and the submitter whose request it was, not only the Lead who
+        wrote it. Every other operation on this surface is a Task Force Lead
+        action; this one is a read of a shared record, and gating it on a
+        Task Force Lead identity would mean minutes only their author can open.
+
+
+        Returned as JSON with the bytes base64-encoded, for the same reason
+        the upload takes them that way.
+      parameters:
+        - $ref: "#/components/parameters/SubmissionId"
+      responses:
+        "200":
+          description: The file.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [filename, contentBase64]
+                properties:
+                  filename: { type: string }
+                  contentBase64: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: No minutes file has been attached.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "410":
+          description: The record names a file that is no longer in storage.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+components:
+  securitySchemes:
+    okta_jwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >
+        Okta-issued JWT, validated by a Lambda Authorizer at API Gateway
+        (Private REST APIs have no native JWT authorizer — this is the only
+        mechanism AWS supports for this setup).
+
+  parameters:
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Client-facing handle for one submission's graph run.
+    SubmissionId:
+      name: submissionId
+      in: path
+      required: true
+      schema:
+        type: string
+      description: The submission — also the graph checkpointer's thread id.
+    ClarificationId:
+      name: clarificationId
+      in: path
+      required: true
+      schema:
+        type: string
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid bearer token.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: "`NOT_FOUND` — no such session, submission or clarification."
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    ValidationError:
+      description: The body was rejected — the `code` names which rule.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    RequestDetail:
+      type: object
+      description: >
+        One request as the Task Force Lead workspace renders it: assignment,
+        clocks, per-team detail, hold history, the meeting, and the activity
+        record.
+
+
+        Deliberately open rather than enumerated. Its shape is set by what
+        that one client dereferences (see app/taskforce/service.py's
+        `request_detail`) and it is not yet a stable contract other consumers
+        should be written against; pinning every field here would claim a
+        stability this surface does not have. `meeting` within it is the
+        `ReviewMeeting` documented below, which IS stable — all three roles
+        read it.
+      additionalProperties: true
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          example: NOT_ASKABLE
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+          nullable: true
+
+    Phase:
+      type: string
+      description: >
+        Where the graph run is paused. `INTAKE` — routing is still open, so the
+        adaptive interview is running. `TEAM_QUESTIONS` — routing settled;
+        collecting the artifact questions the triggered teams ask.
+        `SEAL` — nothing outstanding, waiting on the human seal.
+        `DISPATCHED` — the run has ended.
+        `CONFIRM_INTAKE` is PRD phase 4 — the HUMAN gate on machine-derived
+        intake answers. Reached when routing has fully resolved but one or more
+        of the answers that resolved it is still an unconfirmed pre-fill, which
+        is the normal outcome of uploading a charter: extraction answers the
+        intake bank, routing settles every team, and nothing has been confirmed
+        by a person. `currentQuestion` is null in this phase — the whole SET
+        needs a decision, not one question at a time. Rejecting a pre-fill
+        blanks it, which re-opens routing and drops the phase back to `INTAKE`,
+        so the gate genuinely holds rather than waving work through.
+      enum: [INTAKE, CONFIRM_INTAKE, TEAM_QUESTIONS, SEAL, DISPATCHED]
+
+    QuestionType:
+      type: string
+      enum: [text, number, date, boolean, select, multiselect]
+
+    AnswerSource:
+      type: string
+      description: >
+        How the answer arrived. `typed` — the submitter answered the question
+        that was being asked. `doc_extracted` — pulled from an uploaded
+        document. `ai_inferred` — the interview agent captured it from a message
+        that was nominally answering something else. `cascaded` — the submitter
+        answered this same fact elsewhere (during intake, or under another
+        team's wording of it) and it was copied here as an unconfirmed prefill;
+        `provenance` names the question it came from. `doc_attached` — an
+        already-uploaded document IS the artifact a team asked for, as judged
+        by the artifact matcher; `documentIds` names which. `confirmed` — the
+        submitter accepted one of the machine-derived answers above as it
+        stood, via `POST /sessions/{sessionId}/confirm`; value,
+        `relevanceScore` and `provenance` carry over unchanged, because a
+        human agreeing with an answer does not change how well it answers the
+        question. Deliberately distinct from `typed`: "the submitter stated
+        this fact" and "the submitter confirmed what their own charter already
+        said" are different claims, and a governance record has to keep them
+        apart.
+        `not_applicable` — the submitter stated the question does not apply
+        to this submission. A real answer of record with an empty value, and
+        NOT the same as a blank `typed` answer, which is what rejecting a
+        prefill writes in order to RE-OPEN a question. The two look identical
+        on the wire without this distinction, and sharing it made a skipped
+        question re-serve itself forever.
+        `not_available` — the submitter used the canned response to state
+        that the requested information is unavailable. It carries the
+        literal display value "Not available" and is an answer of record,
+        not a command to skip or navigate away from the question.
+        `skipped_by_user` — the submitter deliberately passed on the question
+        using the Skip control. Also an answer of record with an empty value,
+        and deliberately not `not_applicable`: that one makes a claim about
+        the REQUEST (this row does not apply to it), while this one makes a
+        claim only about the SUBMITTER (they did not answer it). A reviewer
+        needs to tell those apart, and both apart from a question nobody has
+        reached yet. Skipped questions do not block sealing, and are surfaced
+        to the reviewing team rather than quietly omitted. Only reachable on
+        team questions: an intake question decides which teams are engaged at
+        all, so it has no skip control and cannot carry this source.
+        `ai_suggested_accepted` — the assistant drafted this answer and the
+        submitter sent it unchanged. Held apart from `typed` because people
+        agree with a plausible suggestion far more readily than they would
+        write the same words themselves, and a reviewer weighing the answer
+        needs to know which happened.
+        `ai_suggested_edited` — the assistant drafted it and the submitter
+        changed it before sending. Stronger evidence than accepting a draft
+        wholesale, weaker than writing it cold.
+      enum: [typed, doc_extracted, ai_inferred, cascaded, doc_attached, confirmed, not_applicable, not_available, skipped_by_user, ai_suggested_accepted, ai_suggested_edited]
+
+    SkipReason:
+      type: string
+      description: >
+        `not_applicable_to_request_type` — the question's own precondition is
+        not satisfied. `cannot_change_routing` — every team it bears on is
+        already decided, so asking it could not change the outcome.
+      enum: [not_applicable_to_request_type, cannot_change_routing]
+
+    Question:
+      type: object
+      required: [questionId, text, type, required, options, evidenceHints, rationale]
+      properties:
+        questionId: { type: string }
+        text: { type: string }
+        type: { $ref: "#/components/schemas/QuestionType" }
+        required: { type: boolean }
+        options:
+          type: array
+          items: { type: string }
+        evidenceHints:
+          type: array
+          items: { type: string }
+        rationale:
+          type: string
+          nullable: true
+          description: >
+            Submitter-facing "why am I being asked this". Surface it in the UI.
+            Null for team artifact questions, which carry no routing rationale.
+        helpText:
+          type: string
+          nullable: true
+          description: >
+            Submitter-facing "how do I answer this" — what the reviewing team
+            is looking for and where to find it. Team questions come out of a
+            governance workbook and a third of them cannot be acted on from
+            the words alone.
+        defaultValue:
+          type: string
+          nullable: true
+          description: >
+            A suggested answer for a question the submitter cannot answer yet.
+            The GOV Number is the case this exists for: the governance hub
+            assigns it, so demanding it up front asked every submitter for
+            something only the reviewer can produce. Clients SHOULD pre-fill
+            an unanswered field with this and let the submitter overwrite it;
+            it is a suggestion, not a value, and nothing is recorded until
+            they submit the field. Null on nearly every question.
+        editorialNote:
+          type: string
+          nullable: true
+          description: >
+            The workbook author's note to themselves, lifted out of the
+            question text so a client can render it as an aside rather than as
+            part of the ask — "(INCLUDE SELECTIONS)", "ADD THIS QUESTION",
+            "NEW", "on old form".
+        conversationalText:
+          type: string
+          nullable: true
+          description: >
+            The question rewritten so a person can read it, WITHOUT changing
+            what it asks. Additive: it is shipped alongside `text`, never in
+            place of it, and `text` remains the authoritative published
+            wording — the one stamped onto the sealed answer and the one the
+            reviewing team reads. Render this as the ask and keep `text`
+            reachable (the ⓘ control), because a rewrite is a paraphrase and a
+            paraphrase can drift; if a softened version ever narrows or widens
+            the question, the submitter must still be able to see the exact
+            governance-sheet question they are answering rather than answer an
+            easier one with nobody in the loop to notice. Null when no rewrite
+            exists — fall back to `text`.
+
+    Answer:
+      type: object
+      required: [questionId, text, value, source, relevanceScore, provenance, documentIds]
+      properties:
+        questionId: { type: string }
+        text:
+          type: string
+          description: The question text, denormalised so a sealed record reads on its own.
+        value:
+          description: Type follows the question's `type`.
+          nullable: true
+        source: { $ref: "#/components/schemas/AnswerSource" }
+        relevanceScore:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 1
+          description: Confidence for a derived answer; null for a typed one.
+        provenance:
+          type: string
+          nullable: true
+          description: Where a derived answer came from; null for a typed one.
+        documentIds:
+          type: array
+          items: { type: string }
+          description: >
+            The uploaded document(s) this answer rests on. Populated for
+            `doc_attached`, empty otherwise. The machine-readable counterpart
+            to `provenance`, which is prose and must not be parsed.
+        coverage:
+          allOf: [{ $ref: "#/components/schemas/Coverage" }]
+          nullable: true
+          description: >
+            Which of the question's declared PARTS this answer actually
+            covers. Absent for the large majority of questions, which have no
+            declared parts yet; present once a question has been decomposed,
+            and lets an answer be "on record but not finished" rather than a
+            binary answered/not-answered.
+
+    Coverage:
+      type: object
+      description: >
+        Most governance questions bundle 2-3 separate asks into one sentence.
+        This is how an answer says which of them it actually supplied, so a
+        submitter who has answered half a question is asked specifically for
+        the other half rather than the whole thing again.
+      required: [met, unmet, notes]
+      properties:
+        met:
+          type: array
+          items: { type: string }
+          description: Requirement ids this answer genuinely supplies.
+        unmet:
+          type: array
+          items: { type: string }
+          description: Requirement ids still outstanding.
+        notes:
+          type: object
+          additionalProperties: { type: string }
+          description: >
+            requirementId -> a short clause naming what's still missing,
+            written so it can be read back to the submitter as-is.
+
+    TeamQuestionCounts:
+      type: object
+      description: >
+        How many questions this team asks at all (`catalog`), how many this
+        request type actually triggers (`relevant`), and how many are on
+        record (`answered`). `catalog` exists so a 56-question team showing
+        one row reads as "55 do not apply here", not as data loss.
+      required: [catalog, relevant, answered]
+      properties:
+        catalog: { type: integer, minimum: 0 }
+        relevant: { type: integer, minimum: 0 }
+        answered: { type: integer, minimum: 0 }
+
+    TriggeredTeam:
+      type: object
+      required: [teamId, teamName, engagement, riskTier, slaHours, matchedRuleIds, sourceTexts, questionCounts]
+      properties:
+        teamId: { type: string }
+        teamName: { type: string }
+        engagement:
+          type: string
+          enum: [approver, informed]
+        riskTier:
+          type: string
+          enum: [LOW, MED, HIGH]
+        slaHours: { type: integer }
+        matchedRuleIds:
+          type: array
+          items: { type: string }
+        sourceTexts:
+          type: array
+          items: { type: string }
+          description: >
+            The published rule text that justifies this activation — shown to
+            the submitter so a routing decision is never unexplained.
+        questionCounts: { $ref: "#/components/schemas/TeamQuestionCounts" }
+
+    RuledOutTeam:
+      type: object
+      required: [teamId, teamName]
+      properties:
+        teamId: { type: string }
+        teamName: { type: string }
+
+    UndecidedTeam:
+      type: object
+      required: [teamId, teamName, pendingFields]
+      properties:
+        teamId: { type: string }
+        teamName: { type: string }
+        pendingFields:
+          type: array
+          items: { type: string }
+          description: The question ids still capable of settling this team.
+
+    Routing:
+      type: object
+      required: [triggered, ruledOut, undecided, complete]
+      properties:
+        triggered:
+          type: array
+          items: { $ref: "#/components/schemas/TriggeredTeam" }
+        ruledOut:
+          type: array
+          items: { $ref: "#/components/schemas/RuledOutTeam" }
+        undecided:
+          type: array
+          items: { $ref: "#/components/schemas/UndecidedTeam" }
+        complete:
+          type: boolean
+          description: >
+            True when no team is undecided. At that instant no further answer
+            can change the triggered set — the interview may stop.
+
+    SkippedQuestion:
+      type: object
+      required: [questionId, text, skipReason]
+      properties:
+        questionId: { type: string }
+        text: { type: string }
+        skipReason: { $ref: "#/components/schemas/SkipReason" }
+
+    Progress:
+      type: object
+      required: [asked, remaining, skipped, teamsDecided, teamsTotal]
+      properties:
+        asked: { type: integer }
+        remaining: { type: integer }
+        skipped: { type: integer }
+        teamsDecided: { type: integer }
+        teamsTotal: { type: integer }
+
+    TeamQuestion:
+      type: object
+      required: [questionId, text, type, required, options, appliesToTeams, kind, existingAnswer]
+      properties:
+        questionId: { type: string }
+        text: { type: string }
+        type: { $ref: "#/components/schemas/QuestionType" }
+        required: { type: boolean }
+        options:
+          type: array
+          items: { type: string }
+        kind:
+          type: string
+          enum: [artifact, question, field, conditional, note]
+          description: >
+            What this row in a team's questionnaire actually is. The source
+            workbook does not say; the seed pipeline classifies it. These are
+            not interchangeable. `artifact` asks the submitter to attach a
+            document and is answered by the artifact matcher — pointing fact
+            extraction at one records the requirement echoed back as its own
+            answer. `question` is an assessment question with an answer.
+            `field` is a reference value (a name, an email, an APM number) and
+            carries `group`, so a client can render a whole card as one form
+            instead of one conversational turn per field. `conditional` is a
+            follow-up gated on an earlier answer and is simply absent until
+            that answer makes it relevant. `note` is not an ask and is never
+            returned.
+        group:
+          type: string
+          nullable: true
+          description: >
+            Which form block a `field` belongs to — "Business Owner",
+            "Information Security Contact". Null for every other kind.
+        helpText:
+          type: string
+          nullable: true
+          description: What the reviewing team is looking for, and where to find it.
+        defaultValue:
+          type: string
+          nullable: true
+          description: >
+            A suggested answer for a value the submitter cannot have yet — the
+            GOV Number is assigned by the governance hub. Same contract as
+            Question.defaultValue: pre-fill an empty field with it, let the
+            submitter overwrite it, and record nothing until they submit.
+        editorialNote:
+          type: string
+          nullable: true
+          description: >
+            The workbook author's note to themselves, lifted out of the
+            question text so a client renders it as an aside, not as the ask.
+        conversationalText:
+          type: string
+          nullable: true
+          description: >
+            The question rewritten so a person can read it, WITHOUT changing
+            what it asks. Same contract as Question.conversationalText: it is
+            additive and never replaces `text`. Team questions are lifted
+            verbatim out of a governance workbook and are the ones most in
+            need of a rewrite, which is precisely why the literal wording has
+            to travel with it — the submitter has to be able to check the
+            friendly sentence against the question the reviewing team actually
+            asked. Null when no rewrite exists — fall back to `text`.
+        appliesToTeams:
+          type: array
+          items: { type: string }
+          description: >
+            Every triggered team that asks this question. One answer counts for
+            all of them — the submitter answers it once.
+        existingAnswer:
+          allOf: [{ $ref: "#/components/schemas/Answer" }]
+          nullable: true
+
+    AgentState:
+      type: object
+      description: >
+        The complete submitter-visible world, and a direct projection of the
+        checkpointed graph state. Returned by every state-changing operation.
+      required: [phase, currentQuestion, answers, routing, skipped, progress, teamQuestions, documents, ticketId]
+      properties:
+        phase: { $ref: "#/components/schemas/Phase" }
+        currentQuestion:
+          allOf: [{ $ref: "#/components/schemas/Question" }]
+          nullable: true
+          description: Null at `SEAL` and `DISPATCHED`.
+        answers:
+          type: array
+          items: { $ref: "#/components/schemas/Answer" }
+        routing: { $ref: "#/components/schemas/Routing" }
+        skipped:
+          type: array
+          items: { $ref: "#/components/schemas/SkippedQuestion" }
+        progress: { $ref: "#/components/schemas/Progress" }
+        teamQuestions:
+          type: array
+          items: { $ref: "#/components/schemas/TeamQuestion" }
+          description: Empty until `routing.complete` is true.
+        documents:
+          type: array
+          items: { $ref: "#/components/schemas/Document" }
+          description: >
+            Every file uploaded on this submission. Carried in state (not only
+            in the upload response) so a reload still shows what was attached,
+            and so an answer's `documentIds` resolve to filenames.
+        ticketId:
+          type: string
+          nullable: true
+
+    AiSettings:
+      type: object
+      description: >-
+        Provider state as the UI is allowed to see it. Contains no credential —
+        only `apiKeySet` and a four-character `apiKeyHint`.
+      required: [provider, providers, azure, gemini]
+      properties:
+        provider: { type: string, enum: [stub, azure_openai, gemini] }
+        providers:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              label: { type: string }
+              configured: { type: boolean }
+              description: { type: string }
+        azure:
+          type: object
+          properties:
+            apiKeySet: { type: boolean }
+            apiKeyHint: { type: string, nullable: true }
+            endpoint: { type: string }
+            deployment: { type: string }
+            apiVersion: { type: string }
+        gemini:
+          type: object
+          properties:
+            apiKeySet: { type: boolean }
+            apiKeyHint: { type: string, nullable: true }
+            model: { type: string }
+
+    ResetResult:
+      type: object
+      required: [scope, deleted]
+      properties:
+        scope:
+          type: string
+          enum: [submissions, reviews]
+        deleted:
+          type: object
+          additionalProperties: { type: integer }
+          description: Rows removed per table, plus graph_checkpoints / uploaded_files.
+
+    StateEnvelope:
+      type: object
+      required: [state]
+      properties:
+        state: { $ref: "#/components/schemas/AgentState" }
+
+    SessionCreateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+          description: >-
+            What the submitter calls this request. Optional, and stored on the
+            SERVER rather than only in the client, because it is the one handle
+            a reviewer has for telling two requests apart — without it the
+            review queue falls back to the request type, so every Software
+            Vendor Renewal reads identically and only the ticket number
+            distinguishes them. Sending it with an existing `sessionId`
+            renames that submission; an empty value never clears a name.
+        sessionId:
+          type: string
+          nullable: true
+          description: Supply to resume; omit to start a new submission.
+
+    SessionCreated:
+      type: object
+      required: [sessionId, submissionId, workspace, state]
+      properties:
+        sessionId: { type: string }
+        submissionId: { type: string }
+        workspace: { $ref: "#/components/schemas/WorkspaceIdentity" }
+        state: { $ref: "#/components/schemas/AgentState" }
+
+    SessionView:
+      type: object
+      required: [sessionId, submissionId, workspace, status, state]
+      properties:
+        sessionId: { type: string }
+        submissionId: { type: string }
+        workspace: { $ref: "#/components/schemas/WorkspaceIdentity" }
+        status:
+          type: string
+          description: Derived at response time, never stored.
+          enum: [active, sealed, dispatched, discarded]
+        state: { $ref: "#/components/schemas/AgentState" }
+
+    WorkspaceIdentity:
+      type: object
+      description: Backend-owned identity and channel labels for the active workflow.
+      required: [assistantName, assistantDescription, assistantAvatar, channels]
+      properties:
+        assistantName: { type: string }
+        assistantDescription: { type: string }
+        assistantAvatar: { type: string }
+        channels:
+          type: object
+          required: [INTAKE, CONFIRM_INTAKE, TEAM_QUESTIONS, SEAL, DISPATCHED]
+          properties:
+            INTAKE: { type: string }
+            CONFIRM_INTAKE: { type: string }
+            TEAM_QUESTIONS: { type: string }
+            SEAL: { type: string }
+            DISPATCHED: { type: string }
+
+    AnswerBatchRequest:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          type: array
+          minItems: 1
+          maxItems: 40
+          items: { $ref: "#/components/schemas/AnswerRequest" }
+
+    AnswerRequest:
+      type: object
+      required: [questionId]
+      properties:
+        questionId: { type: string }
+        notApplicable:
+          type: boolean
+          default: false
+          description: >
+            The submitter states this question does not apply to their
+            submission. Records an answer with source `not_applicable` and an
+            empty value, closing the question.
+
+
+            A separate flag rather than just a blank `value`, because a blank
+            value already means the opposite: rejecting a machine prefill
+            writes one precisely so the question re-opens and gets asked
+            directly. `value` is ignored when this is true.
+        value:
+          description: Type follows the question's `type`.
+          nullable: true
+        source:
+          type: string
+          enum: [ai_suggested_accepted, ai_suggested_edited]
+          nullable: true
+          description: >
+            Set only when the submitter is sending an answer the assistant
+            drafted for them, so the record can tell agreeing with a
+            suggestion apart from composing the answer independently. Omitted
+            for every ordinary answer, which records as `typed`.
+
+
+            Deliberately narrower than the full source vocabulary: a client
+            must never be able to declare an answer `confirmed`,
+            `doc_extracted` or `cascaded`, because those describe how the
+            SYSTEM obtained a value and asserting one would let any answer
+            launder itself as document-derived. Anything else is rejected.
+
+    ChatHistoryTurn:
+      type: object
+      required: [role, content]
+      properties:
+        role:
+          type: string
+          enum: [ai, user]
+        content: { type: string }
+
+    ChatRequest:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+        history:
+          type: array
+          items: { $ref: "#/components/schemas/ChatHistoryTurn" }
+
+    AnswerDraft:
+      type: object
+      description: >
+        An answer the assistant PROPOSED, for the submitter to edit or send.
+        Never an answer of record on its own — it becomes one only when the
+        submitter sends it, through the ordinary answer endpoint, carrying an
+        `ai_suggested_accepted` or `ai_suggested_edited` source so the file
+        records that they agreed to it rather than wrote it.
+
+        Offered only after the assistant has already tried twice to explain
+        the question, and only for questions it is permitted to guess at —
+        never for a routing question or one whose wording marks it as
+        compliance, privacy or security load-bearing. Those get a narrowing
+        question instead, so the submitter is the one who asserts the answer.
+      required: [questionId, value, displayValue]
+      properties:
+        questionId: { type: string }
+        value:
+          description: Validated against the question's own type and options before being offered.
+        displayValue:
+          type: string
+          description: The value rendered for display — a joined list, a stringified boolean.
+        rationale:
+          type: string
+          description: One short clause naming what the draft was built from.
+
+    ChatResult:
+      type: object
+      required: [reply, captured, state]
+      properties:
+        reply: { type: string }
+        captured:
+          type: array
+          items: { $ref: "#/components/schemas/Answer" }
+          description: What this one turn captured; already applied to `state`.
+        draft:
+          allOf: [{ $ref: "#/components/schemas/AnswerDraft" }]
+          nullable: true
+          description: >
+            Present only on the turn it was offered, and absent on every other
+            turn — a client that reloads never finds a stale draft card.
+        state: { $ref: "#/components/schemas/AgentState" }
+
+    Document:
+      type: object
+      required: [documentId, filename, docType, uploadedAt, extractionStatus]
+      properties:
+        documentId: { type: string }
+        filename: { type: string }
+        docType:
+          type: string
+          enum: [docx, pptx, pdf]
+        uploadedAt:
+          type: string
+          format: date-time
+        extractionStatus:
+          type: string
+          enum: [pending, complete, failed]
+        relevance:
+          allOf: [{ $ref: "#/components/schemas/DocumentRelevance" }]
+          nullable: true
+          description: >
+            Whether this upload looks like part of a governance request.
+
+
+            ADVISORY, and deliberately so. Nothing blocks, deletes or re-routes
+            on this verdict — the submitter is shown it, asked to confirm, and
+            may proceed with the document exactly as uploaded.
+
+
+            `null` means the check did not run (no model configured, an empty
+            or unreadable document, or a failed call) and is NOT a judgement
+            that the document is fine. Clients must render nothing in that
+            case rather than treating absence as approval.
+
+    DocumentRelevance:
+      type: object
+      required: [relevant]
+      description: >
+        A model's read on whether a document belongs to a governance request.
+        It answers a different question from extraction: a document that yields
+        no NEW answers may be perfectly relevant and merely redundant, so this
+        is never inferred from the extraction result.
+      properties:
+        relevant:
+          type: boolean
+          description: >
+            False only when the document is about something else entirely.
+            Sparse, short or early-draft business documents are relevant.
+        reason:
+          type: string
+          description: >
+            One short sentence naming what the document appears to be, written
+            to be shown to the submitter.
+
+    DiscardDocumentsRequest:
+      type: object
+      required: [documentIds]
+      properties:
+        documentIds:
+          type: array
+          items: { type: string }
+          description: Uploads to remove. Unknown ids are ignored.
+
+    DocumentUploadResult:
+      type: object
+      required: [documents, state]
+      properties:
+        documents:
+          type: array
+          items: { $ref: "#/components/schemas/Document" }
+        state: { $ref: "#/components/schemas/AgentState" }
+
+    ConfirmRequest:
+      type: object
+      required: [questionIds]
+      properties:
+        questionIds:
+          type: array
+          minItems: 1
+          maxItems: 600
+          description: >
+            The prefilled questions to accept. No tighter bound than the size
+            of the bank: the point of this endpoint is "accept the 52 sitting
+            above 90%", and splitting one human decision across two requests
+            would buy nothing.
+          items: { type: string }
+
+    IngestFileProgress:
+      type: object
+      required: [filename, docType, stage, passesDone, captured]
+      properties:
+        filename: { type: string }
+        docType: { type: string }
+        stage:
+          type: string
+          enum: [queued, reading_text, extracting, done, failed]
+        characters:
+          type: integer
+          nullable: true
+          description: >
+            Characters of text parsed out of this file. `null` until parsing
+            has finished. Zero is a real answer, not a missing one — a scanned
+            PDF with no text layer — and is why extraction found nothing in a
+            file the submitter expected to work.
+        passesDone:
+          type: integer
+          description: Batched model calls completed for this file.
+        passesTotal:
+          type: integer
+          nullable: true
+          description: >
+            Batched model calls planned for this file. `null` until the bank
+            has been sized, which is why the bar is indeterminate for the
+            first moment of a file and determinate afterwards.
+        captured:
+          type: integer
+          description: Answers this file pre-filled, set once it is finished.
+
+    IngestMatchingProgress:
+      type: object
+      required: [documents, documentsDone, questions]
+      properties:
+        documents:
+          type: integer
+          description: >
+            EVERY retained document, not only the files just uploaded — a deck
+            from earlier in the session is re-examined against team questions
+            that did not exist when it landed.
+        documentsDone: { type: integer }
+        questions:
+          type: integer
+          description: Outstanding artifact + assessment questions being swept.
+
+    IngestProgress:
+      type: object
+      required: [active, stage, startedAt, fileIndex, fileCount, captured, files]
+      properties:
+        active:
+          type: boolean
+          description: >
+            False once the upload has returned or failed. A client polling on
+            this must stop when it goes false, including on failure — that is
+            what distinguishes a finished run from a hung one.
+        stage:
+          type: string
+          enum: [reading_text, extracting, matching, done]
+        startedAt: { type: string, format: date-time }
+        fileIndex:
+          type: integer
+          description: Index into `files` of the one currently being worked on.
+        fileCount: { type: integer }
+        captured:
+          type: integer
+          description: Answers pre-filled so far across every file in this run.
+        files:
+          type: array
+          items: { $ref: "#/components/schemas/IngestFileProgress" }
+        matching:
+          allOf: [{ $ref: "#/components/schemas/IngestMatchingProgress" }]
+          nullable: true
+          description: >
+            Present only once the cross-document sweep starts, which happens
+            only when routing has completed and questions remain outstanding.
+
+    Reaction:
+      type: object
+      required: [text]
+      description: >
+        What the assistant says back about an answer just recorded. Empty is a
+        normal, expected value — see `GET /sessions/{sessionId}/reaction` for
+        every case that produces one — and the client falls back to its own
+        deterministic line, which is the behaviour the product shipped with.
+      properties:
+        text:
+          type: string
+          description: >
+            One sentence, under about 160 characters, or "". Never asks or
+            previews the next question (that is rendered separately, directly
+            below it) and never claims a routing consequence — the composer is
+            not given the trigger rules and cannot know them.
+          example: "Got it, that's a no."
+
+    TurnProgress:
+      type: object
+      required: [stage, label, startedAt]
+      description: >
+        The state of one chat turn while it is running. Deliberately has no
+        `active` flag and no terminal stage: the record exists only while work
+        is in flight, so "finished" is expressed by the whole response being
+        `null`, not by a stage that lingers.
+      properties:
+        stage:
+          type: string
+          enum: [reading, checking, writing, reviewing, saving, routing, matching]
+          description: >
+            The job running RIGHT NOW, each mapping to real work rather than to
+            a position in an animation.
+
+            `reading` — the extraction call is in flight, pulling answers out
+            of the submitter's message.
+
+            `checking` — the extracted answers are being validated against each
+            question's real type and options, and judged for relevance.
+
+            `writing` — the reply is being composed.
+
+            `reviewing` — the composed reply is being re-read, or a rewrite is
+            running. This stage is absent from turns where neither happened.
+
+            The three below belong to `POST /answer` rather than to `/chat`,
+            which reported nothing before them — leaving the longest wait in
+            the flow, the answer that completes intake, looking like a hang.
+
+            `saving` — the answer is being recorded and judged for relevance.
+
+            `routing` — routing is being re-derived and each triggered team's
+            questionnaire built.
+
+            `matching` — uploaded documents are being swept against what the
+            triggered teams ask for.
+        label:
+          type: string
+          description: >
+            The submitter-facing line for this stage, authored server-side.
+            Clients render it as given and do not keep their own copy of the
+            wording, so re-phrasing a stage — or adding one — does not require
+            a client change, and an unrecognised `stage` still arrives with a
+            sentence a person can read.
+        startedAt:
+          type: string
+          format: date-time
+          description: >
+            When THIS STAGE began — not when the turn began. What is worth
+            showing is how long the current job has been running, and a stage
+            that has been running a long time should look like one.
+
+    TeamRecord:
+      type: object
+      required: [teamId, recordId, status, slaStartAt]
+      properties:
+        teamId: { type: string }
+        recordId: { type: string }
+        status:
+          type: string
+          enum: [in_review]
+        slaStartAt:
+          type: string
+          format: date-time
+          description: Identical across every record in one dispatch.
+
+    DispatchResult:
+      type: object
+      required: [ticketId, dispatchedAt, teamRecords, state]
+      properties:
+        ticketId: { type: string }
+        dispatchedAt:
+          type: string
+          format: date-time
+        teamRecords:
+          type: array
+          items: { $ref: "#/components/schemas/TeamRecord" }
+        state: { $ref: "#/components/schemas/AgentState" }
+
+    TeamStatus:
+      type: object
+      required: [teamId, status]
+      properties:
+        teamId: { type: string }
+        teamName:
+          type: string
+          description: >-
+            Present on the response itself. This screen used to resolve names
+            from a browser-local session record, so a submission raised
+            anywhere else rendered raw team ids down the page.
+        engagement:
+          type: string
+          enum: [approver, informed]
+        slaHours: { type: integer }
+        status:
+          type: string
+          enum: [in_review, clarification_requested, approved, rejected, conditions, informed]
+          description: >-
+            `informed` is a real status, not a missing one: the team is
+            notified and never asked, so it never reaches a decision.
+
+
+            It used to report as `in_review` and stay there permanently, which
+            also meant `overallStatus` never left `in_review` — a request with
+            every approver signed off still read as pending because teams that
+            were never going to decide had not. `overallStatus` is now computed
+            over the DECIDING teams only.
+        state:
+          type: string
+          nullable: true
+          description: Durable reviewer workflow state; clients display stateLabel.
+        stateLabel:
+          type: string
+          description: Plain-language live status for the submitter.
+        clockState:
+          type: string
+          enum: [running, paused, stopped, "off"]
+        sla:
+          allOf: [{ $ref: "#/components/schemas/SlaSnapshot" }]
+          nullable: true
+        decisionRationale:
+          type: string
+          nullable: true
+        decidedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    SlaSnapshot:
+      type: object
+      required:
+        [applies, slaHours, slaDays, status, elapsedSeconds, elapsedDays,
+         usedPct, pausedSeconds, pausedDays, isPaused, accruing]
+      properties:
+        applies: { type: boolean }
+        slaHours: { type: integer }
+        slaDays: { type: integer }
+        startedAt:
+          type: string
+          format: date-time
+          nullable: true
+        dueAt:
+          type: string
+          format: date-time
+          nullable: true
+        status: { type: string }
+        elapsedSeconds: { type: number }
+        elapsedDays: { type: number }
+        remainingSeconds:
+          type: number
+          nullable: true
+        remainingDays:
+          type: number
+          nullable: true
+        usedPct: { type: integer }
+        # Attribution only. The clock is NOT stopped for this time -- nothing
+        # pauses a dispatched request -- but who held it and for how long is
+        # still recorded and reported.
+        pausedSeconds: { type: number }
+        pausedDays: { type: number }
+        # Always false: once a request is dispatched its clock runs to the
+        # decision regardless of clarifications, holds or meetings.
+        isPaused: { type: boolean }
+        # Whether elapsed is advancing at this moment. Elapsed is business
+        # time, so this is false on weekends and holidays, and once the team
+        # has stopped. A live on-screen counter ticks only while it is true.
+        accruing: { type: boolean }
+        stoppedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    RequestSla:
+      type: object
+      required: [status, usedPct, isPaused, totalTeams, activeTeams, pausedTeams, decidedTeams]
+      properties:
+        status: { type: string }
+        startedAt:
+          type: string
+          format: date-time
+          nullable: true
+        dueAt:
+          type: string
+          format: date-time
+          nullable: true
+        remainingDays:
+          type: number
+          nullable: true
+        usedPct: { type: integer }
+        isPaused: { type: boolean }
+        totalTeams: { type: integer }
+        activeTeams: { type: integer }
+        pausedTeams: { type: integer }
+        decidedTeams: { type: integer }
+        criticalTeamId:
+          type: string
+          nullable: true
+        criticalTeamName:
+          type: string
+          nullable: true
+
+    RenameSubmissionRequest:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: The name the submitter chose. Wins over any auto-generated one.
+
+    SubmissionStatus:
+      type: object
+      required: [submissionId, overallStatus, teams]
+      properties:
+        submissionId: { type: string }
+        title:
+          type: string
+          nullable: true
+          description: >
+            What this request is CALLED — at most a few words, written from the
+            uploaded documents and overridable by the submitter.
+
+
+            Null until a document has been read and nobody has named it by
+            hand. A name a person set is never overwritten by a later upload.
+        ticketId:
+          type: string
+          nullable: true
+        overallStatus:
+          type: string
+          enum: [in_progress, in_review, decided, discarded]
+        requestSla:
+          allOf: [{ $ref: "#/components/schemas/RequestSla" }]
+          nullable: true
+        teams:
+          type: array
+          items: { $ref: "#/components/schemas/TeamStatus" }
+        meeting:
+          allOf: [{ $ref: "#/components/schemas/ReviewMeeting" }]
+          nullable: true
+          description: >
+            The live review meeting on this request, or null if nobody has
+            asked for one. Read-only to the submitter: they neither call it
+            nor minute it, but it is time booked in their project and the
+            minutes are the record of what governance decided.
+        assignedLead:
+          allOf: [{ $ref: "#/components/schemas/AssignedLead" }]
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the request was opened.
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: >
+            When anything last HAPPENED to this request — the newest of: an
+            answer written or rewritten, an audit entry (dispatch, rename,
+            a reviewer decision, a Task Force action), or the creation time
+            as the floor.
+
+
+            There is no `updated_at` column on `submissions`, so this is
+            derived per read rather than stored. It is deliberately NOT
+            `last_resumed_at`: re-opening a request to look at it is not a
+            change to it, and a list ordered or labelled by "updated" that
+            moves when someone merely reads a row is lying to the reader.
+
+    AssignedLead:
+      type: object
+      description: >
+        The Task Force Lead assigned to this request, as much as a submitter
+        needs to know and no more — deliberately narrower than the Lead's own
+        request-detail payload, which carries assignment rules and internal
+        working detail a submitter neither reads nor acts on.
+      required: [leadName, groupName, assignedAt]
+      properties:
+        leadName: { type: string }
+        groupName: { type: string }
+        assignedAt: { type: string, format: date-time }
+
+    ReviewMeeting:
+      type: object
+      description: >
+        The one live governance review meeting a request can have, at whatever
+        stage it has reached. The same object is read by all three roles —
+        Task Force Lead, reviewing team and submitter — because a meeting is
+        one shared appointment and three views of it that could disagree about
+        the date is the problem a tracked meeting exists to solve. Who may
+        CHANGE it still differs and is enforced per endpoint.
+
+
+        Lifecycle: `requested` (a reviewing team asked and said why, no date
+        yet) → `scheduled` (the Task Force Lead set a type and a date) →
+        `outcome_recorded` (minutes exist, typed or attached or both).
+      required: [meetingId, status]
+      properties:
+        meetingId: { type: string }
+        type:
+          type: string
+          nullable: true
+          description: Null while the meeting is only requested.
+        scheduledAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Null while the meeting is only requested.
+        status:
+          type: string
+          enum: [requested, scheduled, outcome_recorded]
+        requestedBy:
+          type: string
+          nullable: true
+          description: The reviewing team that asked for the meeting.
+        requestReason:
+          type: string
+          nullable: true
+        requestedAt:
+          type: string
+          format: date-time
+          nullable: true
+        outcomeSummary:
+          type: string
+          nullable: true
+          description: Minutes typed into the box, as opposed to attached.
+        attachmentName:
+          type: string
+          nullable: true
+        attachmentAvailable:
+          type: boolean
+          description: >
+            Whether the named file can actually be retrieved, as opposed to a
+            name recorded with no file behind it. Gates the download so a
+            client never offers one that can only 404.
+        minutesRecordedAt:
+          type: string
+          format: date-time
+          nullable: true
+        attendeeTeams:
+          type: array
+          items: { type: string }
+
+    ClarificationAnswer:
+      type: object
+      properties:
+        value:
+          nullable: true
+        provenance:
+          type: string
+          nullable: true
+
+    AnswerClarificationRequest:
+      type: object
+      required: [answer]
+      properties:
+        answer: { $ref: "#/components/schemas/ClarificationAnswer" }
+
+    Clarification:
+      type: object
+      required: [clarificationId, askedBy, question, dedupedTeams, status]
+      properties:
+        clarificationId: { type: string }
+        askedBy:
+          type: string
+          description: >-
+            The actor id of record — a reviewer's actorId or a team id
+            depending on which path raised it. NOT for display: it reached a
+            submitter's screen as "REVIEWER:PROCUREMENT", which is a database
+            key shown to someone being asked a question by a colleague.
+        askedByName:
+          type: string
+          nullable: true
+          description: The person. Resolved from the account directory.
+        askedByTeam:
+          type: string
+          nullable: true
+          description: The team they act for.
+        askedAt:
+          type: string
+          format: date-time
+          nullable: true
+        target:
+          type: string
+          enum: [submitter, tfl]
+          default: submitter
+        question: { type: string }
+        dedupedTeams:
+          type: array
+          items: { type: string }
+          description: Every team waiting on this one answer.
+        dedupedTeamNames:
+          type: array
+          items: { type: string }
+          description: >-
+            The same teams, readable. "Asked once, answered once" only
+            reassures if the submitter can see who it covers.
+        status:
+          type: string
+          enum: [requested, answered]
+        answer:
+          allOf: [{ $ref: "#/components/schemas/Answer" }]
+          nullable: true
+        answeredAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    AuditEntry:
+      type: object
+      required: [timestamp, actor, action]
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        actor: { type: string }
+        action: { type: string }
+        ruleVersion:
+          type: string
+          nullable: true
+        details:
+          type: object
+          additionalProperties: true
+          nullable: true

@@ -1,0 +1,256 @@
+html[data-design-variant="brand"],
+html[data-design-variant="eds"] {
+  --purple-950: #313133;
+  --purple-900: #37475a;
+  --purple-800: #005f87;
+  --purple-700: #0079c2;
+  --purple-600: #286ce2;
+  --purple-500: #286ce2;
+  --purple-100: #e1ebff;
+  --purple-50: #f4f8ff;
+  --ink: #313133;
+  --muted: #656565;
+  --line: #cccccc;
+  --canvas: #f7f7f7;
+  --white: #ffffff;
+  --green: #108c06;
+  --green-soft: #e9f6e8;
+  --amber: #b58700;
+  --amber-soft: #fff6d6;
+  --blue: #245aa6;
+  --blue-soft: #e1ebff;
+  --red: #d9144b;
+  --red-soft: #fde8ef;
+  --shadow: 0 10px 28px rgba(49, 49, 51, .1);
+}
+
+html[data-design-variant="brand"] body,
+html[data-design-variant="eds"] body {
+  color: #313133;
+  background: #f7f7f7;
+  font-family: ElevanceSans, Arial, Helvetica, sans-serif;
+}
+
+html[data-design-variant="brand"] :focus-visible,
+html[data-design-variant="eds"] :focus-visible {
+  outline: 3px solid rgba(40, 108, 226, .32);
+  outline-offset: 2px;
+}
+
+html[data-design-variant="brand"] :is(.dashboard-nav, .nav-rail, .review-nav, .review-rail),
+html[data-design-variant="eds"] :is(.dashboard-nav, .nav-rail, .review-nav, .review-rail) {
+  color: #ffffff;
+  background: #313133;
+}
+
+html[data-design-variant="brand"] :is(.dashboard-brand-mark, .brand-mark, .review-brand-mark),
+html[data-design-variant="eds"] :is(.dashboard-brand-mark, .brand-mark, .review-brand-mark) {
+  border-color: rgba(255, 255, 255, .24);
+  color: #ffffff;
+  background: #0079c2;
+  box-shadow: 0 8px 20px rgba(0, 121, 194, .26);
+}
+
+html[data-design-variant="brand"] :is(.dashboard-nav-link, .rail-link, .review-nav-link, .portal-switch),
+html[data-design-variant="eds"] :is(.dashboard-nav-link, .rail-link, .review-nav-link, .portal-switch) {
+  color: #eeeeee;
+}
+
+html[data-design-variant="brand"] :is(.dashboard-nav-link, .rail-link, .review-nav-link, .portal-switch):hover,
+html[data-design-variant="eds"] :is(.dashboard-nav-link, .rail-link, .review-nav-link, .portal-switch):hover {
+  color: #ffffff;
+  background: rgba(40, 108, 226, .2);
+}
+
+html[data-design-variant="brand"] :is(.dashboard-nav-link.active, .rail-link.active, .review-nav-link.active, .new-request-button),
+html[data-design-variant="eds"] :is(.dashboard-nav-link.active, .rail-link.active, .review-nav-link.active, .new-request-button) {
+  border-color: rgba(255, 255, 255, .2);
+  color: #ffffff;
+  background: #0079c2;
+}
+
+html[data-design-variant="brand"] :is(.dashboard-avatar, .reviewer-avatar, .avatar),
+html[data-design-variant="eds"] :is(.dashboard-avatar, .reviewer-avatar, .avatar) {
+  color: #003b5c;
+  background: #e1ebff;
+}
+
+html[data-design-variant="brand"] :is(.primary-action, .primary-button, .role-button.primary, .inline-action.primary, .confirm-decision, .send-button, .agent-form button, .chat-form button, .workspace-modal-footer button[type="submit"]),
+html[data-design-variant="eds"] :is(.primary-action, .primary-button, .role-button.primary, .inline-action.primary, .confirm-decision, .send-button, .agent-form button, .chat-form button, .workspace-modal-footer button[type="submit"]) {
+  border-color: #286ce2;
+  color: #ffffff;
+  background: #286ce2;
+}
+
+html[data-design-variant="brand"] :is(.primary-action, .primary-button, .role-button.primary, .inline-action.primary, .confirm-decision, .send-button, .agent-form button, .chat-form button, .workspace-modal-footer button[type="submit"]):hover,
+html[data-design-variant="eds"] :is(.primary-action, .primary-button, .role-button.primary, .inline-action.primary, .confirm-decision, .send-button, .agent-form button, .chat-form button, .workspace-modal-footer button[type="submit"]):hover {
+  border-color: #245aa6;
+  background: #245aa6;
+}
+
+html[data-design-variant="brand"] :is(.secondary-action, .secondary-button, .role-button, .inline-action, .drawer-close, .mobile-nav-button),
+html[data-design-variant="eds"] :is(.secondary-action, .secondary-button, .role-button, .inline-action, .drawer-close, .mobile-nav-button) {
+  border-color: #286ce2;
+  color: #245aa6;
+  background: #ffffff;
+}
+
+html[data-design-variant="brand"] :is(.section-kicker, .eyebrow, a:not([class]), .drawer-header small),
+html[data-design-variant="eds"] :is(.section-kicker, .eyebrow, a:not([class]), .drawer-header small) {
+  color: #286ce2;
+}
+
+html[data-design-variant="brand"] :is(.global-search, .compact-search, .agent-form, .chat-form, .field input, .field select, .field textarea, .composer):focus-within,
+html[data-design-variant="eds"] :is(.global-search, .compact-search, .agent-form, .chat-form, .field input, .field select, .field textarea, .composer):focus-within {
+  border-color: #286ce2;
+  box-shadow: 0 0 0 3px rgba(40, 108, 226, .13);
+}
+
+html[data-design-variant="brand"] :is(.portal-icon, .metric-icon.purple, .role-metric > span:first-child, .agent-heading > span, .agent-message > span, .chat-panel-header > span, .admin-banner > span),
+html[data-design-variant="eds"] :is(.portal-icon, .metric-icon.purple, .role-metric > span:first-child, .agent-heading > span, .agent-message > span, .chat-panel-header > span, .admin-banner > span) {
+  color: #245aa6;
+  background: #e1ebff;
+}
+
+html[data-design-variant="brand"] :is(.scope-switch button.active, .review-tabs button.active, .workbench-tabs button.active),
+html[data-design-variant="eds"] :is(.scope-switch button.active, .review-tabs button.active, .workbench-tabs button.active) {
+  color: #245aa6;
+}
+
+html[data-design-variant="brand"] :is(.progress-track i, .overall-track i, .review-progress-track i),
+html[data-design-variant="eds"] :is(.progress-track i, .overall-track i, .review-progress-track i) {
+  background: #286ce2;
+}
+
+html[data-design-variant="brand"] :is(.progress-track > span, .summary-card .mini-progress span, .review-overview-progress > div i, .summary-progress i, .team-load-track i),
+html[data-design-variant="eds"] :is(.progress-track > span, .summary-card .mini-progress span, .review-overview-progress > div i, .summary-progress i, .team-load-track i) {
+  background: #245aa6;
+}
+
+html[data-design-variant="brand"] .chart-row i,
+html[data-design-variant="eds"] .chart-row i {
+  background: #245aa6;
+}
+
+html[data-design-variant="brand"] :is(.chat-launcher, .review-chat-fab),
+html[data-design-variant="eds"] :is(.chat-launcher, .review-chat-fab) {
+  color: #ffffff;
+  background: #0079c2;
+  box-shadow: 0 12px 30px rgba(0, 121, 194, .28);
+}
+
+html[data-design-variant="brand"] :is(.guide-avatar, .agent-console-icon),
+html[data-design-variant="eds"] :is(.guide-avatar, .agent-console-icon) {
+  color: #ffffff;
+  background: #0079c2;
+  box-shadow: 0 8px 20px rgba(0, 121, 194, .24);
+}
+
+html[data-design-variant="brand"] :is(.review-header, .routing-card-header, .agent-brief-card),
+html[data-design-variant="eds"] :is(.review-header, .routing-card-header, .agent-brief-card) {
+  color: #ffffff;
+  background: #003b5c;
+}
+
+html[data-design-variant="brand"] .agent-brief-avatar,
+html[data-design-variant="eds"] .agent-brief-avatar {
+  color: #ffffff;
+  background: #0079c2;
+  box-shadow: 0 12px 28px rgba(0, 121, 194, .28);
+}
+
+html[data-design-variant="brand"] :is(.review-queue, .queue-header),
+html[data-design-variant="eds"] :is(.review-queue, .queue-header) {
+  color: #ffffff;
+  background: #37475a;
+}
+
+html[data-design-variant="brand"] :is(.upload-dropzone, .form-toggle, .notes-toggle, .readiness-action),
+html[data-design-variant="eds"] :is(.upload-dropzone, .form-toggle, .notes-toggle, .readiness-action) {
+  border-color: #286ce2;
+  color: #245aa6;
+  background: #f4f8ff;
+}
+
+html[data-design-variant="brand"] :is(.status-snapshot-action, .questionnaire-dedupe-summary strong, .assistant-bubble strong, .review-item strong, .routing-section strong),
+html[data-design-variant="eds"] :is(.status-snapshot-action, .questionnaire-dedupe-summary strong, .assistant-bubble strong, .review-item strong, .routing-section strong) {
+  color: #245aa6;
+}
+
+html[data-design-variant="brand"] :is(.approval-rail-step.active strong, .reviewer-route-heading span, .team-sla summary > small),
+html[data-design-variant="eds"] :is(.approval-rail-step.active strong, .reviewer-route-heading span, .team-sla summary > small) {
+  color: #245aa6;
+}
+
+html[data-design-variant="brand"] :is(.approval-rail-step.active .stage-icon, .timeline-step.active .timeline-marker),
+html[data-design-variant="eds"] :is(.approval-rail-step.active .stage-icon, .timeline-step.active .timeline-marker) {
+  border-color: #e1ebff;
+  color: #ffffff;
+  background: #286ce2;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+html[data-design-variant="brand"] :is(.approval-stage.active, .review-item.open, .team-role-chip),
+html[data-design-variant="eds"] :is(.approval-stage.active, .review-item.open, .team-role-chip) {
+  border-color: #286ce2;
+}
+
+html[data-design-variant="brand"] :is(.approval-stage.active .stage-panel-meta, .reviewer-route-heading, .queue-tag.role, .route-role, .answer-provenance.auto, .team-auto.auto),
+html[data-design-variant="eds"] :is(.approval-stage.active .stage-panel-meta, .reviewer-route-heading, .queue-tag.role, .route-role, .answer-provenance.auto, .team-auto.auto) {
+  color: #245aa6;
+  background: #e1ebff;
+}
+
+html[data-design-variant="brand"] .readiness-ring,
+html[data-design-variant="eds"] .readiness-ring {
+  background: #286ce2;
+}
+
+html[data-design-variant="brand"] :is(.agent-message.user p, .chat-message.user, .message.user .message-body, .assistant-bubble.user),
+html[data-design-variant="eds"] :is(.agent-message.user p, .chat-message.user, .message.user .message-body, .assistant-bubble.user) {
+  border-color: #286ce2;
+  color: #ffffff;
+  background: #286ce2;
+}
+
+html[data-design-variant="brand"] :is(.status-pill.good, .status-chip.green),
+html[data-design-variant="eds"] :is(.status-pill.good, .status-chip.green) { color: #108c06; background: #e9f6e8; }
+html[data-design-variant="brand"] :is(.status-pill.alert, .status-chip.amber),
+html[data-design-variant="eds"] :is(.status-pill.alert, .status-chip.amber) { color: #8c6900; background: #fff6d6; }
+html[data-design-variant="brand"] :is(.status-pill.danger, .status-chip.danger),
+html[data-design-variant="eds"] :is(.status-pill.danger, .status-chip.danger) { color: #d9144b; background: #fde8ef; }
+html[data-design-variant="brand"] :is(.status-pill.info, .status-chip.blue),
+html[data-design-variant="eds"] :is(.status-pill.info, .status-chip.blue) { color: #245aa6; background: #e1ebff; }
+
+.design-variant-switcher {
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border: 1px solid rgba(49, 49, 51, .22);
+  border-radius: 12px;
+  color: #313133;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 12px 32px rgba(49, 49, 51, .16);
+  font-family: Arial, Helvetica, sans-serif;
+  transform: translateX(-50%);
+  backdrop-filter: blur(10px);
+}
+
+.design-variant-label { display: grid; min-width: 75px; gap: 1px; padding: 0 7px; }
+.design-variant-label small { color: #656565; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.design-variant-label strong { font-size: 12px; }
+.design-variant-options { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: #eeeeee; }
+.design-variant-options button { min-height: 30px; padding: 0 10px; border: 0; border-radius: 6px; color: #656565; background: transparent; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.design-variant-options button:hover { color: #245aa6; background: #ffffff; }
+.design-variant-options button.active { color: #ffffff; background: #286ce2; box-shadow: 0 2px 6px rgba(36, 90, 166, .2); }
+
+@media (max-width: 640px) {
+  .design-variant-switcher { bottom: 8px; }
+  .design-variant-label { display: none; }
+  .design-variant-options button { padding-inline: 8px; }
+}

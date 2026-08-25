@@ -1,0 +1,530 @@
+/*
+ * Authored from visual observation of the supplied reference.
+ * No code, assets, fonts, or styles are imported from the archive.
+ *
+ * HYBRID CONTRACT: the shared section is color-only. Dimensions, layout,
+ * typography, radii, and motion remain exactly as defined by the base UI.
+ */
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) {
+  --purple-950: #0d244e;
+  --purple-900: #102857;
+  --purple-800: #1a3673;
+  --purple-700: #286ce2;
+  --purple-600: #286ce2;
+  --purple-500: #44b8f3;
+  --purple-100: #eaf3ff;
+  --purple-50: #f3f8fe;
+  --ink: #172544;
+  --muted: #5f6d80;
+  --line: #d9e2eb;
+  --canvas: #f3f6f9;
+  --white: #ffffff;
+  --green: #147857;
+  --green-soft: #e7f6ef;
+  --amber: #94610b;
+  --amber-soft: #fff4dc;
+  --blue: #286ce2;
+  --blue-soft: #eaf3ff;
+  --red: #b93b55;
+  --red-soft: #fff0f3;
+  --shadow: 0 10px 28px rgba(23, 37, 68, .08);
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"])[data-govhub-workspace="submitter"],
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"])[data-govhub-workspace="reviewer"] {
+  --shadow: 0 18px 48px rgba(23, 37, 68, .14);
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) body {
+  color: #172544;
+  background: #f3f6f9;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :focus-visible {
+  outline-color: rgba(68, 184, 243, .72);
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.dashboard-nav, .nav-rail, .review-nav, .review-rail) {
+  color: #ffffff;
+  background: #102857;
+  border-color: rgba(255, 255, 255, .1);
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.dashboard-brand-mark, .brand-mark, .review-brand-mark) {
+  color: #ffffff;
+  background: #286ce2;
+  border-color: rgba(255, 255, 255, .26);
+  box-shadow: 0 8px 20px rgba(40, 108, 226, .24);
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.dashboard-brand small, .sidebar-brand-copy span, .sidebar-brand-copy small, .review-brand small, .system-state small, .request-metrics span, .sidebar-section-heading) {
+  color: #9fb0c7;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.dashboard-nav-link, .rail-link, .review-nav-link, .portal-switch, .sidebar-utility, .profile-button, .reviewer-profile, .dashboard-profile) {
+  color: #c9d5e4;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.dashboard-nav-link, .rail-link, .review-nav-link, .portal-switch, .sidebar-utility, .profile-button, .reviewer-profile, .dashboard-profile):hover {
+  color: #ffffff;
+  background: rgba(68, 184, 243, .13);
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.dashboard-nav-link.active, .rail-link.active, .review-nav-link.active, .new-request-button) {
+  color: #ffffff;
+  background: #286ce2;
+  border-color: rgba(255, 255, 255, .18);
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.dashboard-avatar, .reviewer-avatar, .avatar) {
+  color: #102857;
+  background: #d8f2ff;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.dashboard-profile-menu, .profile-menu, .reviewer-profile-menu) {
+  color: #dce6f1;
+  background: #0d244e;
+  border-color: #35517e;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.command-header, .topbar, .agent-dashboard-header) {
+  background: rgba(255, 255, 255, .98);
+  border-color: #d9e2eb;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.global-search, .compact-search, .compact-select, .queue-search, .composer, .agent-form, .chat-form, .field input, .field select, .field textarea, .form-picker, .form-select-trigger, .note-editor textarea, #decision-reason) {
+  color: #172544;
+  background: #ffffff;
+  border-color: #c5d2df;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.global-search, .compact-search, .queue-search, .composer, .agent-form, .chat-form, .field input, .field select, .field textarea):focus-within {
+  border-color: #286ce2;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.primary-action, .primary-button, .role-button.primary, .inline-action.primary, .confirm-decision, .send-button, .agent-form button, .chat-form button, .workspace-modal-footer button[type="submit"]) {
+  color: #ffffff;
+  background: #286ce2;
+  border-color: #286ce2;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.primary-action, .primary-button, .role-button.primary, .inline-action.primary, .confirm-decision, .send-button, .agent-form button, .chat-form button):hover {
+  background: #1a5bc7;
+  border-color: #1a5bc7;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.secondary-action, .secondary-button, .role-button, .inline-action, .filter-button, .clear-filters, .readiness-action, .save-note, .drawer-close, .dialog-close, .mobile-nav-button, .form-toggle, .notes-toggle) {
+  color: #1a3673;
+  background: #ffffff;
+  border-color: #9bbce3;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.section-kicker, .eyebrow, .request-heading-topline, .drawer-header small, a:not([class])) {
+  color: #286ce2;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.command-card, .portal-card, .metric-grid > button, .role-card, .role-metric, .dashboard-card, .dashboard-kpi, .progress-card, .sla-card, .priority-card, .team-health-card, .activity-pulse-card, .decision-readiness-card, .status-panel, .status-snapshot, .request-fact, .config-block, .agent-card, .chat-panel, .workspace-dialog, .decision-dialog, .review-detail, .review-note-pane, .workbench-pane, .approval-stage, .stage-event-list, .reviewer-route-group, .routing-card, .review-item, .evidence-card, .summary-card, .overview-disclosure, .review-section-card) {
+  color: #172544;
+  background: #ffffff;
+  border-color: #d9e2eb;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.portal-card, .metric-grid > button, .role-metric, .work-item, .data-table tbody tr, .admin-list button):hover {
+  background: #f3f8fe;
+  border-color: #9bbce3;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.portal-icon, .metric-icon.purple, .role-metric > span:first-child, .kpi-icon.purple, .work-type, .agent-heading > span, .agent-message > span, .chat-panel-header > span, .admin-banner > span, .agent-console-icon) {
+  color: #286ce2;
+  background: #eaf3ff;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.metric-icon.blue, .role-metric.info > span:first-child, .portal-card.reviewer .portal-icon) {
+  color: #1a5bc7;
+  background: #eaf3ff;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.metric-icon.green, .status-pill.good, .status-chip.green) {
+  color: #147857;
+  background: #e7f6ef;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.metric-icon.amber, .role-metric.alert > span:first-child, .status-pill.alert, .status-chip.amber) {
+  color: #94610b;
+  background: #fff4dc;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.role-metric.danger > span:first-child, .status-pill.danger, .status-chip.danger) {
+  color: #b93b55;
+  background: #fff0f3;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.status-pill.info, .status-chip.blue, .work-tag.clarification, .queue-tag.role, .route-role, .answer-provenance.auto, .team-auto.auto, .reviewer-route-heading, .stage-panel-meta) {
+  color: #1a5bc7;
+  background: #eaf3ff;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.progress-track, .overall-track, .review-progress-track, .chart-row > div) {
+  background: #e4ebf2;
+  border-color: #c5d2df;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.progress-track i, .overall-track i, .review-progress-track i) {
+  background: #286ce2;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.progress-track > span, .summary-card .mini-progress span, .review-overview-progress > div i, .summary-progress i, .team-load-track i, .chart-row i) {
+  background: #286ce2;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.data-table th, .drawer-actions, .workspace-modal-footer, .agent-messages, .chat-messages, .conversation, .review-note-pane) {
+  color: #5f6d80;
+  background: #f9fbfd;
+  border-color: #d9e2eb;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.data-table td, .work-item, .signal-item, .version-row, .audit-event, .card-heading, .role-card-header, .dashboard-card-heading) {
+  border-color: #e4ebf2;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.agent-message.assistant > p, .agent-message.assistant > div, .chat-message, .message-body, .assistant-bubble) {
+  color: #33435d;
+  background: #ffffff;
+  border-color: #d9e2eb;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.agent-message.user p, .chat-message.user, .message.user .message-body, .assistant-bubble.user) {
+  color: #ffffff;
+  background: #286ce2;
+  border-color: #286ce2;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.review-queue, .queue-header) {
+  color: #ffffff;
+  background: #102857;
+  border-color: rgba(255, 255, 255, .1);
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.queue-card, .request-chat-button) {
+  color: #dbe6f2;
+  background: rgba(255, 255, 255, .035);
+  border-color: rgba(255, 255, 255, .1);
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.queue-card:hover, .queue-card.active, .request-chat-button:hover, .request-chat-button.active) {
+  color: #ffffff;
+  background: rgba(40, 108, 226, .32);
+  border-color: #44b8f3;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.review-header, .routing-card-header, .agent-brief-card) {
+  color: #ffffff;
+  background: #102857;
+  border-color: #44b8f3;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) :is(.chat-launcher, .review-chat-fab, .guide-avatar, .agent-brief-avatar) {
+  color: #ffffff;
+  background: #286ce2;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) .chat-launcher {
+  box-shadow: 0 12px 30px rgba(40, 108, 226, .26);
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) .review-chat-fab {
+  box-shadow: 0 12px 28px rgba(40, 108, 226, .25);
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) .guide-avatar {
+  box-shadow: 0 4px 12px rgba(40, 108, 226, .16);
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) .agent-brief-avatar {
+  box-shadow: 0 13px 30px rgba(40, 108, 226, .32);
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) .readiness-ring {
+  background: #286ce2;
+}
+
+:is(html[data-design-variant="adnan"], html[data-design-variant="hybrid"]) .admin-banner {
+  color: #33435d;
+  background: #f3f8fe;
+  border-color: #bdd6ef;
+}
+
+/* Adnan-only geometry, typography, and composition. */
+
+html[data-design-variant="adnan"] body {
+  font-family: var(--font-brand);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+html[data-design-variant="adnan"] :is(.dashboard-shell, .app-shell) { min-height: 680px; }
+html[data-design-variant="adnan"] .dashboard-shell { grid-template-columns: 280px minmax(0, 1fr); }
+html[data-design-variant="adnan"] body.dashboard-nav-collapsed .dashboard-shell { grid-template-columns: 82px minmax(0, 1fr); }
+html[data-design-variant="adnan"] .reviewer-shell { grid-template-columns: 404px minmax(0, 1fr); }
+html[data-design-variant="adnan"] body.nav-collapsed .reviewer-shell { grid-template-columns: 82px minmax(0, 1fr); }
+html[data-design-variant="adnan"] .app-shell { grid-template-columns: 82px 0 minmax(0, 1fr); }
+html[data-design-variant="adnan"] .app-shell.sidebar-open { grid-template-columns: 280px 0 minmax(0, 1fr); }
+html[data-design-variant="adnan"] .app-shell.form-open { grid-template-columns: 82px 440px minmax(0, 1fr); }
+html[data-design-variant="adnan"] .app-shell.sidebar-open.form-open { grid-template-columns: 280px 440px minmax(0, 1fr); }
+
+html[data-design-variant="adnan"] :is(.dashboard-nav, .nav-rail, .review-nav, .review-rail) {
+  padding: 18px 14px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-design-variant="adnan"] :is(.dashboard-brand-mark, .brand-mark, .review-brand-mark) {
+  width: 52px;
+  height: 46px;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+html[data-design-variant="adnan"] :is(.dashboard-nav-link, .rail-link, .review-nav-link, .portal-switch, .dashboard-profile, .reviewer-profile, .sidebar-utility, .profile-button) {
+  min-height: 46px;
+  border-radius: 3px;
+}
+
+html[data-design-variant="adnan"] :is(.dashboard-nav-link.active, .rail-link.active, .review-nav-link.active) {
+  box-shadow: inset 4px 0 #44b8f3;
+}
+
+html[data-design-variant="adnan"] :is(.dashboard-avatar, .reviewer-avatar, .avatar) { border-radius: 50%; }
+html[data-design-variant="adnan"] :is(.dashboard-profile-menu, .profile-menu, .reviewer-profile-menu) { border-radius: 4px; }
+
+html[data-design-variant="adnan"] :is(.command-workspace, .workspace) { grid-template-rows: 84px minmax(0, 1fr); }
+html[data-design-variant="adnan"] :is(.command-header, .topbar, .agent-dashboard-header) {
+  min-height: 84px;
+  padding-block: 16px;
+  box-shadow: none;
+}
+
+html[data-design-variant="adnan"] :is(.command-heading h1, .channel-title h1, .dashboard-title-wrap h1) {
+  font-size: 21px;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+html[data-design-variant="adnan"] :is(.command-scroll, .workspace-scroll, .agent-dashboard-scroll, .dashboard-agent-scroll) {
+  padding: 26px 30px 70px;
+}
+
+html[data-design-variant="adnan"] :is(.dashboard-intro, .role-intro) {
+  position: relative;
+  min-height: 166px;
+  align-items: center;
+  padding: 26px 32px;
+  overflow: hidden;
+  border-radius: 4px;
+  isolation: isolate;
+}
+
+html[data-design-variant="adnan"] :is(.dashboard-intro, .role-intro)::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #102857;
+  content: "";
+}
+
+html[data-design-variant="adnan"] :is(.dashboard-intro, .role-intro)::after {
+  position: absolute;
+  z-index: -1;
+  top: -74px;
+  right: -28px;
+  width: 260px;
+  height: 260px;
+  border: 34px solid rgba(68, 184, 243, .18);
+  border-radius: 50%;
+  content: "";
+}
+
+html[data-design-variant="adnan"] :is(.dashboard-intro, .role-intro) .section-kicker { color: #7fd6ff; }
+html[data-design-variant="adnan"] :is(.dashboard-intro h2, .role-intro h2) {
+  margin: 6px 0;
+  color: #ffffff;
+  font-size: 34px;
+  line-height: 1.2;
+  letter-spacing: -.015em;
+}
+
+html[data-design-variant="adnan"] :is(.dashboard-intro p, .role-intro p) {
+  max-width: 780px;
+  color: #d7e4f1;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+html[data-design-variant="adnan"] :is(.intro-actions, .role-intro-actions) { position: relative; z-index: 1; }
+html[data-design-variant="adnan"] :is(.intro-actions .secondary-action, .role-intro-actions .role-button:not(.primary)) {
+  color: #ffffff;
+  background: transparent;
+  border-color: rgba(255, 255, 255, .6);
+}
+
+html[data-design-variant="adnan"] :is(.command-card, .portal-card, .metric-grid > button, .role-card, .role-metric, .dashboard-card, .dashboard-kpi, .progress-card, .sla-card, .priority-card, .team-health-card, .activity-pulse-card, .decision-readiness-card, .status-panel, .status-snapshot, .request-fact, .config-block, .admin-banner, .agent-card, .chat-panel, .workspace-dialog, .decision-dialog, .review-detail, .review-note-pane, .workbench-pane, .approval-stage, .stage-event-list, .reviewer-route-group, .routing-card, .review-item, .evidence-card, .summary-card, .overview-disclosure, .review-section-card, .form-picker, .form-select-menu) {
+  border-radius: 4px;
+  box-shadow: 0 5px 16px rgba(23, 37, 68, .045);
+}
+
+html[data-design-variant="adnan"] :is(.portal-card, .metric-grid > button, .role-metric, .dashboard-kpi) {
+  min-height: 112px;
+  padding: 18px;
+  border-left: 4px solid #44b8f3;
+}
+
+html[data-design-variant="adnan"] :is(.portal-icon, .metric-icon, .role-metric > span:first-child, .kpi-icon, .work-type, .stage-icon, .review-item-icon, .activity-icon, .priority-rank) { border-radius: 3px; }
+
+html[data-design-variant="adnan"] :is(.card-heading, .role-card-header, .dashboard-card-heading, .queue-header, .workbench-header) {
+  min-height: 70px;
+  padding: 17px 20px;
+}
+
+html[data-design-variant="adnan"] :is(.card-heading h2, .role-card-header h2, .dashboard-card-heading h2, .queue-header h2, .workbench-header h2) {
+  font-size: 19px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+html[data-design-variant="adnan"] :is(.primary-action, .secondary-action, .primary-button, .secondary-button, .role-button, .inline-action, .decision-button, .confirm-decision, .workspace-modal-footer button, .drawer-actions button, .dialog-actions button, .filter-button, .clear-filters, .readiness-action, .save-note) {
+  min-height: 42px;
+  padding-inline: 17px;
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+html[data-design-variant="adnan"] :is(.notification-button, .mobile-nav-button, .drawer-close, .dialog-close, .attach-button, .send-button, .chat-form button, .agent-form button) {
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+html[data-design-variant="adnan"] :is(.global-search, .compact-search, .compact-select, .composer, .agent-form, .chat-form, .field input, .field select, .field textarea, .form-picker, .form-select-trigger, .queue-search, .note-editor textarea, #decision-reason) {
+  min-height: 42px;
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+html[data-design-variant="adnan"] :is(input, textarea, select) { font-size: 14px; }
+
+html[data-design-variant="adnan"] :is(.scope-switch, .review-tabs, .workbench-tabs) {
+  gap: 18px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid #d9e2eb;
+  border-radius: 0;
+  background: transparent;
+}
+
+html[data-design-variant="adnan"] :is(.scope-switch button, .review-tabs button, .workbench-tabs button) {
+  min-height: 43px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 13px;
+}
+
+html[data-design-variant="adnan"] :is(.scope-switch button.active, .review-tabs button.active, .workbench-tabs button.active) {
+  border-bottom-color: #44b8f3;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-design-variant="adnan"] :is(.status-pill, .status-chip, .work-tag, .team-role-chip, .approval-label, .utility-count, .queue-tag) {
+  min-height: 23px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+html[data-design-variant="adnan"] .data-table th { padding: 13px 16px; font-size: 12px; }
+html[data-design-variant="adnan"] .data-table td { padding: 15px 16px; font-size: 13px; }
+
+html[data-design-variant="adnan"] :is(.progress-track, .overall-track, .review-progress-track, .chart-row > div) {
+  height: 7px;
+  border-radius: 2px;
+}
+
+html[data-design-variant="adnan"] :is(.agent-message.assistant > p, .agent-message.assistant > div, .chat-message, .message-body, .assistant-bubble) {
+  border-radius: 3px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+html[data-design-variant="adnan"] :is(.agent-message.assistant > p, .agent-message.assistant > div, .assistant-bubble) { border-left: 4px solid #44b8f3; }
+
+html[data-design-variant="adnan"] :is(.agent-suggestions button, .chat-suggestions button, .suggestions button, .review-chat-suggestions button) {
+  min-height: 34px;
+  padding-inline: 13px;
+  border-radius: 3px;
+  color: #1a5bc7;
+  background: #ffffff;
+  border-color: #9bbce3;
+  font-size: 12px;
+}
+
+html[data-design-variant="adnan"] :is(.review-queue, .queue-header) { border-radius: 0; }
+html[data-design-variant="adnan"] :is(.queue-card, .request-chat-button) { border-radius: 3px; box-shadow: none; }
+
+html[data-design-variant="adnan"] .request-header {
+  position: relative;
+  min-height: 166px;
+  padding: 27px 30px 30px;
+  color: #ffffff;
+  background: #102857;
+  border-bottom: 5px solid #44b8f3;
+}
+
+html[data-design-variant="adnan"] .request-heading-topline { color: #7fd6ff; }
+html[data-design-variant="adnan"] .request-heading-topline #request-id { color: #cad9e8; }
+html[data-design-variant="adnan"] .request-heading h2 {
+  margin-block: 10px;
+  color: #ffffff;
+  font-size: clamp(27px, 2.3vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -.015em;
+}
+html[data-design-variant="adnan"] .request-meta { color: #d1dfed; }
+
+html[data-design-variant="adnan"] :is(.review-section-card, .approval-stage, .routing-card, .review-item, .evidence-card) { border-left: 4px solid #44b8f3; }
+html[data-design-variant="adnan"] :is(.approval-rail-step, .portfolio-flow > button, .flow-rail > button) { border-radius: 3px; box-shadow: none; }
+html[data-design-variant="adnan"] :is(.reviewer-route-heading, .routing-card-header, .stage-panel-meta) { border-radius: 0; }
+
+html[data-design-variant="adnan"] .topbar { padding-inline: 26px; }
+html[data-design-variant="adnan"] .conversation { background: #f3f6f9; }
+html[data-design-variant="adnan"] .conversation-inner { max-width: 940px; }
+html[data-design-variant="adnan"] .assistant-bubble { box-shadow: 0 4px 14px rgba(23, 37, 68, .05); }
+html[data-design-variant="adnan"] :is(.review-card, .routing-card) { border-radius: 4px; }
+html[data-design-variant="adnan"] .review-header { border-bottom: 4px solid #44b8f3; border-radius: 3px 3px 0 0; }
+html[data-design-variant="adnan"] .form-drawer { border-radius: 0; box-shadow: -12px 0 30px rgba(23, 37, 68, .12); }
+
+html[data-design-variant="adnan"] :is(.detail-drawer, .form-drawer) { border-color: #c5d2df; }
+html[data-design-variant="adnan"] :is(.workspace-dialog, .decision-dialog, .chat-panel, .detail-drawer) { box-shadow: 0 18px 50px rgba(23, 37, 68, .16); }
+html[data-design-variant="adnan"] :is(.workspace-modal, .detail-backdrop) { background: rgba(13, 36, 78, .45); }
+
+html[data-design-variant="adnan"] .design-variant-switcher { border-radius: 4px; }
+html[data-design-variant="adnan"] .design-variant-options { border-radius: 3px; }
+html[data-design-variant="adnan"] .design-variant-options button { border-radius: 2px; }
+
+html[data-design-variant="adnan"] .review-nav { grid-template-columns: 82px minmax(0, 1fr); }
+html[data-design-variant="adnan"] body.nav-collapsed .review-nav { grid-template-columns: 82px 0; }
+
+@media (max-width: 760px) {
+  html[data-design-variant="adnan"] :is(.command-scroll, .workspace-scroll, .agent-dashboard-scroll, .dashboard-agent-scroll) { padding: 18px 16px 68px; }
+  html[data-design-variant="adnan"] :is(.dashboard-intro, .role-intro) { min-height: 150px; padding: 22px; }
+  html[data-design-variant="adnan"] :is(.dashboard-intro h2, .role-intro h2) { font-size: 29px; }
+  html[data-design-variant="adnan"] .app-shell.form-open { grid-template-columns: 82px minmax(0, 1fr); }
+}

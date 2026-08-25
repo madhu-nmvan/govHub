@@ -1,0 +1,2758 @@
+/* ======================================================================== */
+/* Reviewer flow.                                                           */
+/*                                                                          */
+/* Its own stylesheet, imported once by main.tsx, so the whole flow is a     */
+/* folder you could delete. It reuses the design system's tokens and a few   */
+/* shared primitives (.qmap-lbl, .cgate-go, .chead, .stage) rather than      */
+/* restating them — a reviewer and a submitter are looking at one product.   */
+/* ======================================================================== */
+
+/* ---- identity --------------------------------------------------------- */
+/* Sits inside `.stage w fade` now, which already caps and centres the column.
+   The old 880px + 46px top padding was this page centring itself as a
+   full-bleed screen; nested, it produced a second, tighter column with a big
+   dead band above it. */
+.rv-switch {
+  width: 100%;
+  padding: 0 0 40px;
+}
+.rv-switch-head h1 {
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: var(--ink);
+}
+.rv-switch-head p {
+  margin-top: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink2);
+  max-width: 60ch;
+}
+.rv-switch-sec {
+  margin-top: 24px;
+}
+.rv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  gap: 8px;
+  margin-top: 9px;
+}
+.rv-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  text-align: left;
+  transition: 0.15s;
+}
+.rv-card.wide {
+  width: 100%;
+  margin-top: 9px;
+}
+.rv-card:hover {
+  box-shadow: inset 0 0 0 1px var(--brandln);
+  transform: translateY(-1px);
+}
+.rv-card-body {
+  min-width: 0;
+}
+.rv-card-body b {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.rv-card-body s {
+  display: block;
+  text-decoration: none;
+  font-size: 12px;
+  color: var(--ink3);
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rv-av {
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Navy as INK, not as a block.
+     A saturated navy tile is right for one avatar in a top bar and wrong for
+     twenty-three on a grid: repeated, it stops reading as identity and starts
+     reading as alarm. Soft brand fill with navy initials keeps every card
+     unmistakably Elevance while letting the eye rest — and it frees saturated
+     colour to mean something (overdue, a decision) instead of meaning
+     "a person exists here". */
+  background: var(--blubg);
+  border: 1px solid var(--brandln);
+  color: var(--eh-navy);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.rv-av.lg {
+  flex-basis: 36px;
+  height: 36px;
+  border-radius: 11px;
+  font-size: 12px;
+}
+.rv-av.sm {
+  flex-basis: 24px;
+  height: 24px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.rv-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  text-align: left;
+  transition: 0.15s;
+}
+.rv-chip:hover {
+  box-shadow: inset 0 0 0 1px var(--brandln);
+}
+/* No override. This forced a dark gradient behind initials that are now navy
+   ink — navy on navy, so the letters disappeared entirely. The avatar has one
+   treatment everywhere; a reviewer's chip is not a special case. */
+.rv-chip-body b {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.rv-chip-body s {
+  display: block;
+  text-decoration: none;
+  font-size: 12px;
+  color: var(--ink3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 150px;
+}
+
+.rv-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 12px;
+}
+.rv-side-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--ink3);
+  text-decoration: none;
+}
+.rv-side-link:hover {
+  color: var(--blu);
+}
+
+/* ---- the bell --------------------------------------------------------- */
+.rv-bell-wrap {
+  position: relative;
+}
+.rv-bell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 9px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink2);
+  font-size: 12px;
+}
+.rv-bell.has {
+  color: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brandln);
+}
+.rv-bell-dot {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--red);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.rv-inbox {
+  position: absolute;
+  z-index: 40;
+  top: 36px;
+  right: 0;
+  left: auto;
+  width: min(320px, calc(100vw - 24px));
+  max-height: calc(100dvh - 112px);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--shl);
+  overflow: hidden;
+  animation: up 0.18s var(--ease);
+}
+.rv-inbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.rv-inbox-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--blu);
+}
+.rv-inbox-empty {
+  padding: 18px 12px;
+  font-size: 12px;
+  color: var(--ink3);
+  text-align: center;
+}
+.rv-inbox-list {
+  max-height: min(380px, calc(100dvh - 164px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.rv-note {
+  display: flex;
+  gap: 9px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.12s;
+}
+.rv-note:hover {
+  background: #fafbfc;
+}
+.rv-note.unread {
+  background: var(--brandbg);
+}
+.rv-note-tone {
+  flex: 0 0 3px;
+  border-radius: 99px;
+  background: var(--ink4);
+}
+.rv-note-tone.bl { background: var(--blu); }
+.rv-note-tone.am { background: var(--amb); }
+.rv-note-tone.gn { background: var(--grn); }
+.rv-note-body b {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.rv-note-body s {
+  display: block;
+  text-decoration: none;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink2);
+  margin-top: 2px;
+}
+
+/* ---- queue ------------------------------------------------------------ */
+.rv-queue {
+  width: 100%;
+  max-width: 1000px;
+  min-width: 0;
+}
+.rv-filters {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.rv-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 29px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink2);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: 0.15s;
+}
+.rv-filter.on {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: none;
+}
+.rv-filter.on .qcol-n {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.rv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rv-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  text-align: left;
+  transition: 0.15s;
+  color: var(--ink3);
+}
+.rv-row:hover {
+  box-shadow: inset 0 0 0 1px var(--brandln);
+  transform: translateX(1px);
+}
+.rv-row-body {
+  flex: 1;
+  min-width: 0;
+}
+.rv-row-body b {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.rv-row-body s {
+  display: block;
+  text-decoration: none;
+  font-size: 12px;
+  color: var(--ink3);
+  margin-top: 2px;
+}
+
+.rv-state {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rv-state.lg {
+  font-size: 12px;
+  padding: 6px 12px;
+}
+.rv-state.gy { background: #f0f0f1; color: var(--ink2); }
+.rv-state.bl { background: var(--blubg); color: var(--blu); }
+.rv-state.am { background: var(--ambbg); color: var(--amb); }
+.rv-state.gn { background: var(--grnbg); color: var(--grnink); }
+
+.rv-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+.rv-due.overdue { color: var(--red); }
+.rv-due.nearly_due { color: var(--amb); }
+.rv-due.not_applicable { color: var(--ink4); font-weight: 500; }
+
+.rv-dec {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.rv-dec.approved { background: var(--grnbg); color: var(--grnink); }
+.rv-dec.rejected { background: var(--redbg); color: var(--red); }
+
+.rv-empty {
+  text-align: center;
+  padding: 60px 20px;
+}
+.rv-empty.sm { padding: 34px 20px; }
+.rv-empty h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.rv-empty p {
+  margin: 6px 0 16px;
+  font-size: 12.5px;
+  color: var(--ink3);
+}
+.rv-empty .cgate-go {
+  max-width: 240px;
+  margin: 0 auto;
+}
+
+/* ---- the request ------------------------------------------------------ */
+/* The base `.stage` is a centred 760px column — right for a single question
+   card, wrong for a request beside its controls. Overridden rather than
+   adding a variant to the shared file, so the reviewer flow stays a folder
+   you could delete. */
+.rv-stage {
+  display: flex;
+  gap: 22px;
+  align-items: flex-start;
+  max-width: 1520px;
+  width: 100%;
+}
+.rv-main {
+  flex: 1 1 620px;
+  min-width: 0;
+  max-width: 940px;
+}
+.rv-act {
+  flex: 0 0 300px;
+  position: sticky;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rv-act-block {
+  padding: 13px;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rv-act-none {
+  padding: 13px;
+  border-radius: 12px;
+  background: #fafafa;
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink2);
+}
+.rv-act-hint {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink3);
+}
+
+.rv-textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line2);
+  font-size: 12px;
+  font-family: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+.rv-textarea:focus {
+  outline: none;
+  border-color: var(--blu);
+}
+
+.rv-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  transition: 0.15s;
+}
+.rv-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.rv-btn.green { background: var(--grn); }
+.rv-btn.red { background: var(--red); }
+.rv-btn.amber { background: var(--amb); }
+.rv-btn.ghost {
+  background: transparent;
+  color: var(--ink3);
+  height: 26px;
+  font-weight: 500;
+}
+.rv-btn:not(:disabled):hover { filter: brightness(1.07); }
+
+.rv-reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rv-reason {
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink2);
+  background: #fafafa;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: 0.12s;
+}
+.rv-reason.on {
+  background: var(--redbg);
+  color: var(--red);
+  box-shadow: inset 0 0 0 1px #f0cdc9;
+  font-weight: 600;
+}
+.rv-reason.hold.on {
+  color: #1f5485;
+  background: #eaf4fc;
+  box-shadow: inset 0 0 0 1px #9fc3e2;
+}
+
+.rv-pickup,
+.rv-waiting {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+.rv-pickup {
+  background: var(--brandbg);
+  box-shadow: inset 0 0 0 1px var(--brandln);
+}
+.rv-waiting {
+  background: var(--ambbg);
+  box-shadow: inset 0 0 0 1px var(--ambln);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+.rv-pickup b,
+.rv-waiting b {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.rv-pickup span,
+.rv-waiting span {
+  display: block;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink2);
+  margin-top: 2px;
+}
+.rv-pickup > div { flex: 1; }
+.rv-pickup .cgate-go { width: auto; padding: 0 16px; }
+
+.rv-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 20px;
+}
+.rv-ans {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.rv-ans-q {
+  font-size: 12px;
+  color: var(--ink3);
+  line-height: 1.5;
+}
+.rv-ans-v {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-top: 3px;
+}
+.rv-ans-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.rv-src {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--ink3);
+  background: #f2f2f3;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+.rv-score { font-size: 12px; font-weight: 700; }
+.rv-prov { font-size: 12px; color: var(--ink4); }
+
+.rv-docs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+.rv-doc {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--blubg);
+  color: var(--blu);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.rv-team {
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  margin-bottom: 7px;
+  overflow: hidden;
+}
+.rv-team.mine {
+  box-shadow: inset 0 0 0 1.5px var(--brandln);
+}
+.rv-team-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 13px;
+  text-align: left;
+}
+.rv-team-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.rv-team-name em {
+  font-style: normal;
+  margin-left: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--brand);
+}
+.rv-team-sla {
+  font-size: 12px;
+  color: var(--ink3);
+  white-space: nowrap;
+}
+.rv-team-body {
+  padding: 0 13px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.rv-team-none {
+  font-size: 12px;
+  color: var(--ink3);
+  padding: 4px 0;
+}
+
+.rv-verdict {
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+.rv-verdict.approved { background: var(--grnbg); box-shadow: inset 0 0 0 1px var(--grnln); }
+.rv-verdict.rejected { background: var(--redbg); box-shadow: inset 0 0 0 1px #f0cdc9; }
+.rv-verdict b {
+  display: block;
+  font-size: 12px;
+  color: var(--ink);
+}
+.rv-verdict span {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink2);
+  margin-top: 3px;
+}
+.rv-verdict em {
+  display: block;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--ink3);
+  margin-top: 4px;
+}
+
+.rv-clars {
+  margin-bottom: 20px;
+}
+.rv-clar {
+  padding: 11px 13px;
+  border-radius: 11px;
+  margin-bottom: 6px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.rv-clar.requested {
+  background: var(--ambbg);
+  box-shadow: inset 0 0 0 1px var(--ambln);
+}
+.rv-clar-q {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.rv-clar-a {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink2);
+  line-height: 1.55;
+}
+.rv-clar-pending {
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--amb);
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .rv-stage { flex-direction: column; }
+  .rv-act { position: static; flex-basis: auto; width: 100%; }
+}
+
+/* REV-02 / REV-05 — how a team is worked, and where its criteria live. */
+.rv-team-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.rv-routing {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--ink3);
+}
+.rv-controls {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blu);
+  text-decoration: none;
+}
+.rv-controls:hover { text-decoration: underline; }
+
+/* The remediation banner on the SUBMITTER's status screen. */
+.rv-fix {
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--redbg);
+  box-shadow: inset 0 0 0 1px #f0cdc9;
+  margin-bottom: 16px;
+}
+.rv-fix h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.rv-fix-item {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(190, 66, 57, 0.14);
+}
+.rv-fix-item b { display: block; font-size: 12px; color: var(--red); }
+.rv-fix-item span { display: block; font-size: 12px; color: var(--ink2); margin-top: 2px; line-height: 1.5; }
+.rv-fix-item em { display: block; font-style: normal; font-size: 12px; color: var(--ink3); margin-top: 3px; }
+.rv-fix-stands {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--grnink);
+  background: var(--grnbg);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+.rv-fix-actions { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+
+/* ---------------------------------------------------------------------------
+   SUB-19 — the request-level outcome.
+   Only ever green-or-neutral. There is no red variant, because a rejected
+   request is not finished; FixAndResubmit owns that state directly below.
+   --------------------------------------------------------------------------- */
+.rv-outcome {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  padding: 13px 15px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+}
+.rv-outcome.ok {
+  border-color: color-mix(in srgb, var(--grn) 40%, transparent);
+  background: color-mix(in srgb, var(--grn) 8%, var(--canvas));
+}
+.rv-outcome.ok svg { color: var(--grn); flex: 0 0 auto; }
+.rv-outcome > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rv-outcome b { font-size: 12.5px; color: var(--ink); }
+.rv-outcome span { font-size: 12px; color: var(--ink2); line-height: 1.45; }
+.rv-outcome-bar {
+  flex: 0 0 52px;
+  height: 4px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.rv-outcome-bar i {
+  display: block;
+  height: 100%;
+  background: var(--grn);
+  transition: width .5s cubic-bezier(.22,1,.36,1);
+}
+
+
+/* The unread badge on the portal switch. Sits on the Reviewer tab in BOTH
+   portals — the submitter waiting on a clarification and the reviewer waiting
+   on a dispatch are the same person in this build. */
+.rsw-dot {
+  /* A flex child, not absolutely positioned. Overlaying it on a centred
+     label clipped the last letter — "Reviewe ⑥". The tab is a flex row
+     already, so the count can simply take its own space. */
+  flex: 0 0 auto;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--red);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+}
+/* The label can shrink before the count does — a truncated word still reads,
+   a missing badge means someone never learns they have work waiting. */
+.rsw .lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* The unread pip on the top-bar bell. A dot, not a count — the count already
+   lives on the portal switch, and two numbers for one fact is noise. */
+.shell-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 2px var(--panel);
+}
+
+
+/* ---------------------------------------------------------------------------
+   Left-nav footer shared by both reviewer screens.
+   Sits under the nav rows, matching the submitter's sidebar rhythm rather
+   than floating at the top where it used to displace the portal switch.
+   --------------------------------------------------------------------------- */
+.rv-whoami {
+  margin-top: auto;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+/* Explanatory copy in a left nav — matches `.sec`/`.secttl` rhythm. */
+.rv-side-note {
+  padding: 2px 12px 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink3);
+}
+
+/* ---------------------------------------------------------------------------
+   Home — the role chooser.
+   --------------------------------------------------------------------------- */
+.hm {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  background: var(--bg);
+}
+.hm-inner { width: 100%; max-width: 900px; }
+.hm-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+.hm-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--blu);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.hm h1 {
+  font-size: 27px;
+  font-weight: 620;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+  margin: 0;
+}
+.hm-sub {
+  margin: 9px 0 30px;
+  font-size: 13.4px;
+  line-height: 1.65;
+  color: var(--ink2);
+  max-width: 62ch;
+}
+
+.hm-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 780px) { .hm-cards { grid-template-columns: 1fr; } }
+
+.hm-card {
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  padding: 20px 21px 18px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: border-color .16s, box-shadow .16s, transform .16s;
+}
+.hm-card:hover {
+  border-color: var(--blu);
+  box-shadow: 0 6px 22px rgba(26, 54, 115, 0.07);
+  transform: translateY(-2px);
+}
+.hm-card-top { display: flex; align-items: center; gap: 9px; }
+.hm-ic {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--blu) 11%, transparent);
+  color: var(--blu);
+}
+.hm-card.rev .hm-ic {
+  background: color-mix(in srgb, var(--grn) 13%, transparent);
+  color: var(--grn);
+}
+.hm-role {
+  font-size: 12px;
+  font-weight: 680;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.hm-card h2 { font-size: 16px; font-weight: 600; color: var(--ink); margin: 0; }
+.hm-card p { font-size: 12.3px; line-height: 1.6; color: var(--ink2); margin: 0; flex: 1 1 auto; }
+
+.hm-stats { display: flex; gap: 20px; margin-top: 5px; }
+.hm-stats > div { display: flex; flex-direction: column; }
+.hm-stats b { font-size: 20px; font-weight: 640; color: var(--ink); line-height: 1.1; }
+.hm-stats b.amb { color: var(--amb); }
+.hm-stats b.red { color: var(--red); }
+.hm-stats s {
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-top: 2px;
+}
+.hm-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  font-size: 12.3px;
+  font-weight: 570;
+  color: var(--blu);
+}
+.hm-card.rev .hm-go { color: var(--grn); }
+.hm-foot { margin-top: 24px; font-size: 12px; color: var(--ink3); }
+
+/* ---------------------------------------------------------------------------
+   Team picker.
+   --------------------------------------------------------------------------- */
+.tp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 10px;
+  margin-top: 9px;
+}
+.tp-card {
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  /* A little more room. At 13px the three rows (identity / pills / action)
+     ran together into a block of text; the card reads as three things now. */
+  padding: 15px 15px 13px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.tp-card:hover {
+  border-color: var(--brandln);
+  box-shadow: 0 4px 18px rgba(26, 54, 115, 0.09);
+}
+.tp-card.quiet { background: var(--canvas); }
+.tp-card.quiet:hover { background: var(--panel); }
+
+.tp-top { display: flex; align-items: center; gap: 9px; }
+.tp-who { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.tp-who b {
+  font-size: 12.4px;
+  font-weight: 590;
+  /* Navy in the TYPE. This is where the brand belongs on a grid of 23 cards:
+     the team's name is the thing you read, so that is the thing that should
+     feel like Elevance — not a block behind it. */
+  color: var(--eh-navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp-who s { text-decoration: none; font-size: 12px; color: var(--ink3); }
+.tp-count {
+  flex: 0 0 auto;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 7px;
+  /* Same reasoning as the avatar: sixteen solid navy chips reading "1" is
+     sixteen alarms for a queue that is merely normal. The count is quiet by
+     default and only goes solid when something is actually late — which is
+     the one case where shouting is correct. */
+  background: var(--brandbg);
+  color: var(--eh-navy);
+  font-size: 12.5px;
+  font-weight: 660;
+  line-height: 24px;
+  text-align: center;
+}
+.tp-count.red {
+  background: var(--red);
+  color: #fff;
+}
+
+.tp-bars { display: flex; flex-wrap: wrap; gap: 4px; }
+.tp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 520;
+  background: var(--canvas);
+  color: var(--ink2);
+  border: 1px solid var(--line);
+}
+.tp-pill.red {
+  background: color-mix(in srgb, var(--red) 9%, transparent);
+  border-color: color-mix(in srgb, var(--red) 30%, transparent);
+  color: var(--red);
+}
+.tp-pill.amb {
+  background: color-mix(in srgb, var(--amb) 11%, transparent);
+  border-color: color-mix(in srgb, var(--amb) 32%, transparent);
+  color: #8a5a00;
+}
+.tp-pill.mut { color: var(--ink3); }
+.tp-quiet { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink3); }
+.tp-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--blu);
+}
+.tp-card.quiet .tp-go { color: var(--ink3); }
+
+/* ---------------------------------------------------------------------------
+   Reset control. Destructive, so it is quiet until opened and explicit after.
+   --------------------------------------------------------------------------- */
+.rst-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  font-size: 12px;
+  color: var(--ink3);
+  cursor: pointer;
+}
+.rst-open:hover { color: var(--red); }
+.rst {
+  border: 1px solid color-mix(in srgb, var(--red) 34%, var(--line));
+  background: color-mix(in srgb, var(--red) 5%, var(--panel));
+  border-radius: 10px;
+  padding: 11px 12px;
+}
+.rst-head { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.rst-head svg { color: var(--red); flex: 0 0 auto; }
+.rst-head b { font-size: 12px; color: var(--ink); line-height: 1.35; }
+.rst p { font-size: 12px; line-height: 1.55; color: var(--ink2); margin: 0; }
+.rst-counts { margin: 8px 0 0; padding-left: 15px; }
+.rst-counts li { font-size: 12px; color: var(--ink2); line-height: 1.6; }
+.rst-actions { display: flex; gap: 6px; margin-top: 10px; }
+.rst-cancel,
+.rst-go {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 560;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+}
+.rst-go { background: var(--red); border-color: var(--red); color: #fff; }
+.rst-go:disabled, .rst-cancel:disabled { opacity: .55; cursor: default; }
+
+/* The ticket number, demoted to a reference rather than a headline. */
+.rv-tick {
+  font-variant-numeric: tabular-nums;
+  color: var(--eh-navy);
+  font-weight: 560;
+}
+
+/* ---------------------------------------------------------------------------
+   Demo fill. Deliberately the quietest thing on the page: it is scaffolding,
+   not product, and it is stripped from production builds entirely.
+   --------------------------------------------------------------------------- */
+.dvf {
+  position: fixed;
+  right: 14px;
+  /* Clear of the bottom edge and above every overlay. At main's 12px/z-40 the
+     chip sat under the composer's fixed footer on a short viewport, so clicks
+     landed on the element above it and the control read as dead. DEV-only
+     scaffolding (Vite strips DemoFill from production), so this does not
+     affect the shipped UI. */
+  bottom: 20px;
+  z-index: 2147483000;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  opacity: 0.32;
+  transition: opacity 0.16s;
+}
+.dvf:hover, .dvf.on { opacity: 1; }
+.dvf.on {
+  background: var(--panel);
+  border: 1px solid var(--line2);
+  box-shadow: var(--sh);
+  padding: 6px 8px;
+}
+.dvf-open {
+  background: none;
+  border: 1px dashed var(--line2);
+  border-radius: 7px;
+  padding: 3px 8px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--ink3);
+  cursor: pointer;
+}
+.dvf-open:hover { color: var(--eh-navy); border-color: var(--brandln); }
+.dvf-txt { font-size: 12px; color: var(--ink2); }
+.dvf-no, .dvf-yes {
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 560;
+  cursor: pointer;
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  color: var(--ink2);
+}
+.dvf-yes { background: var(--eh-navy); border-color: var(--eh-navy); color: #fff; }
+.dvf-no:disabled, .dvf-yes:disabled { opacity: 0.5; cursor: default; }
+
+/* ---------------------------------------------------------------------------
+   SLA meter.
+   Colour is earned: neutral while there is room, amber near the line, red past
+   it, and visibly stilled when the submitter holds the work.
+   --------------------------------------------------------------------------- */
+.sla {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+}
+.sla.none {
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--ink2);
+}
+.sla.none svg { color: var(--grn); flex: 0 0 auto; }
+
+.sla-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.sla-lead { display: inline-flex; align-items: center; gap: 6px; color: var(--ink2); }
+.sla-lead b { font-size: 12.6px; color: var(--eh-navy); }
+.sla-due { font-size: 12px; color: var(--ink3); white-space: nowrap; }
+
+.sla-track {
+  display: flex;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--line2);
+  overflow: hidden;
+}
+.sla-track i {
+  display: block;
+  height: 100%;
+  transition: width .6s var(--ease);
+}
+.sla-used { background: var(--eh-blue); }
+
+/* Time the SUBMITTER held. Hatched rather than a second flat colour: a solid
+   band reads as more progress, and this is the opposite — time that passed
+   and did not count against the team. The stripes say "not yours" without
+   needing the legend, which is what makes the bar readable at queue size.
+
+   Amber, and always amber, because that is already this app's word for
+   "waiting on the submitter" — the banner, the pause pill and the status
+   chip all use it, so the band on the bar is recognisably the same fact
+   rather than a third thing to learn. Sparse stripes over a pale wash keep
+   it from colliding with the SOLID amber a nearly-due team's own segment
+   carries: same hue, obviously different density. */
+.sla-held {
+  background-color: var(--ambbg);
+  background-image: none;
+  border-left: 1px solid var(--panel);
+}
+
+.sla-foot { display: flex; flex-wrap: wrap; gap: 4px; font-size: 12px; color: var(--ink3); }
+.sla-paused-note { color: var(--ink3); }
+.sla-warn { color: var(--amb); font-weight: 560; }
+
+/* Status recolours the TEAM's segment only.
+   These were written as `.sla-track i`, which caught both children — and
+   `background` is a shorthand, so it wiped the hatch's gradient and left the
+   held band a solid amber or red. A stretch of time the team did not spend
+   then rendered as the loudest possible "you spent this", in precisely the
+   two states where someone is about to argue about whose delay it was. */
+.sla.nearly_due { border-color: var(--ambln); background: var(--ambbg); }
+.sla.nearly_due .sla-used { background: var(--amb); }
+.sla.nearly_due .sla-lead b { color: #8a5a00; }
+
+.sla.overdue { border-color: color-mix(in srgb, var(--red) 34%, var(--line)); background: var(--redbg); }
+.sla.overdue .sla-used { background: var(--red); }
+.sla.overdue .sla-lead b, .sla.overdue .sla-lead svg { color: var(--red); }
+
+/* Paused reads as stilled, not as progress: the bar goes quiet so a stopped
+   clock never looks like a running one. */
+.sla.paused { border-style: dashed; background: var(--panel); }
+/* Stilled, not erased. This was `var(--ink4)` — the same grey the hatch was
+   drawn in, and a shade off the empty track besides, so the two segments
+   merged into one smear and the team's own time disappeared into the hold.
+   The bar exists to keep those two apart; the paused state is the only one
+   where it has to, and it was the one state where it didn't.
+   Desaturating the team's blue keeps it theirs while saying nothing is
+   moving. */
+.sla.paused .sla-used { background: color-mix(in srgb, var(--eh-blue) 38%, var(--line2)); }
+.sla.paused .sla-lead b { color: var(--ink2); }
+
+/* Replaces the due date while paused, because there ISN'T one right now —
+   the date moves out by however long the submitter takes, so showing a fixed
+   one would be the single most misleading thing on the card. */
+.sla-pausepill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ambbg);
+  color: #8a5a00;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Legend, shown only when there is a second holder to name. */
+.sla-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink3);
+}
+.sla-key .k-held {
+  width: 14px;
+  height: 7px;
+  border-radius: 3px;
+  text-decoration: none;
+  /* Must stay identical to `.sla-held` — a legend that does not match the
+     thing it explains is worse than no legend. */
+  background-color: var(--ambbg);
+  background-image: none;
+  outline: 1px solid var(--ambln);
+}
+
+/* Compact: the queue row variant — same facts, one line of chrome. */
+.sla.compact {
+  padding: 0;
+  border: none;
+  background: none;
+  gap: 3px;
+  min-width: 168px;
+}
+.sla.compact .sla-lead b { font-size: 12px; }
+.sla.compact .sla-due { display: none; }
+.sla.compact .sla-track { height: 4px; }
+.rv-due-cell { flex: 0 0 auto; }
+
+/* Other teams' material — present, deliberately secondary. */
+.rv-others { margin-top: 16px; }
+.rv-others > summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--eh-navy);
+  padding: 9px 11px;
+  border: 1px dashed var(--line2);
+  border-radius: 9px;
+  list-style: none;
+}
+.rv-others > summary::-webkit-details-marker { display: none; }
+.rv-others > summary:hover { border-color: var(--brandln); background: var(--brandbg); }
+.rv-others > summary em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--ink3);
+  margin-left: 6px;
+}
+.rv-others[open] > summary { margin-bottom: 9px; }
+.rv-team-head.fixed { cursor: default; }
+
+/* ---------------------------------------------------------------------------
+   Team card tone.
+   Position is FIXED (alphabetical) so the grid is a stable background; state
+   is read from colour alone. That is the whole point — you can only see what
+   changed if everything else stayed where it was.
+   --------------------------------------------------------------------------- */
+.tp-card.t-done {
+  border-color: color-mix(in srgb, var(--grn) 32%, var(--line));
+}
+.tp-card.t-done .rv-av {
+  background: var(--grnbg);
+  border-color: var(--grnln);
+  color: var(--grnink);
+}
+
+.tp-card.t-overdue { border-color: color-mix(in srgb, var(--red) 38%, var(--line)); }
+.tp-card.t-due { border-color: color-mix(in srgb, var(--amb) 40%, var(--line)); }
+
+/* The completion mark sits in the count's slot, same size — so a team
+   finishing reads as this card changing, not as a new element arriving. */
+.tp-count.done {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--grn);
+  color: #fff;
+}
+.tp-done {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--grnink);
+}
+.tp-pill.grn {
+  background: var(--grnbg);
+  border-color: var(--grnln);
+  color: var(--grnink);
+}
+.tp-card.t-done .tp-go { color: var(--grnink); }
+
+/* ---------------------------------------------------------------------------
+   Per-team load.
+   The bar is the honest version of what a green card was claiming. A colour
+   can only say finished / not finished; a proportion says "5 of 8", which is
+   the same sentence whether the team holds one request or fifty.
+   --------------------------------------------------------------------------- */
+.tp-prog { display: flex; align-items: center; gap: 8px; }
+.tp-bar {
+  flex: 1 1 auto;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line2);
+  overflow: hidden;
+}
+.tp-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--grn);
+  transition: width .5s var(--ease);
+}
+.tp-prog-txt {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+/* Fully cleared: the bar is already full, so the card only needs a whisper of
+   green rather than a wash of it. */
+.tp-card.t-done .tp-prog-txt { color: var(--grnink); font-weight: 560; }
+
+/* ---------------------------------------------------------------------------
+   SUB-16 — the submitter's clarification inbox.
+
+   Composed as a conversation, not a form. Someone named, on a named team,
+   asked this and stopped their own clock to wait for the answer; the card
+   leads with that because it is what decides how fast a submitter replies.
+   --------------------------------------------------------------------------- */
+.clr { margin-bottom: 18px; }
+
+.clr-head { margin-bottom: 9px; }
+.clr-head-txt { display: flex; flex-direction: column; gap: 2px; }
+.clr-head-txt b { font-size: 13px; font-weight: 620; color: var(--eh-navy); }
+.clr-head-txt span { font-size: 12px; color: var(--ink2); line-height: 1.5; }
+
+.clr-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 14px 15px 13px;
+  margin-bottom: 9px;
+  box-shadow: var(--sh);
+}
+
+.clr-from { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+.clr-who { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.clr-who b { font-size: 12.2px; font-weight: 600; color: var(--eh-navy); }
+.clr-who s { text-decoration: none; font-size: 12px; color: var(--ink3); }
+/* Amber, and only here: the paused clock is the one urgent fact on the card. */
+.clr-paused {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--ambbg);
+  border: 1px solid var(--ambln);
+  color: #8a5a00;
+  font-size: 12px;
+  font-weight: 560;
+}
+
+.clr-q {
+  margin: 0 0 10px;
+  font-size: 13.4px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.clr-shared {
+  margin: -4px 0 10px;
+  padding-left: 9px;
+  border-left: 2px solid var(--brandln);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink2);
+}
+
+/* The reply block. The button sits UNDER the field rather than beside it —
+   at 220px of card width a side-by-side button clipped its own label, and a
+   two-line answer wants the full width to be typed in. */
+.clr-reply { display: flex; flex-direction: column; gap: 8px; }
+.clr-input {
+  width: 100%;
+  resize: vertical;
+  min-height: 56px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line2);
+  background: var(--canvas);
+  font: inherit;
+  font-size: 12.4px;
+  color: var(--ink);
+  transition: border-color .14s, background .14s;
+}
+.clr-input:focus {
+  outline: none;
+  border-color: var(--eh-blue);
+  background: var(--panel);
+  box-shadow: 0 0 0 3px var(--blubg);
+}
+.clr-input::placeholder { color: var(--ink4); }
+
+.clr-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.clr-hint { font-size: 12px; color: var(--ink3); }
+.clr-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: none;
+  background: var(--eh-navy);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 570;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .14s, opacity .14s;
+}
+.clr-send:hover:not(:disabled) { background: var(--eh-blue); }
+.clr-send:disabled { opacity: .45; cursor: default; }
+
+.clr-done { margin-top: 4px; }
+.clr-done > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+  color: var(--ink3);
+  padding: 6px 0;
+}
+.clr-done > summary::-webkit-details-marker { display: none; }
+.clr-done > summary:hover { color: var(--eh-navy); }
+.clr-done-row {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  padding: 7px 0 7px 2px;
+  border-top: 1px solid var(--line);
+}
+.clr-done-row svg { color: var(--grn); flex: 0 0 auto; margin-top: 3px; }
+.clr-done-row > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.clr-done-row b { font-size: 12px; font-weight: 500; color: var(--ink2); }
+.clr-done-row span { font-size: 12px; color: var(--ink3); }
+
+/* The assistant's connective line before a question. Quieter than the
+   question itself — it is context, not the ask. */
+.tchat-lead {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12.2px;
+  line-height: 1.5;
+  color: var(--ink2);
+}
+
+/* ---------------------------------------------------------------------------
+   The work queue.
+
+   One row per REQUEST WAITING ON A TEAM. The screen this replaced was a grid
+   of 23 team cards, where a finished team stayed on screen in green forever —
+   celebrating something already over, in the same space as work that still
+   needed doing. Here, deciding the last request empties the list.
+   --------------------------------------------------------------------------- */
+.wq-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  margin-bottom: 7px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel);
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.wq-row:hover {
+  border-color: var(--brandln);
+  box-shadow: 0 4px 16px rgba(26, 54, 115, 0.08);
+  transform: translateY(-1px);
+}
+.wq-row.overdue { border-color: color-mix(in srgb, var(--red) 38%, var(--line)); }
+.wq-row.paused { border-style: dashed; background: var(--canvas); }
+.wq-row > svg { color: var(--ink3); flex: 0 0 auto; }
+
+.wq-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wq-body b {
+  font-size: 12.8px;
+  font-weight: 590;
+  color: var(--eh-navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wq-body s { text-decoration: none; font-size: 12px; color: var(--ink3); }
+.wq-team { color: var(--ink2); font-weight: 540; }
+
+.wq-state {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 540;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  color: var(--ink2);
+}
+/* Nobody has opened it — the most urgent kind there is, since its clock
+   started at dispatch regardless. */
+.wq-state.fresh {
+  background: var(--brandbg);
+  border-color: var(--brandln);
+  color: var(--eh-navy);
+}
+.wq-row.overdue .wq-state {
+  background: var(--redbg);
+  border-color: color-mix(in srgb, var(--red) 30%, transparent);
+  color: var(--red);
+}
+.wq-sla { flex: 0 0 176px; }
+
+/* The end state. A wall of green cannot express "there is nothing left"; one
+   line can. */
+.wq-clear {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 20px 22px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--grn) 26%, var(--line));
+  background: color-mix(in srgb, var(--grn) 4%, var(--panel));
+  margin-bottom: 18px;
+}
+.wq-clear-ic {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--grnbg);
+  color: var(--grn);
+}
+.wq-clear > div { display: flex; flex-direction: column; gap: 3px; }
+.wq-clear b { font-size: 14px; color: var(--grnink); }
+.wq-clear span { font-size: 12px; color: var(--ink2); line-height: 1.5; }
+
+.wq-done { display: flex; gap: 8px; align-items: flex-start; padding: 8px 2px; border-top: 1px solid var(--line); }
+.wq-done svg { color: var(--grn); flex: 0 0 auto; margin-top: 3px; }
+.wq-done > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.wq-done b { font-size: 12px; font-weight: 520; color: var(--ink2); }
+.wq-done span { font-size: 12px; color: var(--ink3); }
+
+/* The roster, demoted to chips. Switching identity is a real thing to want —
+   it is just not why anyone opens this screen. */
+.wq-roster { margin-top: 24px; }
+.wq-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+  gap: 6px;
+  margin-top: 9px;
+}
+.wq-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--canvas);
+  cursor: pointer;
+  transition: background .14s, border-color .14s;
+}
+.wq-chip:hover { background: var(--panel); border-color: var(--brandln); }
+.wq-chip-body { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.wq-chip-body b {
+  font-size: 12px;
+  font-weight: 540;
+  color: var(--ink2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wq-chip-body s { text-decoration: none; font-size: 12px; color: var(--ink4); }
+
+/* ---------------------------------------------------------------------------
+   One team's portfolio.
+
+   Grouped by WHO HOLDS IT rather than by status — the SLA proposal's central
+   idea, and the only grouping a reviewer can act on. "Not started" vs "in
+   progress" is a distinction they cannot do anything with (both mean "yours,
+   clock running"); "yours" vs "theirs" changes the whole day.
+   --------------------------------------------------------------------------- */
+.td-band {
+  padding: 15px 17px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  margin-bottom: 20px;
+  box-shadow: var(--sh);
+}
+/* Proportional: 2 outstanding out of 40 reads as "nearly clear" instantly,
+   which no list of 40 sorted rows can convey. */
+.td-bar {
+  display: flex;
+  gap: 3px;
+  height: 9px;
+  margin-bottom: 11px;
+}
+.td-bar i { display: block; border-radius: 3px; transition: flex .5s var(--ease); }
+.td-bar i.needs { background: var(--eh-blue); }
+.td-bar i.wait { background: var(--amb); }
+.td-bar i.ok { background: var(--grn); }
+.td-bar i.no { background: var(--red); }
+.td-bar i.inf { background: var(--line2); }
+
+.td-legend { display: flex; flex-wrap: wrap; gap: 14px; }
+.td-key { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink2); }
+.td-key i { width: 8px; height: 8px; border-radius: 2px; flex: 0 0 auto; }
+.td-key.needs i { background: var(--eh-blue); }
+.td-key.wait i { background: var(--amb); }
+.td-key.ok i { background: var(--grn); }
+.td-key.no i { background: var(--red); }
+.td-key.inf i { background: var(--line2); }
+.td-key b { color: var(--red); font-weight: 600; }
+
+.td-sec { margin-bottom: 22px; }
+.td-sec .qmap-lbl { display: block; margin-bottom: 8px; }
+
+/* Waiting on the submitter: dashed, quiet, and carrying the actual question —
+   without it the row is an instruction to go and look up what you asked. */
+.td-wait {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  text-align: left;
+  padding: 13px 15px;
+  margin-bottom: 7px;
+  border: 1px dashed var(--ambln);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--amb) 4%, var(--panel));
+  cursor: pointer;
+  transition: background .15s;
+}
+.td-wait:hover { background: color-mix(in srgb, var(--amb) 8%, var(--panel)); }
+.td-wait-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.td-wait-top b { font-size: 12.8px; font-weight: 590; color: var(--eh-navy); }
+.td-paused {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--ambbg);
+  border: 1px solid var(--ambln);
+  color: #8a5a00;
+  font-size: 12px;
+  font-weight: 540;
+}
+.td-q {
+  margin: 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--ambln);
+  font-size: 12.2px;
+  line-height: 1.5;
+  color: var(--ink);
+  font-style: italic;
+}
+.td-wait s { text-decoration: none; font-size: 12px; color: var(--ink3); }
+
+/* Decided: compact, and it says WHAT was decided. A log that only says
+   "Decided" makes a reviewer open the request to recall their own conclusion. */
+.td-done {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 13px;
+  margin-bottom: 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  cursor: pointer;
+  transition: border-color .15s;
+}
+.td-done:hover { border-color: var(--brandln); }
+.td-done > svg { color: var(--ink4); flex: 0 0 auto; margin-top: 4px; }
+.td-mark {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+.td-mark.approved { background: var(--grnbg); color: var(--grn); }
+.td-mark.rejected { background: var(--redbg); color: var(--red); }
+.td-done-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.td-done-body b { font-size: 12.2px; font-weight: 540; color: var(--ink2); }
+.td-done-body s { text-decoration: none; font-size: 12px; color: var(--ink3); }
+/* The rejection note is what the submitter must act on — the one decision
+   detail worth carrying into a summary row. */
+.td-note {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--red);
+  margin-top: 2px;
+}
+.td-again {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--redbg);
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 560;
+}
+
+/* ---------------------------------------------------------------------------
+   The lens toggle.
+   Two views of the same rows — by team, or by request — so a segmented control
+   rather than two entries in the nav. Nav implies different places; this is
+   the same place, rotated.
+   --------------------------------------------------------------------------- */
+.lens {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--brandbg);
+  flex: 0 0 auto;
+}
+.lens button {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 7px;
+  background: none;
+  font-size: 12px;
+  font-weight: 540;
+  color: var(--ink2);
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  white-space: nowrap;
+}
+.lens button:hover { color: var(--eh-navy); }
+.lens button.on {
+  background: var(--panel);
+  color: var(--eh-navy);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(26, 54, 115, 0.14);
+}
+
+/* ---------------------------------------------------------------------------
+   Request view — one card per request, every team on it.
+   --------------------------------------------------------------------------- */
+.rq { display: flex; flex-direction: column; gap: 10px; }
+.rq-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 15px 16px 13px;
+  box-shadow: var(--sh);
+}
+.rq-card.done { border-color: color-mix(in srgb, var(--grn) 30%, var(--line)); }
+.rq-card.late { border-color: color-mix(in srgb, var(--red) 34%, var(--line)); }
+
+.rq-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.rq-id { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rq-id b { font-size: 13.4px; font-weight: 600; color: var(--eh-navy); }
+.rq-id s { text-decoration: none; font-size: 12px; color: var(--ink3); }
+
+.rq-outcome {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 560;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  color: var(--ink2);
+}
+.rq-outcome.ok { background: var(--grnbg); border-color: var(--grnln); color: var(--grnink); }
+.rq-outcome.no { background: var(--redbg); border-color: color-mix(in srgb, var(--red) 28%, transparent); color: var(--red); }
+.rq-outcome.wait { background: var(--ambbg); border-color: var(--ambln); color: #8a5a00; }
+.rq-outcome.open { background: var(--brandbg); border-color: var(--brandln); color: var(--eh-navy); }
+
+.rq-prog { display: flex; align-items: center; gap: 9px; margin: 11px 0 12px; }
+.rq-bar { flex: 1 1 auto; height: 5px; border-radius: 3px; background: var(--line2); overflow: hidden; }
+.rq-bar i { display: block; height: 100%; border-radius: 3px; background: var(--grn); transition: width .5s var(--ease); }
+.rq-prog span { flex: 0 0 auto; font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+
+/* The chips are the navigation: click a team, become them, open the request
+   as them. That is "open the ticket, see the teams, pick one" in one click. */
+.rq-teams { display: flex; flex-wrap: wrap; gap: 5px; }
+.rq-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px 4px 4px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  font-size: 12px;
+  color: var(--ink2);
+  cursor: pointer;
+  transition: border-color .14s, background .14s, transform .14s;
+  max-width: 230px;
+}
+.rq-chip:hover:not(:disabled) {
+  border-color: var(--eh-blue);
+  background: var(--panel);
+  transform: translateY(-1px);
+}
+/* Informed teams are shown but not clickable — there is nothing for them to
+   do, and offering the click would promise otherwise. */
+.rq-chip:disabled { opacity: .5; cursor: default; }
+.rq-chip-av {
+  flex: 0 0 auto;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--blubg);
+  border: 1px solid var(--brandln);
+  color: var(--eh-navy);
+  font-size: 12px;
+  font-weight: 700;
+}
+.rq-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rq-chip svg { flex: 0 0 auto; }
+
+.rq-chip.d-approved { background: var(--grnbg); border-color: var(--grnln); color: var(--grnink); }
+.rq-chip.d-approved .rq-chip-av { background: #fff; border-color: var(--grnln); color: var(--grnink); }
+.rq-chip.d-rejected { background: var(--redbg); border-color: color-mix(in srgb, var(--red) 26%, transparent); color: var(--red); }
+.rq-chip.d-rejected .rq-chip-av { background: #fff; border-color: color-mix(in srgb, var(--red) 26%, transparent); color: var(--red); }
+.rq-chip.s-waiting_on_submitter { background: var(--ambbg); border-color: var(--ambln); color: #8a5a00; }
+.rq-chip.s-in_progress { border-color: var(--brandln); background: var(--brandbg); color: var(--eh-navy); }
+
+/* ---------------------------------------------------------------------------
+   AI provider settings, behind the avatar.
+   --------------------------------------------------------------------------- */
+.avat { border: none; cursor: pointer; font: inherit; }
+
+.stg-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 54, 115, 0.22);
+  backdrop-filter: blur(2px);
+  z-index: 60;
+}
+.stg {
+  position: fixed;
+  top: 62px;
+  right: 18px;
+  width: 430px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 84px);
+  display: flex;
+  flex-direction: column;
+  z-index: 61;
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shl);
+  overflow: hidden;
+}
+
+.stg-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 16px 13px;
+  border-bottom: 1px solid var(--line);
+}
+.stg-head > div { flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; }
+.stg-head b { font-size: 13.4px; color: var(--eh-navy); }
+.stg-head span { font-size: 12px; line-height: 1.5; color: var(--ink2); }
+.stg-x {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink3);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.stg-x:hover { color: var(--ink); background: var(--canvas); }
+
+.stg-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 13px; }
+
+.stg-choices { display: flex; flex-direction: column; gap: 6px; }
+.stg-choice {
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color .14s, background .14s;
+}
+.stg-choice:hover { border-color: var(--brandln); }
+.stg-choice.on { border-color: var(--eh-blue); background: var(--brandbg); }
+.stg-choice-top { display: flex; align-items: center; gap: 8px; }
+.stg-choice b { font-size: 12.4px; color: var(--eh-navy); }
+.stg-choice s { text-decoration: none; font-size: 12px; line-height: 1.5; color: var(--ink3); }
+.stg-tag {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 560;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  color: var(--ink3);
+}
+.stg-tag.ok { background: var(--grnbg); border-color: var(--grnln); color: var(--grnink); }
+
+.stg-fields { display: flex; flex-direction: column; gap: 10px; }
+.stg-field { display: flex; flex-direction: column; gap: 4px; }
+.stg-label { display: flex; align-items: baseline; gap: 7px; font-size: 12px; font-weight: 560; color: var(--ink2); }
+/* The stored key's tail, beside the label. A password field pre-filled with
+   dots cannot tell you whether leaving it alone keeps or clears the key. */
+.stg-label em { font-style: normal; font-weight: 500; font-size: 12px; color: var(--ink3); }
+.stg-field .ctl-input {
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line2);
+  background: var(--canvas);
+  font-size: 12.2px;
+  font-family: inherit;
+}
+.stg-field .ctl-input:focus {
+  outline: none;
+  border-color: var(--eh-blue);
+  background: var(--panel);
+  box-shadow: 0 0 0 3px var(--blubg);
+}
+
+.stg-note { margin: 0; font-size: 12px; line-height: 1.55; color: var(--ink2); }
+
+.stg-result {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.stg-result svg { flex: 0 0 auto; margin-top: 1px; }
+.stg-result.ok { background: var(--grnbg); border: 1px solid var(--grnln); color: var(--grnink); }
+.stg-result.no { background: var(--redbg); border: 1px solid color-mix(in srgb, var(--red) 26%, transparent); color: var(--red); }
+
+.stg-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--canvas);
+}
+.stg-where { font-size: 12px; color: var(--ink3); }
+.stg-actions { display: flex; gap: 7px; flex: 0 0 auto; }
+.stg-test, .stg-save {
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 560;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.stg-test { border: 1px solid var(--line2); background: var(--panel); color: var(--ink2); }
+.stg-test:hover:not(:disabled) { color: var(--eh-navy); border-color: var(--brandln); }
+.stg-save { border: none; background: var(--eh-navy); color: #fff; }
+.stg-save:hover:not(:disabled) { background: var(--eh-blue); }
+.stg-test:disabled, .stg-save:disabled { opacity: .5; cursor: default; }
+
+/* ==========================================================================
+   Sign in — the front door.
+
+   Two halves on purpose. The left is the only place in the product that gets
+   to make an argument rather than show a state, and it is doing the job the
+   old role-chooser copy did badly: saying what the hub is before asking who
+   you are. The right is a real form, because "pick a card" reads as a demo
+   and a governance tool is judged on whether it looks like software people
+   are already trusted to sign into.
+
+   Role is chosen here and nowhere else — see Login.tsx for why the in-app
+   portal switch had to go.
+   ========================================================================== */
+.signin {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+}
+
+/* ---- brand half ---------------------------------------------------------- */
+.si-l {
+  position: relative;
+  overflow: hidden;
+  padding: 40px 46px;
+  display: flex;
+  flex-direction: column;
+  background: #1e3f81;
+  color: #fff;
+}
+/* The lockup's chevron, oversized and almost invisible — the same supergraphic
+   the brand uses, at the one size the app has room for it. */
+.si-l::before {
+  content: "";
+  position: absolute;
+  right: -24%;
+  bottom: -16%;
+  width: 820px;
+  height: 820px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 8 L92 62 L74 62 L50 30 L26 62 L8 62 Z' fill='%23ffffff'/></svg>")
+    no-repeat center / contain;
+  opacity: 0.055;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+.si-l::after {
+  content: "";
+  position: absolute;
+  left: -12%;
+  top: -18%;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: rgba(68, 184, 243, 0.3);
+  pointer-events: none;
+}
+.si-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  position: relative;
+  z-index: 2;
+}
+.si-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  flex: 0 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--eh-cyan);
+}
+.si-name {
+  font-family: var(--font-brand);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.1px;
+}
+.si-name s {
+  display: block;
+  text-decoration: none;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.35px;
+  color: rgba(255, 255, 255, 0.58);
+  margin-top: 1px;
+}
+.si-mid {
+  margin: auto 0;
+  position: relative;
+  z-index: 2;
+  max-width: 470px;
+}
+.si-mid h1 {
+  font-family: var(--font-brand);
+  font-size: 35px;
+  font-weight: 600;
+  line-height: 1.13;
+  letter-spacing: -0.9px;
+}
+.si-mid h1 em {
+  font-style: normal;
+  color: var(--eh-cyan);
+}
+.si-mid p {
+  margin-top: 14px;
+  font-size: 13.6px;
+  line-height: 1.68;
+  color: rgba(255, 255, 255, 0.74);
+}
+.si-pts {
+  margin-top: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.si-pt {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  font-size: 12.6px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.85);
+}
+.si-pt i {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(68, 184, 243, 0.18);
+  color: var(--eh-cyan);
+}
+.si-pt b {
+  color: #fff;
+  font-weight: 700;
+}
+.si-foot {
+  position: relative;
+  z-index: 2;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+/* ---- form half ----------------------------------------------------------- */
+.si-r {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 44px;
+  background: var(--canvas);
+}
+.si-form {
+  width: 100%;
+  max-width: 382px;
+}
+.si-form h2 {
+  font-family: var(--font-brand);
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  color: var(--eh-navy);
+}
+.si-lede {
+  margin-top: 6px;
+  font-size: 12.6px;
+  line-height: 1.55;
+  color: var(--ink2);
+}
+
+.si-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin: 20px 0 16px;
+  border-radius: 13px;
+  background: var(--bg);
+  border: 1px solid var(--line2);
+}
+.si-seg button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 8px;
+  border-radius: 10px;
+  font-size: 12.3px;
+  font-weight: 700;
+  color: var(--ink2);
+  transition: color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.si-seg button:hover {
+  color: var(--eh-navy);
+}
+.si-seg button.on {
+  background: var(--panel);
+  color: var(--eh-navy);
+  box-shadow: 0 1px 3px rgba(26, 54, 115, 0.13);
+}
+/* Amber on the reviewer half, matching the SLA and clarification language it
+   leads to — the colour is doing the same job on both sides of the door. */
+.si-seg button.rv.on {
+  color: var(--amb);
+}
+
+.si-team {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.34s var(--ease), opacity 0.24s var(--ease);
+}
+.si-team.open {
+  max-height: 96px;
+  opacity: 1;
+}
+
+.si-fld {
+  margin-bottom: 12px;
+}
+.si-fld label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  color: var(--ink3);
+}
+.si-inp,
+.si-sel {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  background: var(--panel);
+  border: 1px solid var(--line2);
+  color: var(--ink3);
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+.si-sel {
+  padding: 10px 12px;
+}
+.si-inp:focus-within,
+.si-sel:focus-within {
+  border-color: var(--eh-blue);
+  box-shadow: 0 0 0 3px rgba(30, 88, 170, 0.11);
+}
+.si-inp input {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+.si-sel select {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.8px;
+  color: var(--ink);
+  cursor: pointer;
+  appearance: none;
+}
+/* The fill, made visible. Swapping a value in place is silent, and a form
+   that rewrites itself without saying so reads as a glitch rather than a
+   convenience — so the field flashes once, on mount, keyed to the account. */
+.si-inp {
+  animation: lg-fill 0.75s var(--ease);
+}
+@keyframes lg-fill {
+  0% {
+    background: var(--panel);
+  }
+  22% {
+    background: var(--blubg);
+    border-color: var(--brandln);
+  }
+  100% {
+    background: var(--panel);
+  }
+}
+.si-eye {
+  display: flex;
+  padding: 2px;
+  color: var(--ink3);
+}
+.si-eye:hover {
+  color: var(--eh-blue);
+}
+
+.si-go {
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--black);
+  color: #fff;
+  font-size: 13.2px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.2s var(--spring), box-shadow 0.2s var(--ease);
+}
+.si-go:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(22, 48, 95, 0.3);
+}
+.si-go:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.si-go.rv {
+  background: var(--amb);
+}
+.si-go.rv:hover:not(:disabled) {
+  box-shadow: 0 6px 18px rgba(176, 115, 26, 0.32);
+}
+
+.si-note {
+  margin-top: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--ambbg);
+  border: 1px solid var(--ambln);
+  font-size: 12px;
+  line-height: 1.52;
+  color: #8a5a00;
+}
+.si-note b {
+  font-weight: 700;
+}
+.si-note-i {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1.4px solid currentColor;
+  font-size: 12px;
+  font-weight: 700;
+  font-style: italic;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Narrow: the argument gives way to the form. Hidden rather than stacked —
+   a wall of marketing above a login on a laptop in a meeting room is worse
+   than no marketing at all. */
+@media (max-width: 940px) {
+  .signin {
+    grid-template-columns: 1fr;
+  }
+  .si-l {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Who you are, in the rail — what replaced the Submitter/Reviewer switch.
+   ========================================================================== */
+.idme {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 12px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.idme-av {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: #24468c;
+}
+.idme-av.rv {
+  background: #c98c2e;
+}
+.idme-t {
+  min-width: 0;
+  flex: 1;
+}
+.idme-n {
+  font-size: 12.6px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.idme-r {
+  margin-top: 1px;
+  font-size: 12px;
+  color: var(--ink3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.idme-out {
+  flex: 0 0 auto;
+  display: flex;
+  padding: 6px;
+  border-radius: 8px;
+  color: var(--ink3);
+  transition: background 0.15s, color 0.15s;
+}
+.idme-out:hover {
+  background: var(--canvas);
+  color: var(--red);
+}
+/* Collapsed rail: the avatar is the whole thing. */
+.panel.L.collapsed .idme {
+  justify-content: center;
+  padding: 13px 0 12px;
+}
+.panel.L.collapsed .idme-t,
+.panel.L.collapsed .idme-out {
+  display: none;
+}
+
+/* Three sides, not two. The lead's label is shortest because it is the one
+   that has a hint underneath it doing the explaining. */
+.si-seg.three {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.si-seg.three button {
+  gap: 5px;
+  padding: 9px 4px;
+  font-size: 12px;
+}
+.si-seg button.ld.on {
+  color: var(--eh-blue);
+}
+.si-hint {
+  margin: -6px 0 14px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--blubg);
+  border: 1px solid var(--brandln);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--eh-navy);
+}
+.si-go.ld {
+  background: var(--eh-blue);
+}
+.si-go.ld:hover:not(:disabled) {
+  box-shadow: 0 6px 18px rgba(30, 88, 170, 0.34);
+}
+
+/* A lead wearing a team's hat. Shown in the rail instead of the plain
+   identity block, because "Priya Raghunathan" alone would be a lie about
+   who is sitting there. */
+.idme-lead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--eh-blue);
+  font-weight: 700;
+}
+.idme-back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--eh-blue);
+  background: var(--blubg);
+  transition: background 0.15s;
+}
+.idme-back:hover {
+  background: var(--brandbg);
+}
+
+/* Reset the demo — two small buttons at the door. Quiet by default: this is
+   a destructive pair sitting on a sign-in screen, so it should read as an
+   admin footnote, not an invitation. */
+.si-reset {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line2);
+}
+.si-reset-k {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  color: var(--ink4);
+  margin-bottom: 8px;
+}
+.si-reset-b {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.rsx {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+  white-space: nowrap;
+  transition: border-color 0.16s, color 0.16s, background 0.16s;
+}
+.rsx svg { color: var(--ink3); transition: color 0.16s; }
+.rsx:hover { border-color: var(--brandln); background: var(--blubg); color: var(--eh-navy); }
+.rsx:hover svg { color: var(--eh-blue); }
+/* Only the one that destroys requests turns red on approach — the other
+   rewinds reviews and leaves every submission standing. */
+.rsx.sub:hover { border-color: #f0d3d0; background: var(--redbg); color: var(--red); }
+.rsx.sub:hover svg { color: var(--red); }
+
+/* The confirm, inline where the buttons were. */
+.si-reset .rst { margin-top: 2px; }
+.rst-err {
+  margin-top: 9px;
+  font-size: 12px;
+  color: var(--red);
+}
+
+
+/* ==========================================================================
+   Sweep veil (demo skip) + reviewer extras
+   --------------------------------------------------------------------------
+   Rules for components that exist on this branch but not on main. Everything
+   above this line is main verbatim; nothing here re-styles a selector main
+   defines, so the shared UI stays pixel-identical to main.
+   ========================================================================== */
+.sweep-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: sweep-veil-in 0.22s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes sweep-veil-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.sweep-veil-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 20px 30px;
+  border-radius: var(--eh-radius);
+  background: var(--panel);
+  border: 1px solid var(--line2);
+  box-shadow: var(--sh);
+  animation: sweep-card-in 0.28s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes sweep-card-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sweep-veil-card strong {
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--eh-navy);
+}
+
+.sweep-veil-card small {
+  font-size: 12px;
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+
+.sweep-veil-card .dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.sweep-veil-card .dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink4);
+  animation: thinkpulse 1.25s ease-in-out infinite;
+}
+
+.sweep-veil-card .dots i:nth-child(2) { animation-delay: 0.18s; }
+
+.sweep-veil-card .dots i:nth-child(3) { animation-delay: 0.36s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep-veil,
+    .sweep-veil-card,
+    .sweep-veil-card .dots i {
+      animation: none;
+    }
+}

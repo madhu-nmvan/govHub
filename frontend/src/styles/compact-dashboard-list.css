@@ -1,0 +1,446 @@
+/* Compact, self-contained request indexes attached beneath the role dashboards. */
+
+.command-dashboard-only {
+  height: 100%;
+  overflow: hidden;
+}
+
+.command-dashboard-scroll {
+  height: 100%;
+  overflow-y: auto;
+  padding-bottom: 32px;
+}
+
+.command-dashboard-only .rw-dashboard {
+  height: auto;
+  overflow: visible;
+  padding-bottom: 8px;
+}
+
+.command-dashboard-only .rw-dashboard.embedded {
+  padding: 0;
+}
+
+.command-dashboard-only .rw-dashboard.embedded .rw-priority-card {
+  margin-top: 18px;
+}
+
+.compact-request-section {
+  scroll-margin-top: 18px;
+  margin-top: 18px;
+  overflow: visible;
+  border: 1px solid var(--ux-line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--sh);
+}
+
+.command-dashboard-only .compact-request-section { margin-top: 18px; }
+
+.compact-request-section > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 16px 11px;
+}
+
+.compact-request-section > header h2 {
+  margin: 0;
+  color: var(--eh-navy);
+  font-family: var(--font-brand);
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.compact-request-section > header p {
+  margin: 3px 0 0;
+  color: var(--ink3);
+  font-size: 12px;
+}
+
+.compact-table-filter {
+  position: relative;
+  z-index: 6;
+  flex: 0 0 auto;
+}
+
+.compact-table-filter > summary {
+  width: 34px;
+  height: 34px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--ink3);
+  list-style: none;
+  cursor: pointer;
+  border: 1px solid var(--ux-line);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.compact-table-filter > summary::-webkit-details-marker { display: none; }
+.compact-table-filter > summary:hover,
+.compact-table-filter[open] > summary,
+.compact-table-filter.active > summary {
+  color: var(--ux-blue);
+  border-color: #a9cce8;
+  background: var(--blubg);
+}
+
+.compact-table-filter > summary span {
+  min-width: 15px;
+  height: 15px;
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 850;
+  line-height: 1;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--ux-blue);
+}
+
+.compact-table-filter-menu {
+  width: min(250px, calc(100vw - 48px));
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  display: grid;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid var(--ux-line);
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 16px 36px rgba(28, 59, 101, .18);
+}
+
+.compact-table-filter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.compact-table-filter-heading b {
+  color: var(--eh-navy);
+  font-size: 12px;
+}
+
+.compact-table-filter-heading button {
+  color: var(--ux-blue);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.compact-table-filter-menu label {
+  display: grid;
+  gap: 5px;
+  color: var(--ink3);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.compact-table-filter-menu select {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 30px 0 9px;
+  color: var(--ink2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  border: 1px solid var(--ux-line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.compact-table-filter-menu select:focus-visible {
+  outline: 2px solid rgba(47, 136, 199, .3);
+  outline-offset: 1px;
+}
+
+.compact-request-section > nav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 0 16px 11px;
+}
+
+.compact-request-section > nav button {
+  min-height: 32px;
+  flex: 0 0 auto;
+  padding: 0 9px;
+  color: var(--ink3);
+  font-size: 12px;
+  font-weight: 750;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+.compact-request-section > nav button:hover {
+  color: var(--ux-blue);
+  background: var(--blubg);
+}
+
+.compact-request-section > nav button.active {
+  color: #fff;
+  border-color: transparent;
+  background: var(--ux-navy-800);
+}
+
+.compact-request-rows {
+  display: grid;
+  max-height: 320px;
+  overflow: auto;
+  border-top: 1px solid var(--ux-line);
+}
+
+.compact-request-table-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  min-height: 35px;
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  color: var(--ink3);
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: .065em;
+  text-transform: uppercase;
+  background: var(--canvas);
+  border-bottom: 1px solid var(--ux-line);
+}
+
+.compact-request-row {
+  width: 100%;
+  min-height: 64px;
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  color: var(--ink2);
+  text-align: left;
+  border-top: 1px solid var(--ux-line);
+  cursor: pointer;
+}
+.compact-request-row.submitter {
+  min-width: 1110px;
+  grid-template-columns:
+    minmax(190px, 1.45fr)
+    minmax(145px, 1fr)
+    minmax(118px, .75fr)
+    minmax(92px, .65fr)
+    minmax(120px, .85fr)
+    minmax(124px, .8fr)
+    minmax(230px, 1fr);
+}
+.compact-request-table-head.submitter {
+  min-width: 1110px;
+  grid-template-columns:
+    minmax(190px, 1.45fr)
+    minmax(145px, 1fr)
+    minmax(118px, .75fr)
+    minmax(92px, .65fr)
+    minmax(120px, .85fr)
+    minmax(124px, .8fr)
+    minmax(230px, 1fr);
+}
+.compact-request-row.reviewer {
+  min-width: 1050px;
+  grid-template-columns:
+    minmax(190px, 1.35fr)
+    minmax(155px, 1fr)
+    minmax(145px, .9fr)
+    minmax(125px, .8fr)
+    minmax(130px, .85fr)
+    minmax(120px, .75fr)
+    22px;
+}
+.compact-request-table-head.reviewer {
+  min-width: 1050px;
+  grid-template-columns:
+    minmax(190px, 1.35fr)
+    minmax(155px, 1fr)
+    minmax(145px, .9fr)
+    minmax(125px, .8fr)
+    minmax(130px, .85fr)
+    minmax(120px, .75fr)
+    22px;
+}
+
+.compact-request-row:first-child { border-top: 0; }
+.compact-request-table-head + .compact-request-row { border-top: 0; }
+.compact-request-row:hover,
+.compact-request-row:focus-visible {
+  background: #f5f9ff;
+}
+.compact-request-row > svg { flex: 0 0 auto; color: var(--ink4); }
+
+.compact-request-copy {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+
+.compact-request-copy b,
+.compact-request-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compact-request-copy b { color: var(--eh-navy); font-size: 14px; line-height: 1.3; }
+.compact-request-copy small { color: var(--ink3); font-size: 12px; line-height: 1.35; }
+
+.compact-request-open {
+  width: 100%;
+  text-align: left;
+}
+
+.compact-request-open:hover b { color: var(--ux-blue); }
+
+.compact-request-cell {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink2);
+  font-size: 12px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compact-request-due { font-weight: 750; }
+.compact-request-sla-usage { font-variant-numeric: tabular-nums; font-weight: 750; }
+
+.compact-request-resume,
+.compact-request-copy-action {
+  justify-self: end;
+  min-height: 30px;
+  padding: 0 10px;
+  color: var(--ux-blue);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  border: 1px solid #acd0eb;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.compact-request-resume:hover,
+.compact-request-copy-action:hover { background: var(--blubg); }
+.compact-request-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  grid-column: 7;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.compact-request-action-space {
+  min-width: 0;
+  width: 40px;
+}
+
+.compact-request-arrow {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  justify-self: end;
+  color: var(--ink4);
+  border-radius: 7px;
+}
+
+.compact-request-arrow:hover {
+  color: var(--ux-blue);
+  background: var(--blubg);
+}
+
+.compact-request-state,
+.compact-request-clock {
+  flex: 0 0 auto;
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.compact-request-state {
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: var(--blubg);
+}
+
+.compact-request-state.needs_input,
+.compact-request-state.waiting_on_submitter { color: var(--amb); background: var(--ambbg); }
+/* Submitted and moving. Green is the reassurance the submitter is looking for
+   on this row — it went in, nothing is stuck on them. Amber (needs_input)
+   above wins for the same request when a team asks them a question. */
+.compact-request-state.in_review { color: var(--grn); background: var(--grnbg); }
+.compact-request-state.closed,
+.compact-request-state.decided { color: var(--ink3); background: var(--canvas); }
+.compact-request-clock { display: inline-flex; align-items: center; gap: 4px; }
+.compact-request-clock.overdue { color: var(--red); }
+.compact-request-clock.nearly_due { color: var(--amb); }
+
+.compact-request-empty {
+  padding: 20px 16px;
+  color: var(--ink3);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Rename, on the row. Sized and coloured like the delete action beside it so
+   the row keeps one action language. */
+.compact-request-rename-action {
+  justify-self: end;
+  width: 26px;
+  min-height: 26px;
+  padding: 0;
+  color: var(--ink3);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.compact-request-rename-action:hover { color: var(--ux-blue); border-color: #acd0eb; background: #fff; }
+
+/* The inline editor replaces the row's name in place, so you rename it while
+   looking at it rather than from memory in a dialog. */
+.compact-request-rename input {
+  width: 100%;
+  min-height: 30px;
+  padding: 0 8px;
+  color: var(--ink);
+  border: 1px solid var(--ux-blue);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+}
+
+
+/* A draft is the only row category with two actions. They share the row's last
+   column rather than each claiming one, because the grid declares exactly
+   seven columns — an eighth child wraps to a new line and takes the row's
+   height with it. */
+.compact-request-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}

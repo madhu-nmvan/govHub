@@ -1,0 +1,182 @@
+html[data-design-variant="eds"] body {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+html[data-design-variant="eds"] :is(.dashboard-shell, .app-shell) { min-height: 680px; }
+html[data-design-variant="eds"] .dashboard-shell { grid-template-columns: 288px minmax(0, 1fr); }
+html[data-design-variant="eds"] body.dashboard-nav-collapsed .dashboard-shell { grid-template-columns: 80px minmax(0, 1fr); }
+html[data-design-variant="eds"] .reviewer-shell { grid-template-columns: 424px minmax(0, 1fr); }
+html[data-design-variant="eds"] body.nav-collapsed .reviewer-shell { grid-template-columns: 80px minmax(0, 1fr); }
+html[data-design-variant="eds"] .app-shell { grid-template-columns: 80px 0 minmax(0, 1fr); }
+html[data-design-variant="eds"] .app-shell.sidebar-open { grid-template-columns: 288px 0 minmax(0, 1fr); }
+html[data-design-variant="eds"] .app-shell.form-open { grid-template-columns: 80px 456px minmax(0, 1fr); }
+html[data-design-variant="eds"] .app-shell.sidebar-open.form-open { grid-template-columns: 288px 456px minmax(0, 1fr); }
+
+html[data-design-variant="eds"] :is(
+  .command-card, .portal-card, .metric-grid > button, .role-card, .role-metric,
+  .dashboard-card, .work-card, .progress-card, .sla-card, .priority-card,
+  .team-health-card, .activity-pulse-card, .decision-readiness-card,
+  .status-panel, .status-snapshot, .form-drawer, .request-fact, .config-block,
+  .admin-banner, .agent-card, .chat-panel, .workspace-dialog, .decision-dialog,
+  .review-queue, .review-detail, .review-note-pane, .workbench-pane,
+  .approval-stage, .stage-event-list, .reviewer-route-group, .routing-card,
+  .review-item, .evidence-card, .summary-card, .overview-disclosure,
+  .review-section-card, .form-picker, .form-select-menu
+) {
+  border-color: #cccccc;
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+html[data-design-variant="eds"] :is(.dashboard-nav, .nav-rail, .review-nav, .review-rail) { border-radius: 0; box-shadow: none; }
+html[data-design-variant="eds"] :is(.dashboard-brand-mark, .brand-mark, .review-brand-mark) { width: 44px; height: 44px; border-radius: 2px; box-shadow: none; }
+html[data-design-variant="eds"] :is(.dashboard-nav-link, .rail-link, .review-nav-link, .portal-switch, .dashboard-profile, .reviewer-profile) { min-height: 46px; border-radius: 2px; }
+html[data-design-variant="eds"] :is(.dashboard-avatar, .reviewer-avatar, .avatar) { border-radius: 50%; }
+
+html[data-design-variant="eds"] :is(.command-workspace, .workspace) { grid-template-rows: 80px minmax(0, 1fr); }
+html[data-design-variant="eds"] :is(.command-header, .topbar, .request-header, .agent-dashboard-header) { min-height: 80px; padding-block: 16px; border-color: #cccccc; box-shadow: none; }
+html[data-design-variant="eds"] :is(.command-scroll, .workspace-scroll, .dashboard-agent-scroll) { padding: 28px 32px 64px; }
+
+html[data-design-variant="eds"] :is(.dashboard-intro h2, .role-intro h2) { font-size: 36px; line-height: 54px; letter-spacing: 0; }
+html[data-design-variant="eds"] :is(.command-heading h1, .request-heading h1, .dashboard-title-wrap h1) { font-size: 24px; line-height: 36px; letter-spacing: 0; }
+html[data-design-variant="eds"] :is(.card-heading h2, .role-card-header h2, .dashboard-card-heading h2, .queue-header h2, .workbench-header h2) { font-size: 20px; line-height: 30px; letter-spacing: 0; }
+html[data-design-variant="eds"] :is(.dashboard-intro p, .role-intro p, .card-heading p, .role-card-header p) { font-size: 16px; line-height: 28px; }
+html[data-design-variant="eds"] :is(.section-kicker, .eyebrow) { font-size: 12px; line-height: 20px; letter-spacing: .08em; }
+
+html[data-design-variant="eds"] :is(
+  .primary-action, .secondary-action, .primary-button, .secondary-button,
+  .role-button, .inline-action, .decision-button, .confirm-decision,
+  .workspace-modal-footer button, .drawer-actions button, .dialog-actions button,
+  .filter-button, .clear-filters, .readiness-action, .save-note
+) {
+  min-height: 44px;
+  padding-inline: 20px;
+  border-width: 2px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+html[data-design-variant="eds"] :is(.notification-button, .mobile-nav-button, .drawer-close, .dialog-close, .attach-button, .send-button, .chat-form button, .agent-form button) {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+html[data-design-variant="eds"] :is(
+  .global-search, .compact-search, .compact-select, .composer, .agent-form, .chat-form,
+  .field input, .field select, .field textarea, .form-picker, .form-select-trigger,
+  .queue-search, .note-editor textarea, #decision-reason
+) {
+  min-height: 44px;
+  border-color: #999494;
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+html[data-design-variant="eds"] :is(input, textarea, select) { font-size: 16px; line-height: 24px; }
+html[data-design-variant="eds"] textarea { line-height: 28px; }
+
+html[data-design-variant="eds"] :is(.scope-switch, .review-tabs, .workbench-tabs) {
+  gap: 20px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid #cccccc;
+  border-radius: 0;
+  background: transparent;
+}
+
+html[data-design-variant="eds"] :is(.scope-switch button, .review-tabs button, .workbench-tabs button) {
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 14px;
+}
+
+html[data-design-variant="eds"] :is(.scope-switch button.active, .review-tabs button.active, .workbench-tabs button.active) {
+  border-bottom-color: #286ce2;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-design-variant="eds"] :is(.status-pill, .status-chip, .work-tag, .team-role-chip, .approval-label, .utility-count) {
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+html[data-design-variant="eds"] :is(.portal-card, .metric-grid > button, .role-metric, .dashboard-kpi) { min-height: 116px; padding: 20px; }
+html[data-design-variant="eds"] :is(.portal-icon, .metric-icon, .role-metric > span:first-child, .kpi-icon, .work-type, .stage-icon, .review-item-icon, .activity-icon, .priority-rank) { border-radius: 2px; }
+html[data-design-variant="eds"] :is(.portal-copy strong, .metric-grid strong, .role-metric strong, .dashboard-kpi strong) { line-height: 1.2; }
+
+html[data-design-variant="eds"] :is(.card-heading, .role-card-header, .dashboard-card-heading, .queue-header, .workbench-header) { min-height: 72px; padding: 18px 20px; border-color: #cccccc; }
+html[data-design-variant="eds"] :is(.data-table th, .queue-header) { background: #eeeeee; }
+html[data-design-variant="eds"] .data-table th { padding: 13px 16px; font-size: 12px; }
+html[data-design-variant="eds"] .data-table td { padding: 16px; font-size: 14px; }
+
+html[data-design-variant="eds"] :is(.progress-track, .overall-track, .review-progress-track, .chart-row > div) {
+  height: 8px;
+  border: 1px solid #999494;
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+html[data-design-variant="eds"] :is(.agent-message.assistant > p, .agent-message.assistant > div, .chat-message, .message-body, .assistant-bubble) {
+  border-color: #cccccc;
+  border-radius: 2px;
+  font-size: 14px;
+  line-height: 24px;
+}
+
+html[data-design-variant="eds"] :is(.approval-rail-step, .portfolio-flow > button, .flow-rail > button) {
+  min-height: 104px;
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+html[data-design-variant="eds"] :is(.approval-stage, .stage-event-list, .reviewer-route-group, .routing-card, .review-item, .evidence-card, .requirement-row, .route-item, .focus-item) {
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+html[data-design-variant="eds"] :is(.reviewer-route-heading, .routing-card-header, .stage-panel-meta) { border-radius: 0; }
+
+html[data-design-variant="eds"] :is(.review-question, .review-full-question) { font-size: 16px; line-height: 28px; }
+html[data-design-variant="eds"] :is(.review-answer, .review-item-detail p, .panel-intro p) { font-size: 14px; line-height: 24px; }
+
+html[data-design-variant="eds"] :is(.review-queue, .queue-header) { border-radius: 0; }
+html[data-design-variant="eds"] :is(.queue-card, .priority-item, .dashboard-activity-item, .team-health-row, .work-item, .admin-list button) { border-radius: 0; }
+
+html[data-design-variant="eds"] :is(.agent-suggestions button, .chat-suggestions button, .suggestions button, .review-chat-suggestions button) {
+  min-height: 36px;
+  padding-inline: 14px;
+  border-color: #286ce2;
+  border-radius: 999px;
+  color: #245aa6;
+  background: #ffffff;
+  font-size: 12px;
+}
+
+html[data-design-variant="eds"] :is(.detail-drawer, .form-drawer) { border-color: #999494; box-shadow: none; }
+html[data-design-variant="eds"] :is(.workspace-modal, .detail-backdrop) { background: rgba(49, 49, 51, .48); backdrop-filter: none; }
+
+html[data-design-variant="eds"] .design-variant-switcher { border-radius: 2px; box-shadow: none; }
+html[data-design-variant="eds"] .design-variant-options { border-radius: 0; }
+html[data-design-variant="eds"] .design-variant-options button { border-radius: 0; }
+
+@media (max-width: 760px) {
+  html[data-design-variant="eds"] :is(.dashboard-intro h2, .role-intro h2) { font-size: 32px; line-height: 48px; }
+  html[data-design-variant="eds"] :is(.command-scroll, .workspace-scroll, .dashboard-agent-scroll) { padding: 20px 18px 62px; }
+  html[data-design-variant="eds"] .app-shell.form-open { grid-template-columns: 80px minmax(0, 1fr); }
+}

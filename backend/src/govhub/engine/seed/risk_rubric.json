@@ -1,0 +1,76 @@
+[
+  {
+    "id": "r1",
+    "text": "Does the use case ingest, process, or store PII?",
+    "weight": "high",
+    "scale": "binary",
+    "forcesHighIfYes": true,
+    "stubRule": { "type": "boolean_eq", "field": "D.9", "value": true }
+  },
+  {
+    "id": "r2",
+    "text": "Does it involve PHI or patient/clinical data?",
+    "weight": "high",
+    "scale": "binary",
+    "forcesHighIfYes": true,
+    "stubRule": { "type": "boolean_eq", "field": "D.9", "value": true }
+  },
+  {
+    "id": "r3",
+    "text": "Could the use case result in human harm (clinical, financial, or physical impact to a person)?",
+    "weight": "high",
+    "scale": "binary",
+    "forcesHighIfYes": true,
+    "stubRule": { "type": "default", "credit": "no" }
+  },
+  {
+    "id": "r4",
+    "text": "Does it drive or influence a consequential decision about an individual (e.g., denying a claim, coverage, eligibility, or benefits)?",
+    "weight": "high",
+    "scale": "binary",
+    "forcesHighIfYes": true,
+    "stubRule": { "type": "default", "credit": "no" }
+  },
+  {
+    "id": "r5",
+    "text": "Are there ethical concerns (bias, fairness, discrimination, or lack of transparency)?",
+    "weight": "medium",
+    "scale": "binary",
+    "stubRule": { "type": "boolean_eq", "field": "GI.11", "value": true }
+  },
+  {
+    "id": "r6",
+    "text": "Are there security concerns (system access, data exposure, or vulnerability to misuse)?",
+    "weight": "medium",
+    "scale": "binary",
+    "stubRule": { "type": "boolean_eq", "field": "D.9", "value": true }
+  },
+  {
+    "id": "r7",
+    "text": "Are there privacy concerns beyond PII/PHI (data sharing, retention, consent, or secondary use)?",
+    "weight": "medium",
+    "scale": "binary",
+    "stubRule": { "type": "boolean_eq", "field": "GI.9", "value": true }
+  },
+  {
+    "id": "r8",
+    "text": "Are there specific regulatory/compliance requirements (HIPAA, state, federal, or contractual)?",
+    "weight": "medium",
+    "scale": "binary",
+    "stubRule": { "type": "boolean_eq", "field": "D.9", "value": true }
+  },
+  {
+    "id": "r9",
+    "text": "Does it involve third-party/vendor/offshore data access or processing?",
+    "weight": "medium",
+    "scale": "binary",
+    "stubRule": { "type": "list_nonempty", "field": "O.1" }
+  },
+  {
+    "id": "r10",
+    "text": "Does it touch critical/high-availability business systems or a designated system of record (e.g., ServiceNow, ESG)?",
+    "weight": "low",
+    "scale": "binary",
+    "stubRule": { "type": "default", "credit": "no" }
+  }
+]

@@ -1,0 +1,174 @@
+/*
+ * Task Force Lead and Administration retain the demo's authored layout and
+ * behavior. This is the only integration layer: Adnan 2 color tokens and
+ * gradients, with no geometry or workflow overrides.
+ */
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) {
+  --purple-950: #172f63;
+  --purple-900: #263f78;
+  --purple-800: #2f639d;
+  --purple-700: #347fbf;
+  --purple-600: #3b90c9;
+  --purple-100: #e4f3fb;
+  --purple-50: #f1f8fc;
+  --ink: #172544;
+  --muted: #66758d;
+  --line: #dce8f1;
+  --canvas: #f5f9fc;
+  --blue: #347fbf;
+  --blue-soft: #e7f4fb;
+  --shadow: 0 10px 28px rgba(23, 47, 99, .09);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .tfl-app {
+  --tfl-navy: #263f78;
+  --tfl-navy-2: #172f63;
+  --tfl-accent: #49b5e7;
+  --tfl-accent-strong: #347fbf;
+  --tfl-bg: #f5f9fc;
+  --tfl-panel-soft: #f7fbfe;
+  --tfl-border: #dce8f1;
+  --tfl-text: #172544;
+  --tfl-muted: #66758d;
+  --tfl-shadow: 0 14px 34px rgba(23, 47, 99, .09);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .tfl-request-summary {
+  color: #ffffff;
+  border-color: transparent;
+  background: #263f78;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .tfl-request-summary :is(span, small, p, strong, svg) {
+  color: inherit;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .tfl-request-summary-owner > div strong {
+  color: #ffffff;
+  background: rgba(255, 255, 255, .14);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) :is(.tfl-summary-divider, .tfl-summary-clock-track) {
+  background: rgba(255, 255, 255, .22);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .tfl-summary-clock-track i {
+  background: #72c7eb;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .tfl-status-pill,
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) :is(.tfl-request-actions, .tfl-team-actions) button.primary {
+  border-color: transparent;
+  color: #ffffff;
+  background: #263f78;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .admin-app {
+  --admin-navy: #263f78;
+  --admin-blue: #347fbf;
+  --admin-cyan: #49b5e7;
+  --admin-ink: #172544;
+  --admin-muted: #66758d;
+  --admin-line: #dce8f1;
+  --admin-canvas: #f5f9fc;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .admin-team-card {
+  color: #ffffff;
+  border-color: transparent;
+  background: #263f78;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .admin-team-card::before {
+  display: none;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .admin-team-card :is(.admin-team-card-copy strong, .admin-team-card-copy small, .admin-team-card-arrow) {
+  color: #ffffff;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .admin-team-card-icon {
+  color: #263f78;
+  background: rgba(255, 255, 255, .94);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .admin-team-card-stats {
+  border-color: rgba(255, 255, 255, .24);
+  background: rgba(255, 255, 255, .24);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .admin-team-card-stats > span {
+  background: rgba(255, 255, 255, .12);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .admin-team-card-stats :is(b, small) {
+  color: #ffffff;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) :is(.admin-primary-action, .primary-action, .role-chat-launcher) {
+  border-color: transparent;
+  color: #ffffff;
+  background: #263f78;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .role-chat-root {
+  --role-chat-accent: #347fbf;
+  --role-chat-accent-strong: #263f78;
+  --role-chat-soft: #e7f4fb;
+  --role-chat-ink: #172544;
+  --role-chat-muted: #66758d;
+}
+
+/* The role dashboards use the same canvas, hero, spacing and compact chrome
+ * as the current UXFile submitter/reviewer command center. Their values and
+ * actions remain backend-driven; this layer changes presentation only. */
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .uxified-task-dashboard {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  color: var(--ux-ink);
+  background: var(--ux-canvas);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .uxified-task-dashboard .ux-command-canvas {
+  min-height: 100%;
+  padding: 66px 36px 36px;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .uxified-task-dashboard .dashboard-intro {
+  padding: 30px 34px;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .uxified-task-dashboard .dashboard-intro h1 {
+  margin-top: 0;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .uxified-task-dashboard .dashboard-workspace-action {
+  min-height: 44px;
+  flex: 0 0 auto;
+  padding-inline: 17px;
+  border: 1px solid rgba(255, 255, 255, .28);
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .uxified-task-dashboard .ux-task-notification {
+  top: 18px;
+  right: 24px;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .uxified-task-dashboard .ux-task-notification .notification-panel {
+  top: 44px;
+  right: 0;
+  max-height: min(420px, calc(100dvh - 88px));
+  overflow-y: auto;
+}
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .uxified-task-dashboard .ux-task-mobile-menu {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  :is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .uxified-task-dashboard .ux-command-canvas {
+    padding-inline: 14px;
+  }
+}

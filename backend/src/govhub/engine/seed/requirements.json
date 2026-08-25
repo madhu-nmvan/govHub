@@ -1,0 +1,369 @@
+{
+  "oagc_q002_svr": [
+    {
+      "id": "oagc_q002_svr__name_of_current_proposal",
+      "label": "name of current proposal",
+      "shape": null
+    }
+  ],
+  "oagc_q004_svr": [
+    {
+      "id": "oagc_q004_svr__submitter",
+      "label": "submitter",
+      "shape": null
+    }
+  ],
+  "oagc_q006_svr": [
+    {
+      "id": "oagc_q006_svr__business_owner_name",
+      "label": "business owner name",
+      "shape": "person_name"
+    }
+  ],
+  "oagc_q008_svr": [
+    {
+      "id": "oagc_q008_svr__business_owner_on_old_form",
+      "label": "business owner on old form",
+      "shape": "person_name"
+    }
+  ],
+  "oagc_q010_svr": [
+    {
+      "id": "oagc_q010_svr__previous_id_or_proposal_aio",
+      "label": "previous ID or proposal (AIO#)",
+      "shape": null
+    }
+  ],
+  "oagc_q012_svr": [
+    {
+      "id": "oagc_q012_svr__business_owner_email",
+      "label": "business owner email",
+      "shape": "email"
+    }
+  ],
+  "oagc_q014_svr": [
+    {
+      "id": "oagc_q014_svr__business_owner_department",
+      "label": "business owner department",
+      "shape": null
+    }
+  ],
+  "oagc_q016_svr": [
+    {
+      "id": "oagc_q016_svr__business_owner_supervisor_name",
+      "label": "business owner supervisor name",
+      "shape": "person_name"
+    }
+  ],
+  "oagc_q018_svr": [
+    {
+      "id": "oagc_q018_svr__secondary_business_owner_name",
+      "label": "secondary business owner name",
+      "shape": "person_name"
+    }
+  ],
+  "oagc_q020_svr": [
+    {
+      "id": "oagc_q020_svr__secondary_business_owner_email",
+      "label": "secondary business owner email",
+      "shape": "email"
+    }
+  ],
+  "oagc_q022_svr": [
+    {
+      "id": "oagc_q022_svr__secondary_business_owner_department",
+      "label": "secondary business owner department",
+      "shape": null
+    }
+  ],
+  "oagc_q024_svr": [
+    {
+      "id": "oagc_q024_svr__who_performs_the_offshore_work",
+      "label": "who performs the offshore work",
+      "shape": null
+    },
+    {
+      "id": "oagc_q024_svr__vendor_cgs_both",
+      "label": "vendor/CGS/both",
+      "shape": null
+    }
+  ],
+  "oagc_q026_svr": [
+    {
+      "id": "oagc_q026_svr__description_of_offshore_work",
+      "label": "description of offshore work",
+      "shape": null
+    },
+    {
+      "id": "oagc_q026_svr__pre_production_vs_production_split",
+      "label": "pre-production vs production split",
+      "shape": null
+    }
+  ],
+  "oagc_q028_svr": [
+    {
+      "id": "oagc_q028_svr__business_systems_applications_accessed",
+      "label": "business systems/applications accessed",
+      "shape": null
+    },
+    {
+      "id": "oagc_q028_svr__data_types_accessed",
+      "label": "data types accessed",
+      "shape": null
+    }
+  ],
+  "oagc_q030_svr": [
+    {
+      "id": "oagc_q030_svr__environments_accessed_by_offshore_associ",
+      "label": "environments accessed by offshore associates",
+      "shape": null
+    },
+    {
+      "id": "oagc_q030_svr__permissions_for_environments_accessed",
+      "label": "permissions for environments accessed",
+      "shape": null
+    }
+  ],
+  "oagc_q032_svr": [
+    {
+      "id": "oagc_q032_svr__existing_or_new_offshore_work",
+      "label": "existing or new offshore work",
+      "shape": null
+    }
+  ],
+  "oagc_q034_svr": [
+    {
+      "id": "oagc_q034_svr__previous_oagc_review_and_risk_assessment",
+      "label": "previous OAGC review and risk assessment",
+      "shape": "boolean"
+    }
+  ],
+  "oagc_q036_svr": [
+    {
+      "id": "oagc_q036_svr__previous_aio_proposal_number_or_oagc_id",
+      "label": "previous AIO proposal number or OAGC ID",
+      "shape": null
+    }
+  ],
+  "oagc_q038_svr": [
+    {
+      "id": "oagc_q038_svr__apm_ids_for_business_platforms_and_appli",
+      "label": "APM IDs for business platforms and applications",
+      "shape": null
+    }
+  ],
+  "oagc_q040_svr": [
+    {
+      "id": "oagc_q040_svr__workflow_diagrams_for_offshore_work_acti",
+      "label": "workflow diagrams for offshore work activities",
+      "shape": null
+    }
+  ],
+  "oagc_q042_svr": [
+    {
+      "id": "oagc_q042_svr__location_s_of_country_to_perform_work",
+      "label": "location(s) of country to perform work",
+      "shape": null
+    }
+  ],
+  "oagc_q044_svr": [
+    {
+      "id": "oagc_q044_svr__it_centric_function",
+      "label": "IT-centric function",
+      "shape": "boolean"
+    }
+  ],
+  "oagc_q046_svr": [
+    {
+      "id": "oagc_q046_svr__it_related_functions_selected",
+      "label": "IT-related functions selected",
+      "shape": null
+    }
+  ],
+  "oagc_q048_svr": [
+    {
+      "id": "oagc_q048_svr__state_specific_logic_rules_or_coding_by_",
+      "label": "state-specific logic, rules, or coding by offshore associates",
+      "shape": "boolean"
+    }
+  ],
+  "oagc_q050_svr": [
+    {
+      "id": "oagc_q050_svr__specific_work_functions_performed_offsho",
+      "label": "specific work functions performed offshore",
+      "shape": null
+    },
+    {
+      "id": "oagc_q050_svr__location_of_offshore_work_functions",
+      "label": "location of offshore work functions",
+      "shape": null
+    }
+  ],
+  "oagc_q052_svr": [
+    {
+      "id": "oagc_q052_svr__quarterly_review_of_access_profiles_for_",
+      "label": "quarterly review of access profiles for offshore resources",
+      "shape": "boolean"
+    }
+  ],
+  "oagc_q054_svr": [
+    {
+      "id": "oagc_q054_svr__project_status",
+      "label": "project status",
+      "shape": null
+    }
+  ],
+  "oagc_q056_svr": [
+    {
+      "id": "oagc_q056_svr__date_offshore_resources_begin_work",
+      "label": "date offshore resources begin work",
+      "shape": "date"
+    }
+  ],
+  "oagc_q058_svr": [
+    {
+      "id": "oagc_q058_svr__applicable_lines_of_business_lob_product",
+      "label": "applicable lines of business (LOB)/product",
+      "shape": null
+    }
+  ],
+  "oagc_q060_svr": [
+    {
+      "id": "oagc_q060_svr__types_of_data_in_scope",
+      "label": "types of data in scope",
+      "shape": null
+    }
+  ],
+  "oagc_q062_svr": [
+    {
+      "id": "oagc_q062_svr__is_all_data_stored_onshore",
+      "label": "is all data stored onshore",
+      "shape": "boolean"
+    }
+  ],
+  "oagc_q064_svr": [
+    {
+      "id": "oagc_q064_svr__production_data_storage_environment",
+      "label": "production data storage environment",
+      "shape": null
+    }
+  ],
+  "oagc_q066_svr": [
+    {
+      "id": "oagc_q066_svr__connection_communication_method_for_offs",
+      "label": "connection/communication method for offshore access",
+      "shape": null
+    }
+  ],
+  "oagc_q068_svr": [
+    {
+      "id": "oagc_q068_svr__mechanism_for_offshore_access_daas_aws_a",
+      "label": "mechanism for offshore access (DaaS, AWS, AppStream)",
+      "shape": null
+    }
+  ],
+  "oagc_q070_svr": [
+    {
+      "id": "oagc_q070_svr__access_to_phi_or_pii_data_types",
+      "label": "access to PHI or PII data types",
+      "shape": "boolean"
+    }
+  ],
+  "oagc_q072_svr": [
+    {
+      "id": "oagc_q072_svr__synthetic_or_actual_phi_pii_in_non_produ",
+      "label": "synthetic or actual PHI/PII in non-production systems",
+      "shape": "boolean"
+    }
+  ],
+  "oagc_q074_svr": [
+    {
+      "id": "oagc_q074_svr__phi_pii_data_types_in_scope",
+      "label": "PHI/PII data types in scope",
+      "shape": null
+    },
+    {
+      "id": "oagc_q074_svr__reason_for_phi_pii_data_type_use",
+      "label": "reason for PHI/PII data type use",
+      "shape": null
+    }
+  ],
+  "oagc_q076_svr": [
+    {
+      "id": "oagc_q076_svr__access_controls_for_actual_member_phi",
+      "label": "access controls for actual member PHI",
+      "shape": null
+    },
+    {
+      "id": "oagc_q076_svr__data_protections_for_actual_member_phi",
+      "label": "data protections for actual member PHI",
+      "shape": null
+    }
+  ],
+  "oagc_q078_svr": [
+    {
+      "id": "oagc_q078_svr__evidence_of_data_protections",
+      "label": "evidence of data protections",
+      "shape": null
+    }
+  ],
+  "oagc_q080_svr": [
+    {
+      "id": "oagc_q080_svr__protection_controls_for_phi_pii_data_at_",
+      "label": "protection controls for PHI/PII data-at-rest",
+      "shape": null
+    },
+    {
+      "id": "oagc_q080_svr__technical_description_for_structured_and",
+      "label": "technical description for structured and unstructured data stores",
+      "shape": null
+    }
+  ],
+  "oagc_q082_svr": [
+    {
+      "id": "oagc_q082_svr__monitoring_and_oversight_processes_for_d",
+      "label": "monitoring and oversight processes for data exposure prevention",
+      "shape": null
+    }
+  ],
+  "oagc_q084_svr": [
+    {
+      "id": "oagc_q084_svr__sourcing_intake_request_number_sir",
+      "label": "sourcing intake request number (SIR)",
+      "shape": null
+    }
+  ],
+  "oagc_q086_svr": [
+    {
+      "id": "oagc_q086_svr__de_identification_process_reviewed_by_gb",
+      "label": "de-identification process reviewed by GBD Privacy SME",
+      "shape": null
+    },
+    {
+      "id": "oagc_q086_svr__date_and_person_of_gbd_privacy_sme_revie",
+      "label": "date and person of GBD Privacy SME review",
+      "shape": null
+    }
+  ],
+  "oagc_q088_svr": [
+    {
+      "id": "oagc_q088_svr__direct_contact_or_interaction_with_audie",
+      "label": "direct contact or interaction with audiences",
+      "shape": null
+    }
+  ],
+  "oagc_q090_svr": [
+    {
+      "id": "oagc_q090_svr__methods_of_communication_with_audiences",
+      "label": "methods of communication with audiences",
+      "shape": null
+    }
+  ],
+  "oagc_q092_svr": [
+    {
+      "id": "oagc_q092_svr__cost_savings_of_offshore_work",
+      "label": "cost savings of offshore work",
+      "shape": null
+    }
+  ]
+}

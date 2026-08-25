@@ -1,0 +1,306 @@
+/*
+ * August 14 process-compliance presentation layer.
+ *
+ * This file intentionally contains only the new compliance-facing layout and
+ * vocabulary surfaces. It can be removed without disturbing the underlying
+ * workflow components or API hooks.
+ */
+
+.uxified-app .dsub {
+  margin: 13px 0 7px;
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.uxified-app .request-row-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 11px;
+  margin-top: 7px;
+  color: var(--ink3);
+  font-size: 12px;
+}
+
+.uxified-app .request-row-facts span + span::before {
+  margin-right: 11px;
+  color: var(--ink4);
+  content: "·";
+}
+
+.uxified-app .copy-request-action {
+  flex: 0 0 auto;
+  padding: 7px 9px;
+  color: var(--ux-blue);
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid var(--ux-line);
+  background: #fff;
+}
+
+.uxified-app .copy-request-action:hover {
+  color: #fff;
+  border-color: transparent;
+  background: var(--ux-navy-800);
+}
+
+.uxified-app .dashboard-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 28px;
+  padding: 15px;
+  color: var(--ink3);
+  font-size: 12px;
+  border-top: 1px solid var(--ux-line);
+}
+
+.uxified-app .dashboard-feedback button {
+  padding: 5px 9px;
+  color: var(--ux-blue);
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid var(--ux-line);
+  background: #fff;
+}
+
+.uxified-app .quality-blocker {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  color: var(--red);
+  border: 1px solid var(--redln);
+  background: var(--redbg);
+}
+
+.uxified-app .quality-blocker > div {
+  display: grid;
+  gap: 3px;
+}
+
+.uxified-app .quality-blocker b { font-size: 12px; }
+.uxified-app .quality-blocker span,
+.uxified-app .quality-blocker li { font-size: 12px; line-height: 1.45; }
+.uxified-app .quality-blocker ul { display: grid; gap: 4px; margin: 0; padding-left: 18px; }
+
+.reviewer-v2 .rw-overview > .score-dials {
+  margin-top: 18px;
+}
+
+.reviewer-v2 .rw-score-unavailable {
+  color: var(--ink3);
+  border: 1px solid var(--ux-line);
+  background: #fff;
+  grid-template-columns: repeat(2,minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px;
+  display: grid;
+}
+
+.reviewer-v2 .rw-score-unavailable > div {
+  border: 1px solid var(--ux-line);
+  background: var(--ux-canvas);
+  gap: 4px;
+  padding: 12px;
+  display: grid;
+}
+
+.reviewer-v2 .rw-score-unavailable span {
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.reviewer-v2 .rw-score-unavailable strong {
+  color: var(--eh-navy);
+  font-size: 16px;
+}
+
+.reviewer-v2 .rw-score-unavailable p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 12px;
+}
+
+.reviewer-v2 .rw-overview-hero small {
+  display: block;
+  margin-top: 7px;
+  color: #d8edf9;
+  font-size: 12px;
+}
+
+.uxified-app .submitter-waiting-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-left: 58px;
+  padding: 13px 15px;
+  color: var(--amb);
+  border: 1px solid var(--ambln);
+  background: var(--ambbg);
+}
+
+.uxified-app .submitter-waiting-banner > div { display: grid; gap: 3px; }
+.uxified-app .submitter-waiting-banner b { color: var(--ink2); font-size: 12px; }
+.uxified-app .submitter-waiting-banner span { color: var(--ink3); font-size: 12px; line-height: 1.45; }
+
+/* A post-submit clarification is visible at the workflow control itself,
+   using the same live status feed as the team table below the conversation. */
+.uxified-app .guided-topbar .status-snapshot.needs-input {
+  border-color: #e6b74f;
+  background: #fff9e8;
+  box-shadow: 0 5px 16px rgba(184, 126, 20, .12);
+}
+
+.uxified-app .guided-topbar .status-dot.team-active.needs-input {
+  background: #d39a26;
+  box-shadow: 0 0 0 4px rgba(211, 154, 38, .16);
+}
+
+.uxified-app .guided-topbar .status-pill.needs-input {
+  color: #704900;
+  border-color: #e6b74f;
+  background: #fff1bf;
+}
+
+.uxified-app .guided-topbar .approval-rail-step.needs-input .stage-icon,
+.uxified-app .guided-topbar .approval-rail-step.active.needs-input .stage-icon {
+  color: #563800;
+  border-color: #e2aa32;
+  background: #f5c453;
+  box-shadow: 0 0 0 4px #fff1bf;
+}
+
+.uxified-app .guided-topbar .approval-rail-step.needs-input strong {
+  color: #7b5300;
+}
+
+.uxified-app .guided-topbar .approval-rail-step.needs-input.selected::after {
+  background: #d39a26;
+}
+
+.uxified-app .guided-topbar .status-clarification-alert {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 9px;
+  padding: 11px;
+  color: #704900;
+  border: 1px solid #e6b74f;
+  border-radius: 11px;
+  background: #fff6d9;
+}
+
+.uxified-app .guided-topbar .status-clarification-alert > div { display: grid; gap: 3px; }
+.uxified-app .guided-topbar .status-clarification-alert b { font-size: 12px; }
+.uxified-app .guided-topbar .status-clarification-alert span { color: #775e29; font-size: 12px; line-height: 1.4; }
+.uxified-app .guided-topbar .status-clarification-alert button { align-self: center; padding: 6px 9px; color: #fff; border-radius: 8px; background: #a96f08; font-size: 12px; font-weight: 850; }
+
+.uxified-app .guided-topbar .approval-stage.needs-input { border-color: #e6b74f; }
+.uxified-app .guided-topbar .approval-stage.needs-input .stage-panel-meta { color: #704900; background: #fff1bf; }
+
+.uxified-app .guided-topbar .status-live-team-list {
+  display: grid;
+  max-height: 220px;
+  margin-top: 11px;
+  overflow-y: auto;
+  border: 1px solid #d9e2eb;
+  border-radius: 9px;
+}
+
+.uxified-app .guided-topbar .status-live-team-list > div {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.2fr) minmax(100px, .7fr) minmax(170px, 1fr);
+  gap: 10px;
+  padding: 9px 10px;
+  border-top: 1px solid #e6edf4;
+  background: #fff;
+}
+
+.uxified-app .guided-topbar .status-live-team-list > .status-live-team-head {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding-block: 7px;
+  color: #74849a;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  background: #f3f6f9;
+}
+.uxified-app .guided-topbar .status-live-team-list > .status-live-team-head span { display: block; }
+
+.uxified-app .guided-topbar .status-live-team-list > div:first-child { border-top: 0; }
+.uxified-app .guided-topbar .status-live-team-list > div.needs-input { background: #fff9e8; }
+.uxified-app .guided-topbar .status-live-team-list span { min-width: 0; display: grid; gap: 2px; }
+.uxified-app .guided-topbar .status-live-team-list b { overflow: hidden; color: #172544; font-size: 12px; line-height: 1.35; text-overflow: ellipsis; white-space: normal; }
+.uxified-app .guided-topbar .status-live-team-list small { color: #66758a; font-size: 12px; line-height: 1.35; }
+
+:is(html[data-design-treatment="reference"], html[data-design-treatment="adnan-2"]) .uxified-app .guided-topbar .approval-rail-step.needs-input strong {
+  color: #ffe39a;
+}
+
+.uxified-app .document-upload-error {
+  margin-top: 7px;
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 820px) {
+  .uxified-app .request-row-facts span + span::before { display: none; }
+  .uxified-app .submitted-status-card,
+  .uxified-app .submitter-waiting-banner { margin-left: 0; }
+  .reviewer-v2 .rw-score-unavailable { grid-template-columns: 1fr; }
+  .reviewer-v2 .rw-score-unavailable p { grid-column: 1; }
+}
+
+/* "This does not look like a governance document." Reuses the amber
+   attention palette the clarification alert already uses — same colours,
+   same radius — because this is the same kind of message: something needs a
+   person's decision, and nothing is broken. */
+.uxified-app .document-relevance-warning {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 9px;
+  margin: 0;
+  padding: 12px;
+  color: #704900;
+  border: 1px solid #e6b74f;
+  border-radius: 11px;
+  background: #fff6d9;
+}
+
+.uxified-app .document-relevance-warning .document-relevance-icon { display: grid; place-items: center; padding-top: 1px; }
+.uxified-app .document-relevance-body { display: grid; gap: 5px; min-width: 0; }
+.uxified-app .document-relevance-body b { font-size: 12px; }
+.uxified-app .document-relevance-body ul { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.uxified-app .document-relevance-body li { display: grid; gap: 1px; color: #775e29; font-size: 12px; line-height: 1.45; }
+.uxified-app .document-relevance-body li strong { font-size: 12px; font-weight: 700; }
+.uxified-app .document-relevance-body p { margin: 2px 0 0; color: #775e29; font-size: 12px; line-height: 1.45; }
+.uxified-app .document-relevance-actions { display: flex; gap: 7px; margin-top: 4px; }
+.uxified-app .document-relevance-keep {
+  padding: 7px 11px;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  background: #a96f08;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.uxified-app .document-relevance-replace {
+  padding: 7px 11px;
+  color: #704900;
+  border: 1px solid #e6b74f;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}

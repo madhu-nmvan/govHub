@@ -1,0 +1,36 @@
+/*
+ * Greeting headers are page structure, never cards. This lives in the global
+ * behavior layer so no visual treatment can wrap “Good morning” and its
+ * supporting copy/actions in a pill, hero tile, or neumorphic surface.
+ */
+html[data-design-variant] :is(.dashboard-intro, .role-intro) {
+  position: static;
+  min-height: 0;
+  align-items: flex-end;
+  padding: 2px 0 18px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  isolation: auto;
+}
+
+html[data-design-variant] :is(.dashboard-intro, .role-intro)::before,
+html[data-design-variant] :is(.dashboard-intro, .role-intro)::after {
+  display: none;
+  content: none;
+}
+
+html[data-design-variant] :is(.dashboard-intro h2, .role-intro h2) { color: var(--ink); }
+html[data-design-variant] :is(.dashboard-intro p, .role-intro p) { color: var(--muted); }
+
+html[data-design-variant] :is(.intro-actions .secondary-action, .role-intro-actions .role-button:not(.primary)) {
+  color: var(--purple-800);
+  background: var(--white);
+  border-color: var(--line);
+}
+
+@media (max-width: 760px) {
+  html[data-design-variant] :is(.dashboard-intro, .role-intro) { align-items: flex-start; padding: 2px 0 18px; }
+}

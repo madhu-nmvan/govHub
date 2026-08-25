@@ -1,0 +1,379 @@
+:root {
+  --workspace-sidebar-motion-duration: 360ms;
+  --workspace-sidebar-motion-easing: cubic-bezier(.22, .72, .18, 1);
+  --workspace-sidebar-fade-duration: 180ms;
+}
+
+.workspace-sidebar {
+  min-width: 0;
+  max-width: 100%;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  padding: 16px 12px !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  backface-visibility: hidden;
+  color: #dbe8f5;
+  background: var(--tfl-navy, #102857);
+}
+
+.workspace-sidebar :is(button, a, nav, span, strong, small, div) { min-width: 0; }
+
+.workspace-sidebar-brand,
+.workspace-sidebar-brand-row,
+.workspace-sidebar-nav,
+.workspace-sidebar-nav-item,
+.workspace-sidebar-user {
+  max-width: 100%;
+}
+
+.workspace-sidebar-brand,
+.workspace-sidebar-nav-item,
+.workspace-sidebar-user {
+  overflow: hidden;
+}
+
+.workspace-sidebar .workspace-sidebar-brand {
+  min-height: 44px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  filter: none !important;
+}
+
+.workspace-sidebar .workspace-sidebar-logo {
+  width: 112px !important;
+  height: 42px !important;
+  display: grid !important;
+  flex: 0 0 112px !important;
+  place-items: center !important;
+  align-self: center !important;
+  overflow: visible !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition:
+    width 330ms cubic-bezier(.22, .72, .18, 1),
+    flex-basis 330ms cubic-bezier(.22, .72, .18, 1) !important;
+}
+
+.workspace-sidebar .workspace-sidebar-logo .elevance-sidebar-logo,
+.workspace-sidebar .workspace-sidebar-logo .elevance-sidebar-logo svg {
+  width: 100% !important;
+  height: auto !important;
+  color: #ffffff !important;
+  filter: none !important;
+}
+
+.workspace-sidebar .workspace-sidebar-logo .elevance-sidebar-logo {
+  display: grid !important;
+  place-items: center !important;
+}
+
+.workspace-sidebar .workspace-sidebar-logo .elevance-sidebar-logo svg {
+  margin: auto !important;
+}
+
+body.dashboard-nav-collapsed .dashboard-nav .workspace-sidebar-logo,
+.app-shell:not(.sidebar-open) .nav-rail .workspace-sidebar-logo,
+body.nav-collapsed .review-rail .workspace-sidebar-logo,
+.admin-app:not(.admin-sidebar-open) .admin-global-sidebar .workspace-sidebar-logo,
+.tfl-app:not(.tfl-sidebar-open) .tfl-global-sidebar .workspace-sidebar-logo {
+  width: 44px !important;
+  flex-basis: 44px !important;
+}
+
+body.dashboard-nav-collapsed .dashboard-nav .workspace-sidebar-brand,
+.app-shell:not(.sidebar-open) .nav-rail .workspace-sidebar-brand,
+body.nav-collapsed .review-rail .workspace-sidebar-brand,
+.admin-app:not(.admin-sidebar-open) .admin-global-sidebar .workspace-sidebar-brand,
+.tfl-app:not(.tfl-sidebar-open) .tfl-global-sidebar .workspace-sidebar-brand {
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.workspace-sidebar-brand-row .workspace-sidebar-brand {
+  width: auto !important;
+  min-width: 0 !important;
+  height: 44px !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.workspace-sidebar-brand-row { align-items: center !important; }
+
+.workspace-sidebar .workspace-sidebar-nav {
+  display: grid;
+  width: 100%;
+  gap: 6px;
+}
+
+.workspace-sidebar .workspace-sidebar-nav-item {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #c9d5e4;
+  background: transparent;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.workspace-sidebar .workspace-sidebar-nav-item:hover {
+  color: #ffffff;
+  background: rgba(68, 184, 243, .13);
+}
+
+.workspace-sidebar .workspace-sidebar-nav-item.active {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, .18);
+  background: rgba(40, 108, 226, .76);
+  box-shadow: inset 3px 0 #44b8f3;
+}
+
+.workspace-sidebar .workspace-sidebar-user {
+  display: flex !important;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 11px;
+  color: #dbe8f5;
+  background: transparent;
+  text-align: left;
+}
+
+.workspace-sidebar .workspace-sidebar-user:hover { background: rgba(255, 255, 255, .08); }
+
+.workspace-sidebar .workspace-sidebar-avatar {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  flex: 0 0 38px;
+  place-items: center;
+  border-radius: 10px;
+  color: #102857;
+  background: #e8f5fc;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.workspace-sidebar-copy,
+.workspace-sidebar-user-copy {
+  overflow: hidden;
+}
+
+.workspace-sidebar-copy {
+  display: grid;
+  gap: 2px;
+  line-height: 1.15;
+}
+
+.workspace-sidebar-copy strong {
+  overflow: hidden;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: -.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-sidebar-copy small {
+  overflow: hidden;
+  color: #aabed4;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-sidebar-copy :is(strong, small),
+.workspace-sidebar-user-copy :is(strong, small),
+.workspace-sidebar-label {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-sidebar-label { flex: 1 1 auto; }
+.workspace-sidebar-badge { flex: 0 0 auto; overflow: hidden; }
+.workspace-sidebar-user-arrow { flex: 0 0 auto; }
+
+/*
+ * Canonical sidebar motion. This lives with the component and targets the
+ * shared primitives, so dashboard, submitter, reviewer, Task Force Lead, and
+ * admin all animate the same properties regardless of visual treatment.
+ */
+@media (min-width: 761px) {
+  :is(.dashboard-shell, .app-shell, .reviewer-shell, .review-nav, .tfl-app, .admin-app) {
+    transition-property: grid-template-columns;
+    transition-duration: var(--workspace-sidebar-motion-duration, 360ms) !important;
+    transition-timing-function: var(--workspace-sidebar-motion-easing, cubic-bezier(.22, .72, .18, 1)) !important;
+  }
+
+  .workspace-sidebar {
+    transition:
+      width var(--workspace-sidebar-motion-duration) var(--workspace-sidebar-motion-easing),
+      padding var(--workspace-sidebar-motion-duration) var(--workspace-sidebar-motion-easing) !important;
+  }
+
+  .workspace-sidebar :is(.workspace-sidebar-brand, .workspace-sidebar-nav-item, .workspace-sidebar-user) {
+    transition:
+      width var(--workspace-sidebar-motion-duration) var(--workspace-sidebar-motion-easing),
+      padding var(--workspace-sidebar-motion-duration) var(--workspace-sidebar-motion-easing),
+      gap 260ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease !important;
+  }
+
+  .workspace-sidebar .workspace-sidebar-copy,
+  .workspace-sidebar .workspace-sidebar-label,
+  .workspace-sidebar .workspace-sidebar-badge,
+  .workspace-sidebar .workspace-sidebar-user-copy,
+  .workspace-sidebar .workspace-sidebar-user-arrow {
+    visibility: visible;
+    max-width: 210px;
+    opacity: 1;
+    transform: translateX(0);
+    transition:
+      max-width 330ms var(--workspace-sidebar-motion-easing),
+      width 330ms var(--workspace-sidebar-motion-easing),
+      opacity var(--workspace-sidebar-fade-duration) ease 90ms,
+      transform 240ms ease 80ms,
+      visibility 0s !important;
+  }
+
+  .workspace-sidebar .workspace-sidebar-copy,
+  .workspace-sidebar .workspace-sidebar-user-copy { display: grid !important; }
+  .workspace-sidebar .workspace-sidebar-label { display: block !important; }
+  .workspace-sidebar .workspace-sidebar-badge { display: grid !important; }
+  .workspace-sidebar .workspace-sidebar-user-arrow { display: block !important; }
+
+  :is(
+    body.dashboard-nav-collapsed .dashboard-nav,
+    .app-shell:not(.sidebar-open) .nav-rail,
+    body.nav-collapsed .review-rail,
+    .tfl-app:not(.tfl-sidebar-open) .tfl-global-sidebar,
+    .admin-app:not(.admin-sidebar-open) .admin-global-sidebar
+  ) :is(.workspace-sidebar-brand, .workspace-sidebar-nav-item, .workspace-sidebar-user) {
+    width: 44px !important;
+    margin-inline: auto !important;
+    padding-inline: 0 !important;
+    justify-content: center !important;
+    gap: 0 !important;
+  }
+
+  :is(
+    body.dashboard-nav-collapsed .dashboard-nav,
+    .app-shell:not(.sidebar-open) .nav-rail,
+    body.nav-collapsed .review-rail,
+    .tfl-app:not(.tfl-sidebar-open) .tfl-global-sidebar,
+    .admin-app:not(.admin-sidebar-open) .admin-global-sidebar
+  ) :is(
+    .workspace-sidebar-copy,
+    .workspace-sidebar-label,
+    .workspace-sidebar-badge,
+    .workspace-sidebar-user-copy,
+    .workspace-sidebar-user-arrow
+  ) {
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    flex-basis: 0 !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    transform: translateX(-7px) !important;
+    transition:
+      max-width 300ms cubic-bezier(.4, 0, .4, 1),
+      width 300ms cubic-bezier(.4, 0, .4, 1),
+      opacity 100ms ease,
+      transform 180ms ease,
+      visibility 0s 300ms !important;
+  }
+
+  /*
+   * The restored submitter stylesheet used display:none for the expanded
+   * sections. Keeping them mounted lets opacity and size interpolate instead
+   * of repainting the rail for a frame when its state changes.
+   */
+  .nav-rail :is(.request-metrics, .request-chat-section) {
+    display: grid !important;
+    min-width: 0;
+    overflow: hidden;
+    opacity: 1;
+    transform: translateX(0);
+    transition:
+      max-height var(--workspace-sidebar-motion-duration) var(--workspace-sidebar-motion-easing),
+      opacity var(--workspace-sidebar-fade-duration) ease 90ms,
+      transform 260ms var(--workspace-sidebar-motion-easing) 70ms,
+      margin 260ms var(--workspace-sidebar-motion-easing),
+      padding 260ms var(--workspace-sidebar-motion-easing),
+      visibility 0s !important;
+  }
+
+  .nav-rail .request-chat-section { display: block !important; max-height: 100%; }
+  .nav-rail .request-metrics { max-height: 170px; }
+
+  .app-shell:not(.sidebar-open) .nav-rail :is(.request-metrics, .request-chat-section) {
+    max-height: 0 !important;
+    margin-block: 0 !important;
+    padding-block: 0 !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    transform: translateX(-8px) !important;
+    pointer-events: none;
+    transition:
+      max-height 300ms var(--workspace-sidebar-motion-easing),
+      opacity 110ms ease,
+      transform 180ms ease,
+      margin 260ms var(--workspace-sidebar-motion-easing),
+      padding 260ms var(--workspace-sidebar-motion-easing),
+      visibility 0s 300ms !important;
+  }
+
+  .nav-rail .archive-list[hidden] { display: none !important; }
+
+  .review-queue {
+    min-width: 0;
+    overflow: hidden;
+    will-change: opacity, transform;
+    transition:
+      opacity 200ms ease 80ms,
+      transform 300ms var(--workspace-sidebar-motion-easing) 50ms,
+      visibility 0s !important;
+  }
+
+  body.nav-collapsed .review-queue {
+    transition:
+      opacity 100ms ease,
+      transform 220ms ease,
+      visibility 0s 300ms !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.dashboard-shell, .app-shell, .reviewer-shell, .review-nav, .tfl-app, .admin-app, .review-queue),
+  .workspace-sidebar,
+  .workspace-sidebar * {
+    animation: none !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+  }
+}

@@ -1,0 +1,32 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+# Python 3.14 needs sqlalchemy/pydantic builds that ship cp314 wheels; the
+# previously pinned 2.0.35 / 2.9.2 predate 3.14 and try to compile from source.
+sqlalchemy>=2.0.36,<2.1
+pydantic>=2.12,<3
+python-multipart==0.0.9
+httpx==0.27.2
+python-dotenv==1.2.2
+
+# The submission state machine (app/graph/submission_graph.py) — one graph run
+# per submission, interrupted at every human input point and resumed from the
+# SQLite checkpointer. Not optional: this is the core of the backend, not an
+# AI-provider detail.
+langgraph==1.2.10
+langgraph-checkpoint-sqlite==3.1.1
+# Postgres is the consolidated store (SUBMITTER_DATABASE_URL); SQLite stays for
+# the test suite, so BOTH checkpointer backends ship.
+langgraph-checkpoint-postgres>=3.0,<4
+psycopg[binary]>=3.2,<4
+
+# Real AI provider (AI_PROVIDER=azure_openai — app/ai_provider.py). Not needed
+# to run with the default AI_PROVIDER=stub, but installed unconditionally so
+# switching providers is a config change, not a deploy.
+python-docx==1.2.0
+pypdf==6.15.0
+python-pptx==1.0.2
+
+# Test-only
+pytest==8.3.3
+pyyaml==6.0.3
+openapi-spec-validator==0.9.0

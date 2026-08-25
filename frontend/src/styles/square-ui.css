@@ -1,0 +1,27 @@
+/*
+ * Global square-corner treatment.
+ *
+ * Keep this as the final stylesheet imported by main.tsx so older legacy
+ * theme files are still respected while preserving the product's rectangular
+ * visual language.
+ */
+:root {
+  --elevance-ui-radius: 0;
+}
+
+body {
+  font-weight: 500;
+}
+
+body,
+body *,
+body *::before,
+body *::after {
+  border-radius: var(--elevance-ui-radius) !important;
+}
+
+/* A spinner communicates motion through its circular track; this is not a
+   container treatment and is the sole submitter extraction exception. */
+.document-extraction-progress .spinner-ring {
+  border-radius: 50% !important;
+}

@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="GovHub reviewer workspace for routed governance requests, evidence, clarifications, SLAs, and decisions."
+    />
+    <title>GovHub Reviewer Workspace</title>
+    <link rel="stylesheet" href="reviewer.css" />
+    <link rel="stylesheet" href="frontend-shell.css" />
+    <link rel="stylesheet" href="design-brand.css" />
+    <link rel="stylesheet" href="design-eds.css" />
+    <script src="design-variant.js"></script>
+    <script src="govhub-core.js"></script>
+  </head>
+  <body class="nav-collapsed">
+    <svg class="icon-library" aria-hidden="true">
+      <symbol id="icon-shield" viewBox="0 0 24 24">
+        <path d="M12 2.7 20 6v5.4c0 5.2-3.2 8.8-8 10.3-4.8-1.5-8-5.1-8-10.3V6l8-3.3Z" />
+        <path d="M8.7 12h6.6M12 8.7v6.6" />
+      </symbol>
+      <symbol id="icon-inbox" viewBox="0 0 24 24">
+        <path d="M4 5h16l1.5 9v5H2.5v-5L4 5Z" />
+        <path d="M3 14h5l1.5 2h5L16 14h5" />
+      </symbol>
+      <symbol id="icon-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="3.5" />
+        <path d="M5 21v-2.5A5.5 5.5 0 0 1 10.5 13h3a5.5 5.5 0 0 1 5.5 5.5V21" />
+      </symbol>
+      <symbol id="icon-team" viewBox="0 0 24 24">
+        <circle cx="8" cy="9" r="3" />
+        <circle cx="17" cy="8" r="2.5" />
+        <path d="M2.5 20v-2a5.5 5.5 0 0 1 11 0v2M14 14a5 5 0 0 1 7.5 4.3V20" />
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <path d="m6 12 4 4 8-8" />
+      </symbol>
+      <symbol id="icon-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3.5 2" />
+      </symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="m15.5 15.5 5 5" />
+      </symbol>
+      <symbol id="icon-filter" viewBox="0 0 24 24">
+        <path d="M4 6h16M7 12h10M10 18h4" />
+      </symbol>
+      <symbol id="icon-chevron" viewBox="0 0 20 20">
+        <path d="m7 5 5 5-5 5" />
+      </symbol>
+      <symbol id="icon-note" viewBox="0 0 24 24">
+        <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" />
+      </symbol>
+      <symbol id="icon-paperclip" viewBox="0 0 24 24">
+        <path d="m20 11.5-8 8a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 1 1-2.9-2.8l8.4-8.5" />
+      </symbol>
+      <symbol id="icon-route" viewBox="0 0 24 24">
+        <circle cx="6" cy="5" r="2" />
+        <circle cx="18" cy="12" r="2" />
+        <circle cx="6" cy="19" r="2" />
+        <path d="M8 5h2a3 3 0 0 1 3 3v1a3 3 0 0 0 3 3M8 19h2a3 3 0 0 0 3-3v-1a3 3 0 0 1 3-3" />
+      </symbol>
+      <symbol id="icon-spark" viewBox="0 0 24 24">
+        <path d="m12 3 1.3 4.2L17.5 9l-4.2 1.8L12 15l-1.3-4.2L6.5 9l4.2-1.8L12 3ZM18.5 15l.7 2.2 2.3.8-2.3.9-.7 2.1-.7-2.1-2.3-.9 2.3-.8.7-2.2Z" />
+      </symbol>
+      <symbol id="icon-grid" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="6" height="6" rx="1" />
+        <rect x="14" y="4" width="6" height="6" rx="1" />
+        <rect x="4" y="14" width="6" height="6" rx="1" />
+        <rect x="14" y="14" width="6" height="6" rx="1" />
+      </symbol>
+      <symbol id="icon-chat" viewBox="0 0 24 24">
+        <path d="M5 5.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 3v-3H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z" />
+        <path d="M7.5 10h9M7.5 13.5h6" />
+      </symbol>
+      <symbol id="icon-send" viewBox="0 0 24 24">
+        <path d="m3.5 4 17 8-17 8 3.2-8L3.5 4Z" />
+        <path d="M7 12h13" />
+      </symbol>
+      <symbol id="icon-lock" viewBox="0 0 24 24">
+        <rect x="5" y="10" width="14" height="11" rx="2" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+      </symbol>
+      <symbol id="icon-eye" viewBox="0 0 24 24">
+        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+        <circle cx="12" cy="12" r="2.5" />
+      </symbol>
+    </svg>
+
+    <div class="reviewer-shell">
+      <aside class="review-nav" aria-label="Reviewer navigation">
+        <div class="review-rail">
+          <button class="review-brand" id="review-nav-toggle" type="button" aria-label="Show review queue" aria-controls="review-queue" aria-expanded="false">
+            <span class="review-brand-mark"><svg><use href="#icon-shield" /></svg></span>
+            <span><strong>GovHub</strong><small>Reviewer workspace</small></span>
+          </button>
+
+          <nav class="review-nav-links">
+          <a class="review-nav-link" href="index.html" title="Command center">
+            <svg><use href="#icon-grid" /></svg>
+            <span>Command center</span>
+          </a>
+          <button class="review-nav-link active" type="button" data-workspace-view="queue" data-queue-view="assigned" title="Review queue">
+            <svg><use href="#icon-inbox" /></svg>
+            <span>Review queue</span>
+            <strong id="nav-assigned-count">0</strong>
+          </button>
+          <button class="review-nav-link" type="button" data-workspace-view="queue" data-queue-view="completed" title="Completed reviews">
+            <svg><use href="#icon-check" /></svg>
+            <span>Completed</span>
+          </button>
+          </nav>
+
+          <div class="review-nav-bottom">
+          <a href="submitter.html" class="portal-switch">
+            <svg><use href="#icon-grid" /></svg>
+            <span>Submitter portal</span>
+          </a>
+          <button class="reviewer-profile" type="button" id="reviewer-profile">
+            <span class="reviewer-avatar">AK</span>
+            <span><strong>AK</strong><small>Responsible AI</small></span>
+            <svg><use href="#icon-chevron" /></svg>
+          </button>
+          <div class="reviewer-profile-menu" id="reviewer-profile-menu" hidden>
+            <button type="button">Reviewer profile</button>
+            <button type="button">Notification settings</button>
+            <a href="index.html">GovHub dashboard</a>
+            <a href="submitter.html">Switch to submitter</a>
+          </div>
+          </div>
+        </div>
+
+        <section class="review-queue" id="review-queue" aria-label="Assigned governance reviews">
+          <div class="queue-header">
+            <div class="queue-title-row">
+              <div>
+                <h1 id="queue-title">Review queue</h1>
+                <span class="queue-title-count"><strong id="visible-request-count">0</strong> requests</span>
+              </div>
+              <button class="mobile-nav-toggle" id="mobile-nav-toggle" type="button" aria-label="Open reviewer navigation">
+                <svg><use href="#icon-grid" /></svg>
+              </button>
+            </div>
+            <div class="queue-tools">
+              <label class="queue-search">
+                <span class="sr-only">Search requests</span>
+                <svg><use href="#icon-search" /></svg>
+                <input id="queue-search" type="search" placeholder="Search requests" autocomplete="off" />
+              </label>
+              <div class="filter-wrap">
+                <button class="filter-button" id="filter-button" type="button" aria-expanded="false" aria-controls="filter-menu">
+                  <svg><use href="#icon-filter" /></svg>
+                  <span>Filter</span>
+                  <span class="filter-count" id="filter-count" hidden>0</span>
+                </button>
+                <div class="filter-menu" id="filter-menu" hidden>
+                  <div>
+                    <span>Risk</span>
+                    <button type="button" data-filter-group="risk" data-filter-value="High">High</button>
+                    <button type="button" data-filter-group="risk" data-filter-value="Moderate">Moderate</button>
+                    <button type="button" data-filter-group="risk" data-filter-value="Low">Low</button>
+                  </div>
+                  <div>
+                    <span>Timing</span>
+                    <button type="button" data-filter-group="timing" data-filter-value="Due soon">Due soon</button>
+                    <button type="button" data-filter-group="timing" data-filter-value="Overdue">Overdue</button>
+                  </div>
+                  <button class="clear-filters" id="clear-filters" type="button">Clear filters</button>
+                </div>
+              </div>
+            </div>
+            <span id="workload-count" hidden>0</span>
+          </div>
+          <div class="queue-list" id="queue-list"></div>
+          <div class="queue-empty" id="queue-empty" hidden>
+            <span><svg><use href="#icon-search" /></svg></span>
+            <strong>No matching reviews</strong>
+            <p>Try changing the search or filters.</p>
+          </div>
+        </section>
+      </aside>
+
+      <main class="agent-dashboard" id="agent-dashboard" aria-label="Governance command center">
+        <header class="agent-dashboard-header">
+          <div class="dashboard-title-wrap">
+            <button class="dashboard-mobile-nav" id="dashboard-mobile-nav-toggle" type="button" aria-label="Open reviewer navigation">
+              <svg><use href="#icon-grid" /></svg>
+            </button>
+            <div>
+              <span class="eyebrow">Governance intelligence</span>
+              <h1>Command center</h1>
+              <p>Every request, team clock, decision and emerging bottleneck in one live view.</p>
+            </div>
+          </div>
+          <div class="dashboard-header-actions">
+            <span class="portfolio-live"><i></i> Live portfolio</span>
+            <button type="button" data-dashboard-open-queue="assigned">Open review queue <svg><use href="#icon-chevron" /></svg></button>
+          </div>
+        </header>
+
+        <div class="agent-dashboard-scroll">
+          <section class="agent-brief-card">
+            <div class="agent-brief-glow"></div>
+            <span class="agent-brief-avatar"><svg><use href="#icon-spark" /></svg></span>
+            <div class="agent-brief-copy">
+              <span>GovHub agent brief · updated now</span>
+              <h2>Good morning, AK. Your portfolio is moving—but two items need attention.</h2>
+              <p id="dashboard-agent-brief">I’ve ranked today’s work using SLA position, risk, evidence gaps and clarification state.</p>
+              <div class="agent-brief-actions">
+                <button type="button" data-agent-prompt="Prioritize my day"><svg><use href="#icon-spark" /></svg> Prioritize my day</button>
+                <button type="button" data-agent-prompt="Show SLA risk"><svg><use href="#icon-clock" /></svg> Show SLA risk</button>
+                <button type="button" data-agent-prompt="Find bottlenecks"><svg><use href="#icon-route" /></svg> Find bottlenecks</button>
+              </div>
+            </div>
+            <div class="agent-brief-signal">
+              <span>Portfolio signal</span>
+              <strong id="dashboard-signal-score">84</strong>
+              <small>Healthy, with attention needed</small>
+              <div><i style="width:84%"></i></div>
+            </div>
+          </section>
+
+          <section class="dashboard-kpis" aria-label="Portfolio metrics">
+            <button class="dashboard-kpi" type="button" data-dashboard-open-queue="assigned">
+              <span class="kpi-icon purple"><svg><use href="#icon-inbox" /></svg></span>
+              <span><small>Active reviews</small><strong id="dashboard-active-count">0</strong><em>Across your assigned teams</em></span>
+              <svg class="kpi-arrow"><use href="#icon-chevron" /></svg>
+            </button>
+            <button class="dashboard-kpi" type="button" data-dashboard-filter="Due soon">
+              <span class="kpi-icon amber"><svg><use href="#icon-clock" /></svg></span>
+              <span><small>SLA attention</small><strong id="dashboard-sla-count">0</strong><em>Due within 48 hours</em></span>
+              <svg class="kpi-arrow"><use href="#icon-chevron" /></svg>
+            </button>
+            <button class="dashboard-kpi" type="button" data-dashboard-status="clarification">
+              <span class="kpi-icon blue"><svg><use href="#icon-chat" /></svg></span>
+              <span><small>Clarifications</small><strong id="dashboard-clarification-count">0</strong><em>Waiting on submitters</em></span>
+              <svg class="kpi-arrow"><use href="#icon-chevron" /></svg>
+            </button>
+            <button class="dashboard-kpi" type="button" data-dashboard-open-queue="completed">
+              <span class="kpi-icon green"><svg><use href="#icon-check" /></svg></span>
+              <span><small>Decided</small><strong id="dashboard-completed-count">0</strong><em>Team decisions recorded</em></span>
+              <svg class="kpi-arrow"><use href="#icon-chevron" /></svg>
+            </button>
+          </section>
+
+          <div class="dashboard-primary-grid">
+            <section class="dashboard-card priority-card">
+              <div class="dashboard-card-heading">
+                <div><span class="eyebrow">Agent-ranked</span><h2>What needs you now</h2><p>Priority changes as risk, evidence and team clocks move.</p></div>
+                <button type="button" data-dashboard-open-queue="assigned">View queue</button>
+              </div>
+              <div class="priority-list" id="dashboard-priority-list"></div>
+            </section>
+
+            <section class="dashboard-card agent-console-card">
+              <div class="agent-console-heading">
+                <span class="agent-console-icon"><svg><use href="#icon-spark" /></svg></span>
+                <span><small>Governance copilot</small><strong>Ask across the portfolio</strong></span>
+                <i></i>
+              </div>
+              <div class="dashboard-agent-messages" id="dashboard-agent-messages" aria-live="polite">
+                <article class="dashboard-agent-message assistant">
+                  <span><svg><use href="#icon-spark" /></svg></span>
+                  <p>I can rank work, explain SLA exposure, compare team load, find stalled requests, or open the exact item you need.</p>
+                </article>
+              </div>
+              <div class="dashboard-agent-suggestions">
+                <button type="button" data-agent-prompt="Brief me on today">Brief me</button>
+                <button type="button" data-agent-prompt="Which team is the bottleneck?">Team bottleneck</button>
+                <button type="button" data-agent-prompt="What is overdue?">Overdue work</button>
+              </div>
+              <form class="dashboard-agent-form" id="dashboard-agent-form">
+                <label class="sr-only" for="dashboard-agent-input">Ask GovHub about the portfolio</label>
+                <textarea id="dashboard-agent-input" rows="1" placeholder="Ask about requests, teams, SLAs or decisions…"></textarea>
+                <button type="submit" aria-label="Ask GovHub"><svg><use href="#icon-send" /></svg></button>
+              </form>
+            </section>
+          </div>
+
+          <section class="dashboard-card portfolio-flow-card">
+            <div class="dashboard-card-heading compact">
+              <div><span class="eyebrow">Live workflow</span><h2>Portfolio flow</h2><p>Request movement and decision readiness across the active book.</p></div>
+              <span class="flow-updated">Updated just now</span>
+            </div>
+            <div class="portfolio-flow" id="portfolio-flow">
+              <button type="button" data-dashboard-stage="intake"><span><svg><use href="#icon-note" /></svg></span><small>Intake</small><strong id="flow-intake-count">0</strong><em>Preparing</em></button>
+              <i></i>
+              <button type="button" data-dashboard-stage="review"><span><svg><use href="#icon-team" /></svg></span><small>Team review</small><strong id="flow-review-count">0</strong><em>Running in parallel</em></button>
+              <i></i>
+              <button type="button" data-dashboard-stage="clarification"><span><svg><use href="#icon-chat" /></svg></span><small>Clarification</small><strong id="flow-clarification-count">0</strong><em>Waiting for response</em></button>
+              <i></i>
+              <button type="button" data-dashboard-stage="decision"><span><svg><use href="#icon-check" /></svg></span><small>Decision</small><strong id="flow-decision-count">0</strong><em>Recorded</em></button>
+            </div>
+          </section>
+
+          <div class="dashboard-secondary-grid">
+            <section class="dashboard-card team-health-card">
+              <div class="dashboard-card-heading compact">
+                <div><span class="eyebrow">Capacity intelligence</span><h2>Team health</h2><p>Open work and SLA pressure by governance team.</p></div>
+              </div>
+              <div class="team-health-list" id="dashboard-team-health"></div>
+            </section>
+
+            <section class="dashboard-card decision-readiness-card">
+              <div class="dashboard-card-heading compact">
+                <div><span class="eyebrow">Decision intelligence</span><h2>Approval readiness</h2><p>How close active requests are to their final outcome.</p></div>
+              </div>
+              <div class="readiness-ring-wrap">
+                <div class="readiness-ring"><span><strong id="dashboard-readiness-percent">0%</strong><small>teams decided</small></span></div>
+                <div class="readiness-legend" id="dashboard-readiness-legend"></div>
+              </div>
+              <button class="readiness-action" type="button" data-agent-prompt="Which approvals are blocking decisions?">Explain decision blockers <svg><use href="#icon-chevron" /></svg></button>
+            </section>
+
+            <section class="dashboard-card activity-pulse-card">
+              <div class="dashboard-card-heading compact">
+                <div><span class="eyebrow">System pulse</span><h2>Latest activity</h2><p>Decisions, assignments and agent nudges.</p></div>
+                <button type="button" data-dashboard-open-queue="completed">History</button>
+              </div>
+              <div class="dashboard-activity-list" id="dashboard-activity-list"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <main class="review-detail" id="review-detail">
+        <header class="request-header">
+          <button class="mobile-back" id="mobile-back" type="button" aria-label="Back to review queue">
+            <svg><use href="#icon-chevron" /></svg>
+          </button>
+          <div class="request-heading">
+            <div class="request-heading-topline">
+              <span id="request-type">AI Production</span>
+              <span class="request-topline-divider"></span>
+              <span id="request-id">GOV-2026-0142</span>
+            </div>
+            <h2 id="request-title">AI Prior Authorization Assistant</h2>
+            <div class="request-meta">
+              <span class="status-chip" id="request-status">In review</span>
+              <span class="meta-divider"></span>
+              <span id="request-current-team">Responsible AI review</span>
+              <span class="team-role-chip" id="request-team-role">Approver</span>
+            </div>
+          </div>
+          <div class="request-header-actions">
+            <div class="sla-card" id="sla-card">
+              <span><svg><use href="#icon-clock" /></svg> Team SLA</span>
+              <strong id="request-sla">2 days left</strong>
+              <small id="request-due">Due Jul 26</small>
+            </div>
+            <button class="notes-toggle" id="notes-toggle" type="button" aria-label="Toggle reviewer notes" aria-expanded="false">
+              <svg><use href="#icon-note" /></svg>
+              <span>Notes</span>
+            </button>
+          </div>
+        </header>
+
+        <nav class="review-tabs" aria-label="Request sections" id="review-tabs">
+          <button class="active" type="button" data-tab="overview">Overview</button>
+          <button type="button" data-tab="intake">Intake <span id="intake-count"></span></button>
+          <button type="button" data-tab="team">Team review <span id="team-count"></span></button>
+          <button type="button" data-tab="evidence">Evidence <span id="evidence-count"></span></button>
+          <button type="button" data-tab="activity">Activity</button>
+        </nav>
+
+        <div class="detail-body">
+          <div class="tab-scroll" id="tab-scroll">
+            <section class="tab-panel active" data-panel="overview" id="overview-panel"></section>
+            <section class="tab-panel" data-panel="intake" id="intake-panel"></section>
+            <section class="tab-panel" data-panel="team" id="team-panel"></section>
+            <section class="tab-panel" data-panel="evidence" id="evidence-panel"></section>
+            <section class="tab-panel" data-panel="activity" id="activity-panel"></section>
+          </div>
+
+          <aside class="review-notes review-workbench" id="review-notes" aria-label="Reviewer workbench">
+            <div class="workbench-header">
+              <div>
+                <span class="eyebrow">Reviewer workspace</span>
+                <h3 id="workbench-title">Review chat</h3>
+              </div>
+              <button id="notes-close" type="button" aria-label="Close reviewer workbench">×</button>
+            </div>
+            <div class="workbench-tabs" role="tablist" aria-label="Reviewer tools">
+              <button class="active" type="button" role="tab" aria-selected="true" data-workbench-mode="chat">
+                <svg><use href="#icon-chat" /></svg>
+                Chat
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-workbench-mode="notes">
+                <svg><use href="#icon-note" /></svg>
+                Private notes
+              </button>
+            </div>
+
+            <section class="workbench-pane review-chat-pane active" data-workbench-pane="chat" aria-label="Governance review chat">
+              <div class="review-chat-context">
+                <span class="chat-status-dot"></span>
+                <span><strong id="chat-context-team">Responsible AI</strong><small id="chat-context-request">GOV-2026-0142</small></span>
+              </div>
+              <div class="review-chat-messages" id="review-chat-messages" aria-live="polite"></div>
+              <div class="review-chat-suggestions" id="review-chat-suggestions" aria-label="Suggested review questions">
+                <button type="button" data-chat-prompt="Summarize this request">Summarize request</button>
+                <button type="button" data-chat-prompt="What still needs review?">What needs review?</button>
+                <button type="button" data-chat-prompt="Draft a clarification">Draft clarification</button>
+              </div>
+              <form class="review-chat-composer" id="review-chat-form">
+                <label class="sr-only" for="review-chat-input">Ask about this request</label>
+                <textarea id="review-chat-input" rows="1" placeholder="Ask about this request…" autocomplete="off"></textarea>
+                <button type="submit" aria-label="Send message"><svg><use href="#icon-send" /></svg></button>
+              </form>
+            </section>
+
+            <section class="workbench-pane review-note-pane" data-workbench-pane="notes" aria-label="Private reviewer notes">
+              <div class="note-context" id="note-context">
+                <span>Note attached to</span>
+                <strong>Overall request</strong>
+              </div>
+              <label class="note-editor">
+                <span class="sr-only">Reviewer note</span>
+                <textarea id="note-input" placeholder="Add a review note or flag something for your team…"></textarea>
+                <small><span id="note-count">0</span>/800</small>
+              </label>
+              <button class="save-note" id="save-note" type="button">Save note</button>
+              <div class="notes-history">
+                <div class="notes-history-heading">
+                  <h4>Notes history</h4>
+                  <span id="notes-total">0</span>
+                </div>
+                <div id="notes-list"></div>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <button class="review-chat-fab" id="chat-toggle" type="button" aria-label="Open review chat" aria-controls="review-notes" aria-expanded="false">
+          <svg><use href="#icon-chat" /></svg>
+          <span>Review chat</span>
+          <i aria-hidden="true"></i>
+        </button>
+
+        <footer class="decision-bar" id="decision-bar">
+          <div class="review-progress-summary">
+            <span><strong id="reviewed-count">0</strong> of <strong id="reviewable-count">0</strong> items reviewed</span>
+            <div class="review-progress-track"><span id="review-progress-fill"></span></div>
+          </div>
+          <div class="decision-lock" id="decision-lock" hidden></div>
+          <div class="decision-actions" id="decision-actions">
+            <button class="decision-button reject" type="button" data-decision="Rejected">Reject</button>
+            <button class="decision-button clarify" type="button" data-decision="Clarification requested">Request clarification</button>
+            <button class="decision-button approve" type="button" data-decision="Approved">Accept team review</button>
+          </div>
+        </footer>
+      </main>
+    </div>
+
+    <dialog class="decision-dialog" id="decision-dialog">
+      <form method="dialog" id="decision-form">
+        <button class="dialog-close" type="button" aria-label="Close decision dialog">×</button>
+        <span class="dialog-icon" id="dialog-icon"><svg><use href="#icon-check" /></svg></span>
+        <span class="eyebrow" id="dialog-eyebrow">Team decision</span>
+        <h2 id="dialog-title">Accept this team review?</h2>
+        <p id="dialog-copy"></p>
+        <label id="decision-reason-label">
+          <span id="decision-reason-title">Decision rationale</span>
+          <textarea id="decision-reason" placeholder="Record the rationale, conditions, or clarification needed…" required></textarea>
+        </label>
+        <div class="dialog-summary" id="dialog-summary"></div>
+        <div class="dialog-actions">
+          <button class="secondary-button" type="button">Cancel</button>
+          <button class="confirm-decision" id="confirm-decision" type="submit" value="default">Confirm decision</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="review-toast" id="review-toast" role="status" hidden></div>
+    <script src="reviewer.js"></script>
+  </body>
+</html>

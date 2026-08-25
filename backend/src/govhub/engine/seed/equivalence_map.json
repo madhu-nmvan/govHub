@@ -1,0 +1,924 @@
+{
+  "note": "Canonical-question clusters. Answering any member pre-fills the others as `cascaded` for confirmation. NOTHING is suppressed: every team's question stays asked, in that team's own words. Corrections applied after generation are listed under `corrections`; re-running scripts/build_equivalence_map.py rebuilds from the analysis file and DISCARDS them.",
+  "clusters": [
+    {
+      "clusterId": "eq001",
+      "label": "What types of data are in scope for this request (including whether PHI, PII/PI, PFI, or other sensitive/confidential data is accessed, stored, processed, or transmitted)?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "compliance_technology_q007_edu",
+        "data_use_enablement_q001_edu",
+        "fgs_fep_wellpoint_q022_edu",
+        "oagc_q059_edu",
+        "privacy_q019_edu",
+        "procurement_q046_edu",
+        "sec_infosec_office_q001_edu",
+        "sec_vsrm_q053_edu"
+      ],
+      "teamIds": [
+        "compliance_technology",
+        "data_use_enablement",
+        "fgs_fep_wellpoint",
+        "oagc",
+        "privacy",
+        "procurement",
+        "sec_infosec_office",
+        "sec_vsrm"
+      ]
+    },
+    {
+      "clusterId": "eq002",
+      "label": "Where will the data be hosted, stored, or processed (data center, cloud, hybrid, vendor environment)?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "compliance_technology_q005_edu",
+        "oagc_q063_edu",
+        "procurement_q039_edu",
+        "sec_infosec_office_q003_edu",
+        "sec_vsrm_q079_edu"
+      ],
+      "teamIds": [
+        "compliance_technology",
+        "oagc",
+        "on_prem_hosting",
+        "privacy",
+        "procurement",
+        "sec_infosec_office",
+        "sec_vsrm"
+      ]
+    },
+    {
+      "clusterId": "eq003",
+      "label": "Is a vendor or third party involved in this request, and if so, who are they?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "compliance_technology_q003_edu",
+        "occo_q002_edu",
+        "privacy_q043_edu"
+      ],
+      "teamIds": [
+        "compliance_technology",
+        "data_use_enablement",
+        "occo",
+        "privacy",
+        "procurement",
+        "sec_vsrm"
+      ]
+    },
+    {
+      "clusterId": "eq004",
+      "label": "Will any data be stored, accessed, or processed offshore / outside the United States, and in which countries?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "fgs_fep_wellpoint_q010_edu",
+        "oagc_q041_edu",
+        "privacy_q035_edu",
+        "procurement_q029_edu",
+        "sec_vsrm_q081_edu"
+      ],
+      "teamIds": [
+        "fgs_fep_wellpoint",
+        "oagc",
+        "privacy",
+        "procurement",
+        "sec_vsrm"
+      ]
+    },
+    {
+      "clusterId": "eq005",
+      "label": "How is the data protected/encrypted at rest and in transit (standards, protocols, key management)?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "fgs_fep_wellpoint_q002_edu",
+        "oagc_q079_edu",
+        "privacy_q061_edu",
+        "sec_infosec_office_q005_edu"
+      ],
+      "teamIds": [
+        "fgs_fep_wellpoint",
+        "oagc",
+        "privacy",
+        "sec_infosec_office"
+      ]
+    },
+    {
+      "clusterId": "eq006",
+      "label": "Who is the business owner / accountable leader for this request?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "oagc_q005_edu",
+        "privacy_q007_edu",
+        "procurement_q001_edu",
+        "sec_vsrm_q039_edu"
+      ],
+      "teamIds": [
+        "oagc",
+        "privacy",
+        "procurement",
+        "sec_vsrm"
+      ]
+    },
+    {
+      "clusterId": "eq007",
+      "label": "What is the name of this project / proposal?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "oagc_q001_edu",
+        "on_prem_hosting_q012_edu",
+        "privacy_q001_edu",
+        "procurement_q005_edu"
+      ],
+      "teamIds": [
+        "oagc",
+        "on_prem_hosting",
+        "privacy",
+        "procurement"
+      ]
+    },
+    {
+      "clusterId": "eq008",
+      "label": "Describe the project and the business justification for it.",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "on_prem_hosting_q007_edu",
+        "privacy_q009_edu",
+        "procurement_q007_edu",
+        "sec_pci_q005_edu"
+      ],
+      "teamIds": [
+        "on_prem_hosting",
+        "privacy",
+        "procurement",
+        "sec_pci"
+      ]
+    },
+    {
+      "clusterId": "eq009",
+      "label": "Which business unit(s) / lines of business are involved in or using this?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "oagc_q057_edu",
+        "occo_q017_edu"
+      ],
+      "teamIds": [
+        "oagc",
+        "occo",
+        "on_prem_hosting",
+        "privacy"
+      ]
+    },
+    {
+      "clusterId": "eq010",
+      "label": "Who is submitting / preparing this request?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "oagc_q003_edu",
+        "occo_q005_edu",
+        "procurement_q003_edu"
+      ],
+      "teamIds": [
+        "oagc",
+        "occo",
+        "procurement"
+      ]
+    },
+    {
+      "clusterId": "eq011",
+      "label": "What is the GovHub / GOV ticket number for this request?",
+      "confidence": "certain",
+      "cascades": true,
+      "questionIds": [
+        "privacy_q003_edu",
+        "procurement_q048_edu",
+        "sec_vsrm_q005_edu"
+      ],
+      "teamIds": [
+        "privacy",
+        "procurement",
+        "sec_vsrm"
+      ]
+    },
+    {
+      "clusterId": "eq012",
+      "label": "How many individuals / records will have their data accessed, stored, transmitted, or processed?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "privacy_q033_edu",
+        "procurement_q037_edu",
+        "sec_vsrm_q057_edu"
+      ],
+      "teamIds": [
+        "privacy",
+        "procurement",
+        "sec_vsrm"
+      ]
+    },
+    {
+      "clusterId": "eq013",
+      "label": "Will real/production data be used in non-production environments (test, dev, training, POC)?",
+      "confidence": "likely",
+      "cascades": false,
+      "questionIds": [
+        "oagc_q071_edu",
+        "privacy_q039_edu",
+        "sec_pci_q035_edu"
+      ],
+      "teamIds": [
+        "oagc",
+        "privacy",
+        "sec_pci"
+      ]
+    },
+    {
+      "clusterId": "eq014",
+      "label": "Describe/attach the data flow: how data moves between Elevance Health and the vendor or offshore resources.",
+      "confidence": "debatable",
+      "cascades": false,
+      "questionIds": [
+        "oagc_q039_edu",
+        "privacy_q023_edu",
+        "sec_vsrm_q035_edu"
+      ],
+      "teamIds": [
+        "oagc",
+        "privacy",
+        "sec_vsrm"
+      ]
+    },
+    {
+      "clusterId": "eq015",
+      "label": "Recipient",
+      "confidence": "certain",
+      "cascades": true,
+      "questionIds": [
+        "on_prem_hosting_q001_edu",
+        "sec_vsrm_q001_edu"
+      ],
+      "teamIds": [
+        "on_prem_hosting",
+        "sec_vsrm"
+      ]
+    },
+    {
+      "clusterId": "eq016",
+      "label": "Manager",
+      "confidence": "certain",
+      "cascades": true,
+      "questionIds": [
+        "on_prem_hosting_q002_edu",
+        "sec_vsrm_q003_edu"
+      ],
+      "teamIds": [
+        "on_prem_hosting",
+        "sec_vsrm"
+      ]
+    },
+    {
+      "clusterId": "eq017",
+      "label": "Placeholder: team relies on the GOV intake form questions rather than its own questionnaire.",
+      "confidence": "certain",
+      "cascades": true,
+      "questionIds": [
+        "legal_tech_commercialization_q001_edu",
+        "legal_tech_new_novel_q001_edu",
+        "legal_technology_ai_q001_edu"
+      ],
+      "teamIds": [
+        "legal_tech_commercialization",
+        "legal_tech_new_novel",
+        "legal_technology_ai"
+      ]
+    },
+    {
+      "clusterId": "eq018",
+      "label": "Is a signed Business Associate Agreement (BAA) in place?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "fgs_fep_wellpoint_q011_edu",
+        "privacy_q053_edu"
+      ],
+      "teamIds": [
+        "fgs_fep_wellpoint",
+        "privacy"
+      ]
+    },
+    {
+      "clusterId": "eq019",
+      "label": "Does this solution involve AI, ML, or LLM capabilities?",
+      "confidence": "certain",
+      "cascades": true,
+      "questionIds": [
+        "compliance_technology_q009_edu",
+        "procurement_q031_edu"
+      ],
+      "teamIds": [
+        "compliance_technology",
+        "procurement"
+      ]
+    },
+    {
+      "clusterId": "eq020",
+      "label": "How has data use been limited to the minimum necessary?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "fgs_fep_wellpoint_q004_edu",
+        "privacy_q031_edu"
+      ],
+      "teamIds": [
+        "fgs_fep_wellpoint",
+        "privacy"
+      ]
+    },
+    {
+      "clusterId": "eq021",
+      "label": "What audit/security logging records who creates, accesses, or modifies the data?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "fgs_fep_wellpoint_q003_edu",
+        "sec_infosec_office_q028_edu"
+      ],
+      "teamIds": [
+        "fgs_fep_wellpoint",
+        "sec_infosec_office"
+      ]
+    },
+    {
+      "clusterId": "eq022",
+      "label": "Who is authorized to access PHI/PII and what access controls enforce that restriction?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "fgs_fep_wellpoint_q005_edu",
+        "oagc_q075_edu"
+      ],
+      "teamIds": [
+        "fgs_fep_wellpoint",
+        "oagc"
+      ]
+    },
+    {
+      "clusterId": "eq023",
+      "label": "Which Elevance Health company / brand / division is this request for?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "occo_q051_edu",
+        "on_prem_hosting_q014_edu"
+      ],
+      "teamIds": [
+        "occo",
+        "on_prem_hosting"
+      ]
+    },
+    {
+      "clusterId": "eq024",
+      "label": "What is the current status of the project/program?",
+      "confidence": "certain",
+      "cascades": true,
+      "questionIds": [
+        "oagc_q053_edu",
+        "occo_q011_edu"
+      ],
+      "teamIds": [
+        "oagc",
+        "occo"
+      ]
+    },
+    {
+      "clusterId": "eq025",
+      "label": "Is this new work or an expansion/update of something that already exists?",
+      "confidence": "likely",
+      "cascades": false,
+      "questionIds": [
+        "oagc_q031_edu",
+        "privacy_q011_edu"
+      ],
+      "teamIds": [
+        "oagc",
+        "privacy"
+      ]
+    },
+    {
+      "clusterId": "eq026",
+      "label": "What is the APM ID for the application(s)/platform(s) involved?",
+      "confidence": "certain",
+      "cascades": true,
+      "questionIds": [
+        "oagc_q037_edu",
+        "sec_pci_q003_edu"
+      ],
+      "teamIds": [
+        "oagc",
+        "sec_pci"
+      ]
+    },
+    {
+      "clusterId": "eq027",
+      "label": "Who is the vendor manager / business relationship contact for this vendor?",
+      "confidence": "certain",
+      "cascades": true,
+      "questionIds": [
+        "procurement_q045_edu",
+        "sec_vsrm_q037_edu"
+      ],
+      "teamIds": [
+        "procurement",
+        "sec_vsrm"
+      ]
+    },
+    {
+      "clusterId": "eq028",
+      "label": "Will the vendor pass Elevance Health data to subcontractors / downstream 4th parties?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "fgs_fep_wellpoint_q020_edu",
+        "sec_vsrm_q073_edu"
+      ],
+      "teamIds": [
+        "fgs_fep_wellpoint",
+        "sec_vsrm"
+      ]
+    },
+    {
+      "clusterId": "eq029",
+      "label": "Attachments / supporting documents",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "occo_q053_edu",
+        "on_prem_hosting_q036_edu"
+      ],
+      "teamIds": [
+        "occo",
+        "on_prem_hosting"
+      ]
+    },
+    {
+      "clusterId": "eq030",
+      "label": "To what extent does the AI act autonomously versus under human instruction/review?",
+      "confidence": "debatable",
+      "cascades": false,
+      "questionIds": [
+        "fgs_fep_wellpoint_q006_edu",
+        "procurement_q033_edu"
+      ],
+      "teamIds": [
+        "fgs_fep_wellpoint",
+        "procurement"
+      ]
+    },
+    {
+      "clusterId": "eq031",
+      "label": "When does this go live / when does work begin?",
+      "confidence": "debatable",
+      "cascades": false,
+      "questionIds": [
+        "oagc_q055_edu",
+        "privacy_q005_edu"
+      ],
+      "teamIds": [
+        "oagc",
+        "privacy"
+      ]
+    },
+    {
+      "clusterId": "eq032",
+      "label": "Has security review/testing been completed, and what were the results or required controls?",
+      "confidence": "debatable",
+      "cascades": false,
+      "questionIds": [
+        "privacy_q063_edu",
+        "sec_infosec_office_q030_edu"
+      ],
+      "teamIds": [
+        "privacy",
+        "sec_infosec_office"
+      ]
+    },
+    {
+      "clusterId": "eq033",
+      "label": "Is this service member-facing / will it be used by members, brokers, or prospective members?",
+      "confidence": "debatable",
+      "cascades": false,
+      "questionIds": [
+        "procurement_q047_edu",
+        "sec_vsrm_q059_edu"
+      ],
+      "teamIds": [
+        "procurement",
+        "sec_vsrm"
+      ]
+    },
+    {
+      "clusterId": "eq034",
+      "label": "What is the Procurement/Sourcing status for this engagement (SIR number, process complete)?",
+      "confidence": "debatable",
+      "cascades": false,
+      "questionIds": [
+        "oagc_q083_edu",
+        "privacy_q051_edu"
+      ],
+      "teamIds": [
+        "oagc",
+        "privacy"
+      ]
+    },
+    {
+      "clusterId": "eq035",
+      "label": "What is the associated AIO proposal number?",
+      "confidence": "debatable",
+      "cascades": false,
+      "questionIds": [
+        "oagc_q009_edu",
+        "occo_q009_edu"
+      ],
+      "teamIds": [
+        "oagc",
+        "occo"
+      ]
+    },
+    {
+      "clusterId": "eq030",
+      "label": "What is the vendor's / supplier's name?",
+      "confidence": "certain",
+      "cascades": true,
+      "questionIds": [
+        "procurement_q023_edu",
+        "sec_vsrm_q007_edu"
+      ],
+      "teamIds": [
+        "procurement",
+        "sec_vsrm"
+      ]
+    },
+    {
+      "clusterId": "eq036",
+      "label": "What types of data are in scope for this request (including whether PHI, PII/PI, PFI, or other sensitive/confidential data is accessed, stored, processed, or transmitted)?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "compliance_technology_q008_svr",
+        "data_use_enablement_q002_svr",
+        "oagc_q060_svr",
+        "privacy_q020_svr",
+        "sec_infosec_office_q002_svr",
+        "sec_vsrm_q054_svr"
+      ],
+      "teamIds": [
+        "compliance_technology",
+        "data_use_enablement",
+        "oagc",
+        "privacy",
+        "sec_infosec_office",
+        "sec_vsrm"
+      ],
+      "mirroredFrom": "eq001"
+    },
+    {
+      "clusterId": "eq037",
+      "label": "Where will the data be hosted, stored, or processed (data center, cloud, hybrid, vendor environment)?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "compliance_technology_q006_svr",
+        "oagc_q064_svr",
+        "sec_infosec_office_q004_svr",
+        "sec_vsrm_q080_svr"
+      ],
+      "teamIds": [
+        "compliance_technology",
+        "oagc",
+        "sec_infosec_office",
+        "sec_vsrm"
+      ],
+      "mirroredFrom": "eq002"
+    },
+    {
+      "clusterId": "eq038",
+      "label": "Is a vendor or third party involved in this request, and if so, who are they?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "compliance_technology_q004_svr",
+        "privacy_q044_svr"
+      ],
+      "teamIds": [
+        "compliance_technology",
+        "privacy"
+      ],
+      "mirroredFrom": "eq003"
+    },
+    {
+      "clusterId": "eq039",
+      "label": "Will any data be stored, accessed, or processed offshore / outside the United States, and in which countries?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "oagc_q042_svr",
+        "privacy_q036_svr",
+        "procurement_q030_svr",
+        "sec_vsrm_q082_svr"
+      ],
+      "teamIds": [
+        "oagc",
+        "privacy",
+        "procurement",
+        "sec_vsrm"
+      ],
+      "mirroredFrom": "eq004"
+    },
+    {
+      "clusterId": "eq040",
+      "label": "How is the data protected/encrypted at rest and in transit (standards, protocols, key management)?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "oagc_q080_svr",
+        "privacy_q062_svr",
+        "sec_infosec_office_q006_svr"
+      ],
+      "teamIds": [
+        "oagc",
+        "privacy",
+        "sec_infosec_office"
+      ],
+      "mirroredFrom": "eq005"
+    },
+    {
+      "clusterId": "eq041",
+      "label": "Who is the business owner / accountable leader for this request?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "oagc_q006_svr",
+        "privacy_q008_svr",
+        "procurement_q002_svr",
+        "sec_vsrm_q040_svr"
+      ],
+      "teamIds": [
+        "oagc",
+        "privacy",
+        "procurement",
+        "sec_vsrm"
+      ],
+      "mirroredFrom": "eq006"
+    },
+    {
+      "clusterId": "eq042",
+      "label": "What is the name of this project / proposal?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "oagc_q002_svr",
+        "privacy_q002_svr",
+        "procurement_q006_svr"
+      ],
+      "teamIds": [
+        "oagc",
+        "privacy",
+        "procurement"
+      ],
+      "mirroredFrom": "eq007"
+    },
+    {
+      "clusterId": "eq043",
+      "label": "Describe the project and the business justification for it.",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "privacy_q010_svr",
+        "procurement_q008_svr",
+        "sec_pci_q006_svr"
+      ],
+      "teamIds": [
+        "privacy",
+        "procurement",
+        "sec_pci"
+      ],
+      "mirroredFrom": "eq008"
+    },
+    {
+      "clusterId": "eq044",
+      "label": "Who is submitting / preparing this request?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "oagc_q004_svr",
+        "procurement_q004_svr"
+      ],
+      "teamIds": [
+        "oagc",
+        "procurement"
+      ],
+      "mirroredFrom": "eq010"
+    },
+    {
+      "clusterId": "eq045",
+      "label": "What is the GovHub / GOV ticket number for this request?",
+      "confidence": "certain",
+      "cascades": true,
+      "questionIds": [
+        "privacy_q004_svr",
+        "procurement_q049_svr",
+        "sec_vsrm_q006_svr"
+      ],
+      "teamIds": [
+        "privacy",
+        "procurement",
+        "sec_vsrm"
+      ],
+      "mirroredFrom": "eq011"
+    },
+    {
+      "clusterId": "eq046",
+      "label": "How many individuals / records will have their data accessed, stored, transmitted, or processed?",
+      "confidence": "likely",
+      "cascades": true,
+      "questionIds": [
+        "privacy_q034_svr",
+        "sec_vsrm_q058_svr"
+      ],
+      "teamIds": [
+        "privacy",
+        "sec_vsrm"
+      ],
+      "mirroredFrom": "eq012"
+    },
+    {
+      "clusterId": "eq047",
+      "label": "Will real/production data be used in non-production environments (test, dev, training, POC)?",
+      "confidence": "likely",
+      "cascades": false,
+      "questionIds": [
+        "oagc_q072_svr",
+        "privacy_q040_svr",
+        "sec_pci_q036_svr"
+      ],
+      "teamIds": [
+        "oagc",
+        "privacy",
+        "sec_pci"
+      ],
+      "mirroredFrom": "eq013"
+    },
+    {
+      "clusterId": "eq048",
+      "label": "Describe/attach the data flow: how data moves between Elevance Health and the vendor or offshore resources.",
+      "confidence": "debatable",
+      "cascades": false,
+      "questionIds": [
+        "oagc_q040_svr",
+        "privacy_q024_svr",
+        "sec_vsrm_q036_svr"
+      ],
+      "teamIds": [
+        "oagc",
+        "privacy",
+        "sec_vsrm"
+      ],
+      "mirroredFrom": "eq014"
+    },
+    {
+      "clusterId": "eq049",
+      "label": "Placeholder: team relies on the GOV intake form questions rather than its own questionnaire.",
+      "confidence": "certain",
+      "cascades": true,
+      "questionIds": [
+        "legal_tech_commercialization_q002_svr",
+        "legal_tech_new_novel_q002_svr"
+      ],
+      "teamIds": [
+        "legal_tech_commercialization",
+        "legal_tech_new_novel"
+      ],
+      "mirroredFrom": "eq017"
+    },
+    {
+      "clusterId": "eq050",
+      "label": "Does this solution involve AI, ML, or LLM capabilities?",
+      "confidence": "certain",
+      "cascades": true,
+      "questionIds": [
+        "compliance_technology_q010_svr",
+        "procurement_q032_svr"
+      ],
+      "teamIds": [
+        "compliance_technology",
+        "procurement"
+      ],
+      "mirroredFrom": "eq019"
+    },
+    {
+      "clusterId": "eq051",
+      "label": "Is this new work or an expansion/update of something that already exists?",
+      "confidence": "likely",
+      "cascades": false,
+      "questionIds": [
+        "oagc_q032_svr",
+        "privacy_q012_svr"
+      ],
+      "teamIds": [
+        "oagc",
+        "privacy"
+      ],
+      "mirroredFrom": "eq025"
+    },
+    {
+      "clusterId": "eq052",
+      "label": "What is the APM ID for the application(s)/platform(s) involved?",
+      "confidence": "certain",
+      "cascades": true,
+      "questionIds": [
+        "oagc_q038_svr",
+        "sec_pci_q004_svr"
+      ],
+      "teamIds": [
+        "oagc",
+        "sec_pci"
+      ],
+      "mirroredFrom": "eq026"
+    },
+    {
+      "clusterId": "eq053",
+      "label": "When does this go live / when does work begin?",
+      "confidence": "debatable",
+      "cascades": false,
+      "questionIds": [
+        "oagc_q056_svr",
+        "privacy_q006_svr"
+      ],
+      "teamIds": [
+        "oagc",
+        "privacy"
+      ],
+      "mirroredFrom": "eq031"
+    },
+    {
+      "clusterId": "eq054",
+      "label": "Has security review/testing been completed, and what were the results or required controls?",
+      "confidence": "debatable",
+      "cascades": false,
+      "questionIds": [
+        "privacy_q064_svr",
+        "sec_infosec_office_q031_svr"
+      ],
+      "teamIds": [
+        "privacy",
+        "sec_infosec_office"
+      ],
+      "mirroredFrom": "eq032"
+    },
+    {
+      "clusterId": "eq055",
+      "label": "What is the Procurement/Sourcing status for this engagement (SIR number, process complete)?",
+      "confidence": "debatable",
+      "cascades": false,
+      "questionIds": [
+        "oagc_q084_svr",
+        "privacy_q052_svr"
+      ],
+      "teamIds": [
+        "oagc",
+        "privacy"
+      ],
+      "mirroredFrom": "eq034"
+    },
+    {
+      "clusterId": "eq056",
+      "label": "What is the vendor's / supplier's name?",
+      "confidence": "certain",
+      "cascades": true,
+      "questionIds": [
+        "procurement_q024_svr",
+        "sec_vsrm_q008_svr"
+      ],
+      "teamIds": [
+        "procurement",
+        "sec_vsrm"
+      ],
+      "mirroredFrom": "eq030"
+    }
+  ],
+  "corrections": [
+    "eq025 no longer cascades: oagc 'existing or new offshore work' and privacy 'new initiative / update / expansion' are different subjects.",
+    "eq013 no longer cascades: 'uses data in non-production environments' does not imply 'uses PRODUCTION data in test/dev', which is the one with the security consequence.",
+    "eq009 lost on_prem_hosting_q030_edu and privacy_q017_edu: a line of business (Medicare, Commercial - Small Group) is not the internal business area delivering the work.",
+    "eq002 lost privacy_q049_edu and on_prem_hosting_q023_edu: 'where is the data hosted' is not 'does the third party house it' or 'are there cloud components'.",
+    "eq003 lost procurement_q023_edu, sec_vsrm_q007_edu (split into eq030) and data_use_enablement_q003_edu: 'is a vendor involved' is a different question from 'what is the vendor called' and from 'what contracts are in place'."
+  ]
+}

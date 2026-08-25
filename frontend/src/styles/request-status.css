@@ -1,0 +1,442 @@
+/* The submitter's request status page.
+   Reads top to bottom in the order the questions come: what is this, is
+   anyone waiting on me, when is it due, who has it, how do I stop it. */
+
+.rq-screen {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 26px 24px 48px;
+  color: var(--ink);
+}
+
+/* --- return navigation --- */
+.rq-back {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 0 14px;
+  color: var(--eh-navy);
+  font-size: 14px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: #fff;
+  cursor: pointer;
+}
+
+.rq-back::before { content: "\2190"; font-size: 17px; line-height: 1; }
+.rq-back:hover { color: #fff; border-color: var(--eh-navy); background: var(--eh-navy); }
+
+/* --- title --- */
+.rq-head { margin-bottom: 18px; }
+.rq-head h1 { margin: 0 0 8px; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+.rq-head-meta { display: flex; gap: 9px; align-items: center; }
+
+.rq-chip {
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: var(--blubg);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rq-chip.decided { color: var(--grn); background: var(--grnbg); }
+.rq-chip.discarded { color: var(--ink3); background: var(--canvas); }
+
+.rq-ticket { color: var(--ink3); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.rq-muted { color: var(--ink3); font-size: 13px; }
+
+/* --- waiting banner ---
+   Top of the page and amber, because it is the only thing here the submitter
+   can act on. Everything below it is information. */
+.rq-waiting {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 13px 15px;
+  border: 1px solid var(--amb);
+  border-radius: 11px;
+  background: var(--ambbg);
+}
+
+.rq-waiting > svg { flex: 0 0 auto; color: var(--amb); }
+.rq-waiting > div { display: grid; gap: 2px; flex: 1; }
+.rq-waiting b { font-size: 13.5px; }
+.rq-waiting span { color: var(--ink2); font-size: 12.5px; }
+
+.rq-answer-now {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--amb);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rq-answer-now:disabled { opacity: 0.55; cursor: default; }
+
+/* --- request clock --- */
+.rq-clock {
+  margin-bottom: 22px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.rq-clock.overdue { border-color: var(--red); }
+
+.rq-clock-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 11px;
+}
+
+.rq-clock-head h2 { margin: 0; font-size: 13px; font-weight: 650; }
+.rq-clock-head strong { font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.rq-clock-bar {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--canvas);
+}
+
+.rq-clock-bar i { display: block; height: 100%; border-radius: 999px; background: var(--blu); }
+.rq-clock.overdue .rq-clock-bar i { background: var(--red); }
+.rq-clock.complete .rq-clock-bar i { background: var(--grn); }
+
+.rq-clock-note { margin: 9px 0 0; color: var(--ink3); font-size: 12px; }
+
+/* --- teams table ---
+   A grid rather than a <table> so the "What is happening" column can wrap to
+   two lines without the other five stretching to match it. */
+.rq-teams h2 {
+  margin: 0 0 10px;
+  color: var(--ink3);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.rq-table {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.rq-row {
+  display: grid;
+  grid-template-columns: 1.5fr 0.7fr 1.1fr 0.8fr 0.9fr 1.9fr;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+}
+
+.rq-row:first-child { border-top: 0; }
+
+.rq-head-row {
+  border-top: 0;
+  background: var(--canvas);
+  color: var(--ink3);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.rq-state {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--blubg);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rq-state.approved { color: var(--grn); background: var(--grnbg); }
+.rq-state.rejected { color: var(--red); background: var(--redbg); }
+.rq-state.waiting { color: var(--amb); background: var(--ambbg); }
+.rq-state.informed,
+.rq-state.not-started { color: var(--ink3); background: var(--canvas); }
+
+.rq-paused { display: block; margin-top: 3px; color: var(--ink3); font-size: 12px; }
+.rq-happening { color: var(--ink2); line-height: 1.45; }
+
+/* Clarifications are a first-class status section, not an action hidden in
+   the warning above the request clock. */
+.rq-clarifications { margin-top: 26px; }
+.rq-clarifications > h2 {
+  margin: 0 0 12px;
+  color: var(--ink2);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.rq-clarification-thread {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.rq-clarification-thread .clarification-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rq-clarification-thread .clarification-turn { display: contents; }
+.rq-clarification-thread .clarification-question,
+.rq-clarification-thread .clarification-answer {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.rq-clarification-thread .clarification-answer { flex-direction: row-reverse; }
+.rq-clarification-thread .av {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--eh-navy);
+  font-size: 12px;
+  font-weight: 800;
+}
+.rq-clarification-thread .clarification-answer .av {
+  color: var(--eh-navy);
+  background: var(--blubg);
+}
+.rq-clarification-thread .bb {
+  width: fit-content;
+  max-width: min(760px, calc(100% - 44px));
+  display: grid;
+  gap: 7px;
+  padding: 12px 14px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.rq-clarification-thread .clarification-answer .bb {
+  margin-left: auto;
+  color: #fff;
+  border-color: var(--eh-blue);
+  background: var(--eh-blue);
+}
+.rq-clarification-thread .tchat-team {
+  display: grid;
+  gap: 2px;
+  color: var(--eh-blue);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+.rq-clarification-thread .tchat-team s {
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-decoration: none;
+  text-transform: none;
+}
+.rq-clarification-thread .clarification-clock,
+.rq-clarification-thread .clarification-shared,
+.rq-clarification-thread .clarification-answer small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+.rq-clarification-thread .clarification-clock { color: var(--amb); }
+.rq-clarification-thread .clarification-shared { color: var(--ink2); }
+.rq-clarification-thread .clarification-answer small { color: rgba(255, 255, 255, .82); }
+.rq-clarification-composer { margin: 14px 0 0 44px; }
+.rq-clarification-composer > small {
+  display: block;
+  margin-top: 6px;
+  color: var(--red);
+  font-size: 12px;
+}
+
+/* --- withdraw --- */
+.rq-foot { display: grid; gap: 6px; justify-items: start; margin-top: 26px; }
+
+.rq-withdraw {
+  padding: 9px 15px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--red);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rq-withdraw:hover:not(:disabled) { border-color: var(--red); background: var(--redbg); }
+.rq-withdraw:disabled { color: var(--ink3); cursor: default; }
+.rq-foot small { color: var(--ink3); font-size: 12px; }
+
+@media (max-width: 900px) {
+  /* Six columns do not survive a narrow window. Stack each team into a card
+     and keep the header row out of the way — the labels are repeated by the
+     cells' own copy, which is why every cell reads as a sentence. */
+  .rq-head-row { display: none; }
+  .rq-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rq-happening { grid-column: 1 / -1; }
+}
+
+
+/* ==========================================================================
+   Clarification thread + composer
+   --------------------------------------------------------------------------
+   Rules for components that exist on this branch but not on main. Everything
+   above this line is main verbatim; nothing here re-styles a selector main
+   defines, so the shared UI stays pixel-identical to main.
+   ========================================================================== */
+.rq-back {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 0 14px;
+  color: var(--eh-navy);
+  font-size: 14px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.rq-back::before { content: "\2190"; font-size: 17px; line-height: 1; }
+
+.rq-back:hover { color: var(--panel); border-color: var(--eh-navy); background: var(--eh-navy); }
+
+.rq-clarifications > h2 {
+  margin: 0 0 12px;
+  color: var(--ink2);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.rq-clarification-thread {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.rq-clarification-thread .clarification-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rq-clarification-thread .clarification-turn { display: contents; }
+
+.rq-clarification-thread .clarification-question,
+.rq-clarification-thread .clarification-answer {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.rq-clarification-thread .clarification-answer { flex-direction: row-reverse; }
+
+.rq-clarification-thread .av {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  color: var(--panel);
+  background: var(--eh-navy);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rq-clarification-thread .clarification-answer .av {
+  color: var(--eh-navy);
+  background: var(--blubg);
+}
+
+.rq-clarification-thread .bb {
+  width: fit-content;
+  max-width: min(760px, calc(100% - 44px));
+  display: grid;
+  gap: 7px;
+  padding: 12px 14px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.rq-clarification-thread .clarification-answer .bb {
+  margin-left: auto;
+  color: var(--panel);
+  border-color: var(--eh-blue);
+  background: var(--eh-blue);
+}
+
+.rq-clarification-thread .tchat-team {
+  display: grid;
+  gap: 2px;
+  color: var(--eh-blue);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+.rq-clarification-thread .tchat-team s {
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-decoration: none;
+  text-transform: none;
+}
+
+.rq-clarification-thread .clarification-clock,
+.rq-clarification-thread .clarification-shared,
+.rq-clarification-thread .clarification-answer small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.rq-clarification-thread .clarification-clock { color: var(--amb); }
+
+.rq-clarification-thread .clarification-shared { color: var(--ink2); }
+
+.rq-clarification-thread .clarification-answer small { color: rgba(255, 255, 255, .82); }
+
+.rq-clarification-composer { margin: 14px 0 0 44px; }
+
+.rq-clarification-composer > small {
+  display: block;
+  margin-top: 6px;
+  color: var(--red);
+  font-size: 12px;
+}

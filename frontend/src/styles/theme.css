@@ -1,0 +1,6407 @@
+/* ==========================================================================
+   Agentic Governance Hub — design tokens + component classes.
+
+   One stylesheet, one visual language: soft white cards on a light canvas,
+   a 9.5–21px type scale, 6/8/10/12/16px radii, --brand as the product accent
+   and --grn/--amb/--red carrying semantic meaning only. Nothing here is a
+   framework; every class below is used by a component in src/.
+
+   BRAND. The palette below is Elevance Health's own, lifted from the design
+   tokens elevancehealth.com ships (`--color-rgb-brand`, `--color-rgb-primary`,
+   `--color-rgb-gray-*`) rather than eyeballed from a screenshot. The accent
+   used to be a generic violet; every purple in this file is now navy, which
+   is why `--brand` reads better than the `--vio` it replaced.
+   ========================================================================== */
+
+:root {
+  /* ---- Elevance Health brand, verbatim ------------------------------- */
+  --eh-navy: #1a3673; /* --color-rgb-brand   — the wordmark, dark bands   */
+  --eh-blue: #1e58aa; /* --color-rgb-primary — links, buttons, accents    */
+  --eh-cyan: #44b8f3; /* the chevron in the logo, and the supergraphic    */
+  --eh-sky: #6a97df; /* --color-rgb-brand-one                             */
+  --eh-ice: #c7eafb; /* --color-rgb-brand-two                             */
+  --eh-mist: #e3f4fd; /* --color-rgb-util-four                            */
+
+  /* The neutral ramp, pulled toward the brand.
+     These were pure grays (#e8e8e8 / #f4f4f4 / #ececec / #e0e0e0), which is
+     what made a product for Elevance Health read as generic white — the navy
+     only ever appeared in the logo and a few buttons. Every value below sits
+     on the SAME hue as --eh-navy (217°) at low saturation, so the whole
+     surface is quietly blue without anything becoming "a blue UI".
+     Four tokens carry the entire app: every reviewer and reuse surface was
+     remapped onto them, so this is the one place the tint has to happen. */
+  --bg: #eff4fb;
+  --canvas: #f8fbff;
+  --panel: #fff;
+  --line: #e0eaf5;
+  --line2: #d0deef;
+  /* Elevance's gray ramp (gray-one … gray-four). */
+  --ink: #231e33;
+  --ink2: #666666;
+  --ink3: #949494;
+  --ink4: #cccccc;
+  /* The primary-action fill. Was #141414 — a near-black button repeated down
+     every list is the largest single surface in the app, and black belongs to
+     no part of Elevance's palette. Navy carries the same weight and contrast
+     while making the primary action unmistakably the brand's.
+     Kept as --black rather than renamed: it is referenced as "the darkest
+     fill" in four places, and that is still what it is. */
+  --black: #16305f;
+  /* Semantic, NOT brand: risk tier and relevance mean the same thing in
+     every product, and Elevance's own alert tokens (#3bb273 / #f2bc35) sit
+     around 2.5:1 on white — fine for a marketing banner, not for the 10px
+     badge text these drive. Left at the darker, text-legible values. */
+  --grn: #1b9e56;
+  --grnbg: #e9f7ef;
+  --grnln: #cfebdb;
+  --grnink: #146c3a;
+  --amb: #b0731a;
+  --ambbg: #fdf4e5;
+  --ambln: #f0dfc0;
+  --brand: var(--eh-navy);
+  --brandbg: #eaf1fa;
+  --brandln: #cfe0f2;
+  --blu: var(--eh-blue);
+  --blubg: #e7effb;
+  --red: #be4239;
+  --redbg: #fbecea;
+  --sh: 0 1px 2px rgba(26, 54, 115, 0.05), 0 6px 18px rgba(26, 54, 115, 0.07);
+  --shl: 0 2px 8px rgba(26, 54, 115, 0.08), 0 20px 48px rgba(26, 54, 115, 0.14);
+  /* One easing vocabulary, so everything that moves feels like the same
+     hand drew it: `--ease` for settling into place, `--spring` for anything
+     the pointer touches. */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.28, 0.46, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Elevance Health's typefaces, self-hosted from public/fonts.
+
+   The brand pairs ElevanceSans (a geometric display face) with Lato for body
+   copy, and this product keeps that split for a practical reason as much as a
+   brand one: ElevanceSans is drawn for headlines and loses its counters at the
+   9.5-11px this UI runs at, where Lato stays crisp. So Lato carries the dense
+   text and ElevanceSans carries the things that are meant to feel branded —
+   headings, the product name, section titles.
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: "ElevanceSans";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("/fonts/ElevanceSans-Light.woff2") format("woff2");
+}
+@font-face {
+  font-family: "ElevanceSans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/ElevanceSans-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "ElevanceSans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/ElevanceSans-Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "ElevanceSans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/ElevanceSans-Semibold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "ElevanceSans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/ElevanceSans-Bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lato";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lato-v14-latin-regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lato";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lato-v14-latin-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lato";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/lato-v14-latin-700.woff2") format("woff2");
+}
+
+:root {
+  --font-ui: "Lato", Arial, sans-serif;
+  --font-brand: "ElevanceSans", Arial, sans-serif;
+  --font-min-size: 12px;
+}
+
+html[data-design-variant="adnan"],
+html[data-design-treatment="adnan-2"],
+html[data-design-treatment="reference"] {
+  --font-ui: "Lato", Arial, sans-serif;
+  --font-brand: "ElevanceSans", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  font-family: var(--font-ui);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+/* Everything that is a title rather than data: page headers (.ti), the
+   question on screen (.qtext), the submission name in the rail (.wr-name),
+   the product name (.bt), and the rail's section headings. */
+h1,
+h2,
+h3,
+h4,
+.bt,
+.ti,
+.qtext,
+.wr-name {
+  font-family: var(--font-brand);
+}
+button {
+  font-family: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+}
+input,
+textarea,
+select {
+  font-family: inherit;
+  border: none;
+  outline: none;
+  background: none;
+  color: inherit;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line2);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b9c6d8;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------------------------------------------------------------------- */
+/* App shell                                                              */
+/* ---------------------------------------------------------------------- */
+/* Edge to edge. This was a floating card — 10px of page margin, a 1760px cap,
+   a 20px radius and a drop shadow — which put a band of page background all
+   the way around the product and, on a wide monitor, a bare column down each
+   side. Two rounded frames then nested: the app's, and each panel's own card
+   inside it, so every screen read as a window inside a window.
+   The panels keep their radius; they are the cards. The application is not a
+   card, it is the surface, so it takes the whole viewport. */
+.app {
+  width: 100%;
+  height: 100vh;
+  min-height: 700px;
+  background: var(--canvas);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+.top {
+  height: 52px;
+  flex: 0 0 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  z-index: 20;
+}
+.brandbar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.mark {
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+  background: #24468c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* The chevron is cyan in the lockup and stays cyan here — it is the one
+     spot of brand colour in an otherwise navy-and-grey product. */
+  color: var(--eh-cyan);
+  flex: 0 0 27px;
+}
+/* The corporate lockup, at its own aspect ratio. Height is what is fixed;
+   width follows, so nothing about the supplied asset is distorted. */
+.eh-logo {
+  height: 26px;
+  width: auto;
+  display: block;
+}
+.bt {
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: -0.1px;
+  white-space: nowrap;
+}
+.sp {
+  flex: 1;
+}
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink3);
+}
+.crumb b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.ibtn {
+  width: 29px;
+  height: 29px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink2);
+  transition: 0.15s;
+}
+.ibtn:hover {
+  background: var(--brandbg);
+  color: var(--ink);
+}
+.avat {
+  width: 24px;
+  height: 24px;
+  border-radius: 99px;
+  /* brand-one. A person, not a status — so the lighter brand blue rather
+     than the navy the product chrome uses. */
+  background: var(--eh-sky);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  flex: 0 0 24px;
+}
+
+.bk {
+  background: var(--black);
+  color: #fff;
+  border-radius: 9px;
+  padding: 0 14px;
+  height: 32px;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: 0.16s;
+  white-space: nowrap;
+}
+.bk:hover {
+  background: #000;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(26, 54, 115, 0.18);
+}
+.bk:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+  transform: none;
+}
+.bg2 {
+  background: #fff;
+  border: 1px solid var(--line2);
+  border-radius: 9px;
+  padding: 0 12px;
+  height: 32px;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: 0.15s;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.bg2:hover {
+  background: var(--canvas);
+  border-color: var(--line2);
+}
+.bg2:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.body {
+  /* Containing block for the rail handle, which sits in the gutter rather
+     than inside either panel. */
+  position: relative;
+  flex: 1;
+  display: flex;
+  gap: 11px;
+  padding: 11px;
+  overflow: hidden;
+  min-height: 0;
+}
+.panel {
+  background: var(--panel);
+  border-radius: 16px;
+  box-shadow: var(--sh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.L {
+  width: 238px;
+  /* `auto` basis, so WIDTH is the single thing that governs this panel's size.
+     It was `flex: 0 0 238px`, which meant the collapsed state had to override
+     both — and transitioning `flex-basis` on a flex item latched: removing
+     `.collapsed` left the computed basis stuck at 52px while the only
+     matching rule said 238px, so the rail expanded in state and never in
+     pixels. One property, one transition, no latch. */
+  flex: 0 0 auto;
+}
+.C {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.R {
+  width: 376px;
+  flex: 0 0 376px;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Narrow stat rail (portfolio screens)                                   */
+/* ---------------------------------------------------------------------- */
+.rail {
+  width: 64px;
+  flex: 0 0 64px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: var(--sh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0 14px;
+  position: relative;
+}
+.railring {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 6px;
+}
+.railring svg {
+  transform: rotate(-90deg);
+}
+.railring .pc {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+.raillbl {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin-bottom: 14px;
+}
+.railfoot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  width: 38px;
+  margin-top: 8px;
+}
+.railfoot .sv {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--grn);
+  animation: pulse 2.4s infinite;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.railfoot .tx {
+  font-size: 12px;
+  color: var(--ink4);
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-align: center;
+  line-height: 1.3;
+}
+.prail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  padding-top: 4px;
+}
+.ppod {
+  width: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ppod b {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 1;
+}
+.ppod s {
+  font-size: 12px;
+  text-decoration: none;
+  color: var(--ink4);
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  margin-top: 3px;
+  text-align: center;
+  line-height: 1.2;
+}
+.prule {
+  width: 20px;
+  height: 1px;
+  background: var(--line);
+  margin: 1px 0;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Sidebar                                                                */
+/* ---------------------------------------------------------------------- */
+.role {
+  padding: 11px 12px 0;
+}
+
+.rsw {
+  display: flex;
+  background: var(--brandbg);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+.rsw button,
+.rsw a {
+  flex: 1;
+  height: 31px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink2);
+  transition: 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  text-decoration: none;
+}
+.rsw a:hover {
+  color: var(--ink);
+}
+.rsw button.on,
+.rsw a.on {
+  background: #fff;
+  color: var(--eh-navy);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(26, 54, 115, 0.16);
+}
+.rsw button.soon,
+.rsw button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.rsw .sp2 {
+  position: absolute;
+  top: -4px;
+  right: -3px;
+  background: var(--line2);
+  color: var(--ink3);
+  font-size: 12px;
+  letter-spacing: 0.3px;
+  padding: 1px 5px;
+  border-radius: 99px;
+  border: 2px solid #fff;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.pb {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 9px 9px;
+}
+.sec {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--ink4);
+  padding: 12px 8px 6px;
+}
+.nv {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  font-size: 12px;
+  color: var(--ink2);
+  cursor: pointer;
+  transition: 0.15s;
+  margin-bottom: 1px;
+}
+.nv:hover {
+  background: var(--brandbg);
+}
+/* The active row was a gray fill that looked like a disabled state. Selection
+   is a brand moment — it says "this is where you are" — so it carries the
+   navy, and the icon tile lights up with it. */
+.nv.on {
+  background: var(--brandbg);
+  color: var(--eh-navy);
+  font-weight: 600;
+}
+.nv .ic {
+  width: 21px;
+  height: 21px;
+  border-radius: 7px;
+  background: var(--canvas);
+  flex: 0 0 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink3);
+  transition: 0.15s;
+}
+.nv:hover .ic {
+  color: var(--eh-blue);
+}
+.nv.on .ic {
+  background: #fff;
+  color: var(--eh-blue);
+  box-shadow: 0 1px 2px rgba(26, 54, 115, 0.12);
+}
+.nv .c {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ink4);
+  font-weight: 500;
+}
+.nv .c.hot {
+  background: var(--ambbg);
+  color: var(--amb);
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+.kv {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 12px;
+}
+.kv .k {
+  color: var(--ink3);
+  flex: 0 0 auto;
+}
+.kv .v {
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Phase track ---------------------------------------------------------- */
+.phase {
+  padding: 4px 8px 2px;
+}
+.ph {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  position: relative;
+  padding-bottom: 10px;
+}
+.ph-nd {
+  width: 21px;
+  height: 21px;
+  border-radius: 7px;
+  flex: 0 0 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--canvas);
+  color: var(--ink4);
+  position: relative;
+  z-index: 2;
+  transition: 0.3s;
+}
+.ph.done .ph-nd {
+  background: var(--grnbg);
+  color: var(--grn);
+}
+.ph.on .ph-nd {
+  background: var(--black);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(26, 54, 115, 0.2);
+}
+.ph-cn {
+  position: absolute;
+  left: 10px;
+  top: 21px;
+  bottom: 1px;
+  width: 1.5px;
+  background: var(--line);
+}
+.ph.done .ph-cn {
+  background: var(--grnln);
+}
+.ph-tx {
+  min-width: 0;
+  padding-top: 2px;
+}
+.ph-tx b {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink3);
+  line-height: 1.25;
+}
+.ph.on .ph-tx b,
+.ph.done .ph-tx b {
+  color: var(--ink);
+}
+.ph-tx s {
+  display: block;
+  text-decoration: none;
+  font-size: 12px;
+  color: var(--ink4);
+  margin-top: 1px;
+  line-height: 1.3;
+}
+
+.mini-stats {
+  display: flex;
+  gap: 5px;
+  padding: 0 8px;
+}
+.ms {
+  flex: 1;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 4px;
+  text-align: center;
+}
+.ms b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  line-height: 1;
+}
+.ms s {
+  display: block;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin-top: 4px;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Center header + generic content                                        */
+/* ---------------------------------------------------------------------- */
+.chead {
+  flex: 0 0 auto;
+  padding: 14px 20px 13px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+.chead .r1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.chead .ti {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+.chead .mt {
+  font-size: 12px;
+  color: var(--ink3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.chead .mt b {
+  color: var(--ink2);
+  font-weight: 500;
+}
+.cv {
+  flex: 1;
+  overflow-y: auto;
+  padding: 22px 24px 28px;
+}
+.stage {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.stage.w {
+  max-width: 1000px;
+}
+
+/* Intake: two independent panes, each scrolling on its own — browsing your
+   answer history should never carry the live question off screen with it,
+   and reading a long question shouldn't carry your answer history away
+   either. `.cv` stops being the scroller here; its two children are. */
+.cv.intk-cv {
+  display: flex;
+  overflow: hidden;
+}
+/* Must override `.stage`'s own 760px cap explicitly — TEAM_QUESTIONS drops
+   the routing board (Workspace.tsx), so this panel gets much wider and the
+   inherited cap would strand ~340px of dead margin on either side. Grows to
+   fill, up to a cap generous enough for both columns; each column then caps
+   itself (below) so neither stretches to an unreadable line length. */
+.stage.intk {
+  flex: 1;
+  /* Was 1160, which left 162px of the shell unused at a 1600px viewport and
+     proportionally more on anything wider — the two columns were being
+     squeezed while empty page sat beside them. Both columns cap themselves,
+     so raising this lets them reach those caps instead of fighting for a
+     budget smaller than the space available. */
+  max-width: 1560px;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+  min-height: 0;
+  /* Safety net, not the plan: `.panel` clips overflow, so if a panel is
+     ever narrower than both columns' floors combined, this is a scrollbar
+     standing in for what would otherwise be silent, undebuggable clipping. */
+  overflow-x: auto;
+}
+.intk-main {
+  flex: 1 1 560px;
+  min-width: 320px;
+  max-width: 880px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.qmap {
+  flex: 1 1 440px;
+  min-width: 250px;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ---------------------------------------------------------------------- */
+/* The round-two index column, which now holds TWO views: the teams asking */
+/* and the intake answers that chose them. `.qcol` takes over the flex     */
+/* sizing `.qmap` owns when it is the column itself, and the nested `.qmap` */
+/* fills what is left under the tabs — otherwise both would claim a basis  */
+/* and the column would size to the tab strip.                             */
+/* ---------------------------------------------------------------------- */
+.qcol {
+  flex: 1 1 440px;
+  min-width: 250px;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.qcol > .qmap {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+}
+/* ---------------------------------------------------------------------- */
+/* ConfirmAbove — accept every prefill above a confidence you pick.         */
+/*                                                                          */
+/* One upload can fill fifty questions, each arriving with its own accept /  */
+/* edit / reject gate. The histogram is the part that earns its space: it    */
+/* shows how the confidence is actually distributed BEFORE a threshold is    */
+/* chosen, so the line is a decision about real data rather than a number    */
+/* picked blind.                                                            */
+/* ---------------------------------------------------------------------- */
+.cabove {
+  padding: 12px 13px 11px;
+  border-radius: 12px;
+  /* Flat card, not a tinted gradient — the histogram and slider inside
+     already carry the color; wrapping them in another tinted surface just
+     competes with the rest of the page's plain-card language (see .card). */
+  background: #fff;
+  border: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+/* Inside a team group: quieter, and it is a sub-decision of the one above. */
+.cabove.mini {
+  margin: 0 0 10px;
+  padding: 10px 11px 9px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+}
+
+.cabove-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cabove-head b {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand);
+}
+.cabove-head span {
+  font-size: 12px;
+  color: var(--ink3);
+}
+
+/* Slider and action side by side, not stacked under a histogram — see
+   .cabove-row below, which is what actually lays this out now. */
+.cabove-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 31px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  /* Same brand navy as .cgate-go — one primary-action color across the
+     screen, not a second, unrelated green button beside it. */
+  background: var(--black);
+  transition: 0.15s;
+}
+.cabove-go:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.cabove-go:disabled {
+  background: var(--line2);
+  color: var(--ink3);
+  cursor: not-allowed;
+}
+
+/* What is NOT swept up — stated, so a bulk accept never feels like it
+   quietly took a decision on the low-confidence ones too. */
+.cabove-rest {
+  margin-top: 7px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink3);
+}
+
+.qcol-tabs {
+  display: flex;
+  background: var(--brandbg);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+  margin-bottom: 14px;
+  flex: 0 0 auto;
+}
+.qcol-tab {
+  flex: 1;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink2);
+  transition: 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.qcol-tab:hover {
+  color: var(--ink);
+}
+.qcol-tab.on {
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(26, 54, 115, 0.09);
+}
+.qcol-n {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink3);
+  background: rgba(26, 54, 115, 0.055);
+  border-radius: 99px;
+  padding: 1px 6px;
+  font-variant-numeric: tabular-nums;
+}
+.qcol-tab.on .qcol-n {
+  background: var(--brandbg);
+  color: var(--brand);
+}
+
+/* What these answers still are — live inputs to routing, not an archive. */
+.intake-recap-head {
+  margin-bottom: 18px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: var(--brandbg);
+  box-shadow: inset 0 0 0 1px var(--brandln);
+}
+.intake-recap-head p {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--brand);
+  font-weight: 600;
+}
+.intake-recap-head p.sub {
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.qmap-scroll {
+  overflow-y: auto;
+  padding-right: 6px;
+  min-height: 0;
+}
+.qmap-sec {
+  margin-bottom: 22px;
+}
+.qmap-sec:last-child {
+  margin-bottom: 0;
+}
+.qmap-lbl {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin-bottom: 8px;
+  padding-left: 2px;
+  color: var(--eh-navy);
+  opacity: 0.55;
+}
+/* One box language across all three groups — same border, radius and
+   padding LedgerRow uses for answered questions, so "to ask" and "skipped"
+   read as the same kind of thing at a glance, just in a different state.
+   Grey by default (a map, not a to-do list shouting for attention); the
+   question actually on screen right now is the one exception, in colour,
+   with a tag saying so plainly rather than leaving you to infer it from a
+   highlight alone. */
+.qmap-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink3);
+  transition: background 0.35s var(--ease), border-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+.qmap-box.current {
+  background: var(--brandbg);
+  border-color: var(--brandln);
+  color: var(--brand);
+  font-weight: 600;
+}
+.qmap-now-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--brand);
+  background: #fff;
+  border: 1px solid var(--brandln);
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+.qmap-now-tag::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--brand);
+  animation: pulse 2.1s infinite;
+}
+/* Skipped: quieter still — muted fill, nothing left to do about any of
+   these. */
+.qmap-box.skipped {
+  background: var(--canvas);
+  border-color: var(--line);
+  color: var(--ink4);
+}
+.qmap-txt {
+  min-width: 0;
+}
+/* Answered questions render as full LedgerRow cards (see AnswerLedger.tsx)
+   — same component the old bottom ledger used, so there's exactly one
+   implementation of "what an answered question looks like and how you
+   edit it" in the whole app, not two that could drift apart. */
+.qmap-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* Skipped groups reuse .skip-gh/.skip-tag/.skip-blurb (see the old
+   SkippedPanel, now folded into this rail) as the shared header above a
+   set of .qmap-box.skipped cards for that reason. */
+.qmap-skip-group {
+  margin-bottom: 14px;
+}
+.qmap-skip-group:last-child {
+  margin-bottom: 0;
+}
+.h1 {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  line-height: 1.22;
+}
+.sb {
+  font-size: 12.5px;
+  color: var(--ink2);
+  line-height: 1.55;
+  margin-top: 6px;
+}
+.eb {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--ink4);
+}
+.sect-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 26px 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.sect-n {
+  font-size: 12px;
+  color: var(--ink3);
+}
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px;
+}
+.bd {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.d-doc {
+  background: var(--blubg);
+  color: var(--blu);
+}
+.d-say {
+  background: var(--grnbg);
+  color: var(--grn);
+}
+.d-chk {
+  background: var(--ambbg);
+  color: var(--amb);
+}
+.d-ok {
+  background: var(--grnbg);
+  color: var(--grn);
+}
+.d-gy {
+  background: var(--brandbg);
+  color: var(--ink2);
+}
+.d-rd {
+  background: var(--redbg);
+  color: var(--red);
+}
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 99px;
+  background: currentColor;
+  flex: 0 0 5px;
+}
+.cbar {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+.cbar i {
+  display: block;
+  height: 100%;
+  background: var(--black);
+  border-radius: 99px;
+  transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.fade {
+  animation: up 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* See components/ui/Tooltip.tsx — portaled to <body> and positioned via
+   getBoundingClientRect, not CSS :hover/content:attr(), because every
+   caller lives inside a scrolling rail that would otherwise silently clip
+   an absolutely-positioned child. Dark-on-light on purpose: it's the one
+   overlay in the app that should read as unambiguously "floating above
+   everything," not as another card. */
+/* Light, not dark-on-light — this was the one inverted surface in an
+   otherwise all-light app, on the reasoning that a dark box reads
+   unambiguously as "floating above everything." A border + a real shadow
+   does the same job without introducing the only black rectangle on
+   screen, and keeps every popover in the product speaking the same visual
+   language. */
+.tooltip-pop {
+  position: fixed;
+  z-index: 999;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.55;
+  padding: 10px 13px;
+  border-radius: 10px;
+  box-shadow: var(--shl);
+  pointer-events: auto;
+  animation: tooltipIn 0.12s var(--ease);
+}
+.tooltip-pop b {
+  color: var(--ink);
+  font-weight: 600;
+}
+@keyframes tooltipIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sp {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.empty2 {
+  text-align: center;
+  padding: 34px 20px;
+  color: var(--ink4);
+  font-size: 12px;
+}
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.spinner-ring {
+  width: 15px;
+  height: 15px;
+  border-radius: 99px;
+  border: 2px solid #e6e6e6;
+  border-top-color: var(--ink3);
+  animation: sp 0.8s linear infinite;
+  flex: 0 0 15px;
+}
+.spinner-ring.sm {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  border-width: 1.6px;
+}
+.spinner-ring.inv {
+  border-color: rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+}
+.errbar {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  background: var(--redbg);
+  border: 1px solid #f3d3d0;
+  color: var(--red);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+.fc {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink2);
+  border: 1px solid var(--line2);
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: 0.15s;
+}
+.fc:hover {
+  background: var(--canvas);
+  border-color: var(--line2);
+}
+.miniB {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid transparent;
+  transition: 0.15s;
+}
+.miniB.y {
+  background: #fff;
+  border-color: var(--grnln);
+  color: var(--grn);
+}
+.miniB.y:hover {
+  background: var(--grnbg);
+}
+.miniB.n {
+  color: var(--ink3);
+  border-color: transparent;
+}
+.miniB.n:hover {
+  background: var(--canvas);
+  color: var(--ink2);
+}
+.miniB:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* Governance tags ------------------------------------------------------ */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+}
+.eng-approver {
+  background: var(--brandbg);
+  color: var(--brand);
+}
+.eng-informed {
+  background: var(--brandbg);
+  color: var(--ink2);
+}
+.tier-high {
+  background: var(--redbg);
+  color: var(--red);
+}
+.tier-med {
+  background: var(--ambbg);
+  color: var(--amb);
+}
+.tier-low {
+  background: var(--grnbg);
+  color: var(--grn);
+}
+.tag.sla {
+  background: var(--canvas);
+  color: var(--ink3);
+  font-weight: 500;
+}
+
+
+
+.flip-in {
+  animation: flipin 0.45s cubic-bezier(0.34, 1.3, 0.5, 1);
+}
+@keyframes flipin {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Interview                                                              */
+/* ---------------------------------------------------------------------- */
+.qcard {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 18px 20px 19px;
+  box-shadow: var(--sh);
+}
+.qcard-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+.qkick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+.qkick.ok {
+  color: var(--grn);
+}
+.qkick-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--brand);
+  animation: pulse 1.9s infinite;
+}
+/* The question's own source code (e.g. "GI.9"), split out of the sentence
+   it used to be glued to the front of — see splitLeadingCode. A label, not
+   part of the question's own grammar. */
+.qcode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink3);
+  background: var(--brandbg);
+  border-radius: 5px;
+  padding: 2px 6px;
+  letter-spacing: 0;
+}
+.qreq {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ink4);
+  letter-spacing: 0.3px;
+}
+.qtext {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.35px;
+  line-height: 1.45;
+}
+/* See withClauseBreaks — every "(N)" clause after the first gets its own
+   line, lightly indented to read as a continuation of the sentence above
+   it rather than a fresh, unrelated line. */
+.qtext-clause {
+  display: block;
+}
+.qtext-clause:not(:first-child) {
+  padding-left: 20px;
+  margin-top: 3px;
+}
+.qwhy {
+  display: flex;
+  gap: 8px;
+  margin-top: 13px;
+  padding: 10px 12px;
+  background: #f6faff;
+  border: 1px solid var(--brandln);
+  border-radius: 10px;
+  color: var(--brand);
+}
+.qwhy > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+.qwhy b {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.qwhy div {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink2);
+}
+.qwhy.ok {
+  background: var(--grnbg);
+  border-color: var(--grnln);
+  color: var(--grn);
+}
+.qdecides {
+  margin-top: 11px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fcfcfc;
+}
+.qd-h {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink2);
+}
+/* Inline rather than a flex item: the rest of this line is a real sentence
+   with a <b> in the middle of it, and flex would insert a gap at every text
+   boundary inside it. */
+.qd-h > svg {
+  vertical-align: -2px;
+  margin-right: 6px;
+  color: var(--ink3);
+}
+.qd-h b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.qd-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 7px;
+}
+.qd-chip {
+  font-size: 12px;
+  font-weight: 500;
+  background: #fff;
+  border: 1px solid var(--line2);
+  border-radius: 5px;
+  padding: 2px 6px;
+  color: var(--ink2);
+}
+.qd-chip.more {
+  color: var(--ink4);
+  border-style: dashed;
+}
+.qhints {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 11px;
+  font-size: 12px;
+  color: var(--ink3);
+}
+.qcard.done {
+  border-color: var(--grnln);
+}
+
+/* Fast answer controls -------------------------------------------------- */
+.ctl {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 13px;
+}
+.ctl.wrap {
+  flex-wrap: wrap;
+}
+.ctl.col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+}
+.opt {
+  min-height: 34px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line2);
+  background: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+  line-height: 1.35;
+  transition: 0.15s;
+  box-shadow: 0 1px 1px rgba(26, 54, 115, 0.02);
+}
+.opt:hover {
+  border-color: var(--brand);
+  background: #f7faff;
+  color: var(--brand);
+  transform: translateY(-1px);
+}
+.opt:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.opt.yes:hover {
+  border-color: var(--grnln);
+  background: var(--grnbg);
+  color: var(--grn);
+}
+.opt.no:hover {
+  border-color: var(--line2);
+  background: #f6f6f6;
+  color: var(--ink2);
+}
+.opt.multi .box {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1.5px solid var(--line2);
+  flex: 0 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  transition: 0.15s;
+}
+.opt.multi.on {
+  border-color: var(--brand);
+  background: #ecf3fd;
+  color: var(--brand);
+}
+.opt.multi.on .box {
+  background: var(--brand);
+  border-color: var(--brand);
+}
+/* ---------------------------------------------------------------------- */
+/* The escape hatch on a closed question.                                   */
+/*                                                                          */
+/* Yes/No and pick-list chips give a submitter exactly N ways to reply, and  */
+/* governance answers routinely need an N+1th — most bluntly when the        */
+/* question's own guidance says "If unsure, provide details" above two       */
+/* buttons and nowhere to type. Deliberately SUBORDINATE to the chips: the   */
+/* deterministic click stays the fast path, this is the way out.             */
+/* ---------------------------------------------------------------------- */
+
+/* "if applicable" made answerable. Quiet, and last in the stack: skipping is
+   a legitimate answer but never the suggested one. */
+.ctl-skip {
+  align-self: flex-start;
+  padding: 4px 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink3);
+  transition: color 0.15s;
+}
+.ctl-skip:hover:not(:disabled) {
+  color: var(--ink);
+}
+.ctl-skip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* A recorded answer with no value — deliberately not applicable, not blank. */
+.lrow-v.na {
+  color: var(--ink3);
+  font-style: italic;
+}
+
+.ctl-elab {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: up 0.22s var(--ease);
+}
+.ctl-elab > .ctl {
+  margin-top: 6px;
+}
+/* Reads as a label on the box, not as an instruction competing with the
+   question. Coloured only where the question itself asked for detail. */
+.ctl-elab-cue {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink3);
+}
+.ctl-elab.invited .ctl-elab-cue {
+  color: var(--brand);
+}
+
+.ctl-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ctl-foot .cnt {
+  font-size: 12px;
+  color: var(--ink3);
+  flex: 1;
+}
+.ctl-input {
+  flex: 1;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  background: #fff;
+  transition: 0.15s;
+}
+.ctl-input:focus {
+  border-color: var(--brandln);
+  box-shadow: 0 0 0 3px rgba(26, 54, 115, 0.08);
+}
+.ctl-input::placeholder {
+  color: var(--ink4);
+}
+.send {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--black);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  transition: 0.15s;
+}
+.send:hover {
+  transform: translateY(-1px);
+}
+.send:disabled {
+  opacity: 0.28;
+  pointer-events: none;
+  transform: none;
+}
+
+/* Free-text dock -------------------------------------------------------- */
+.dock {
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid var(--line2);
+  padding: 12px 12px 9px;
+  transition: 0.18s;
+}
+.dock.free {
+  margin-top: 12px;
+}
+.dock:focus-within {
+  border-color: var(--brandln);
+  box-shadow: 0 2px 10px rgba(26, 54, 115, 0.08);
+}
+.dock textarea {
+  width: 100%;
+  font-size: 12.8px;
+  resize: none;
+  height: 20px;
+  line-height: 20px;
+  max-height: 92px;
+}
+.dock textarea::placeholder {
+  color: var(--ink4);
+}
+.dock .r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+}
+.dock-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--ink4);
+  flex: 1;
+  min-width: 0;
+}
+
+/* Last conversation turn ------------------------------------------------ */
+.turn {
+  margin-bottom: 16px;
+}
+.m {
+  display: flex;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+.m .av {
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+  flex: 0 0 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+.m.ai .av {
+  background: #2a5296;
+  color: #fff;
+}
+.m.me .av {
+  background: var(--line);
+  color: var(--ink2);
+}
+.m .bb {
+  font-size: 12.7px;
+  line-height: 1.62;
+  padding-top: 3px;
+  max-width: 90%;
+  /* `min-width: 0` is what actually lets this shrink. A flex item's default
+     minimum is its content size, so without it the bubble refuses to go
+     narrower than its longest unbreakable run, pushes the row past the
+     scrollport, and the right-hand edge of every answer gets clipped —
+     "you told us  90%  cha…". Invisible in a wide column; the intake
+     transcript is 311px because the question index takes 250 of the 567 the
+     stage has, and it showed there immediately. */
+  min-width: 0;
+  flex: 1;
+}
+.m.me .bb {
+  color: var(--ink2);
+}
+
+.multi {
+  border: 1px solid var(--grnln);
+  background: var(--grnbg);
+  border-radius: 11px;
+  padding: 10px 12px;
+  animation: up 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.multi-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--grn);
+  margin-bottom: 6px;
+}
+.multi-q {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 12px;
+  color: #4f8a6c;
+  padding: 3px 0;
+  border-top: 1px solid #d8f0e3;
+}
+.multi-q .t {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.multi-q b {
+  color: var(--grn);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Answer ledger                                                          */
+/* ---------------------------------------------------------------------- */
+/* A flat divided list, not a stack of separate rounded cards — each row was
+   its own box with its own border, radius and shadow, which reads as N
+   isolated objects even when they're really one continuous decision to work
+   through. A hairline between rows and a left accent on the ones that want
+   you does the same job with a fraction of the ink. */
+.ledger {
+  display: flex;
+  flex-direction: column;
+}
+.lrow {
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--line);
+  padding: 11px 4px 11px 13px;
+  transition: 0.25s;
+}
+.ledger .lrow:last-child {
+  border-bottom: none;
+}
+/* Settled (confirmed, non-prefill) rows are quieter by design — done is
+   done. The relevance bar stays at full colour regardless: it's the one
+   signal in a greyed row that's still allowed to be loud, because it's the
+   one reason you'd ever come back to a row that's otherwise out of the way. */
+.lrow.settled {
+  background: transparent;
+}
+.lrow.settled .lrow-q {
+  color: var(--ink4);
+}
+.lrow.settled .lrow-v {
+  color: var(--ink2);
+  font-weight: 500;
+}
+.lrow.busy {
+  opacity: 0.55;
+}
+
+/* .ledger-cards / .lrow.cards — the confirm gate's own surface, opted into
+   via AnswerLedger's cardStyle="cards" prop (see that file). Every other
+   screen still renders the flat divided list above, untouched. Real gaps
+   instead of touching rows, one full rounded card per question — each
+   answer here is its own decision, not a line in an audit trail, and earns
+   its own surface back. */
+.ledger.ledger-cards {
+  gap: 14px;
+}
+.lrow.cards {
+  border-left: none;
+  border-bottom: none;
+  border-radius: 14px;
+  padding: 16px 18px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(26, 54, 115, 0.04), 0 4px 14px rgba(26, 54, 115, 0.06);
+}
+.ledger.ledger-cards .lrow.cards:last-child {
+  border-bottom: none;
+}
+.lrow.cards.prefill {
+  background: var(--brandbg);
+  box-shadow: inset 0 0 0 1px var(--brandln);
+}
+.lrow.cards.settled {
+  background: var(--canvas);
+  box-shadow: none;
+}
+.lrow-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lrow-head .lrow-q {
+  flex: 1;
+  min-width: 0;
+}
+.lrow.cards .lrow-v {
+  font-size: 13.5px;
+  margin-top: 6px;
+}
+.lrow.cards .lrow-meta {
+  margin-top: 10px;
+}
+.lrow.cards .lrow-gate {
+  border-top-color: var(--line);
+}
+
+/* The confidence ring — see ConfidenceRing in AnswerLedger.tsx. Overlaid
+   number in neutral ink so it stays legible at 36px regardless of the arc's
+   colour; the arc itself carries the score. */
+.conf-ring {
+  position: relative;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.conf-ring-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink3);
+}
+.conf-ring-wrap > small {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.conf-ring svg {
+  position: absolute;
+  inset: 0;
+}
+.conf-ring-pct {
+  position: relative;
+  z-index: 1;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lrow-q {
+  font-size: 12px;
+  color: var(--ink3);
+  line-height: 1.45;
+}
+.lrow-v {
+  font-size: 12.5px;
+  line-height: 1.5;
+  margin-top: 3px;
+  font-weight: 520;
+}
+.lrow-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+}
+/* Source badges (.d-doc/.d-chk/.d-say/...) are colour-coded blue/amber/green
+   elsewhere because THERE they are the only status on the card. Inside a
+   ledger row they sit next to a card colour, a relevance number and an
+   accept/reject row, and become a fourth unrelated colour signal for what is
+   provenance metadata, not a status. The label text already says which
+   source it is ("from your document", "AI-inferred") — scoped to neutral
+   here, where that would otherwise be one colour too many. */
+.lrow .bd {
+  background: var(--canvas);
+  color: var(--ink2);
+}
+.lrow-prov {
+  font-size: 12px;
+  color: var(--ink4);
+}
+.answer-citation,
+.answer-source-note {
+  flex: 1 0 100%;
+}
+.answer-citation {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 2px;
+  padding: 9px 10px;
+  color: var(--ink2);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .72);
+}
+.answer-citation-source {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 27px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.answer-citation-source > span {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  color: var(--ux-blue);
+  border-radius: 7px;
+  background: var(--blubg);
+}
+.answer-citation-source > div { min-width: 0; display: grid; gap: 1px; }
+.answer-citation-source small,
+.answer-citation-evidence > small {
+  color: var(--ink4);
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.answer-citation-source strong {
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.answer-citation-evidence {
+  display: grid;
+  gap: 4px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+}
+.answer-citation-evidence blockquote {
+  margin: 0;
+  padding-left: 9px;
+  color: var(--ink2);
+  font-size: 12px;
+  line-height: 1.5;
+  border-left: 2px solid var(--ux-cyan);
+}
+.answer-source-note {
+  margin: 2px 0 0;
+  color: var(--ink4);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.answer-source-note strong { color: var(--ink3); }
+/* The match score is available, not announced.
+   Every answer carrying a visible percentage turns the transcript into a
+   scoreboard, and the number only matters on the few that scored badly — the
+   assistant already says so in words when they do. Hovering the row reveals
+   it for anyone who wants the figure itself.
+
+   opacity, not display:none, on purpose: the width stays reserved so the row
+   does not reflow on hover, and the text stays in the accessibility tree for
+   screen readers, which have no hover to give. */
+.lrow-rel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.lrow:hover .lrow-rel,
+.lrow:focus-within .lrow-rel,
+.lrow-rel:focus-visible {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lrow-rel {
+    transition: none;
+  }
+}
+.lrow-rel .tr {
+  width: 38px;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+.lrow-rel .tr i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.lrow-rel b {
+  font-size: 12px;
+  font-weight: 600;
+}
+.lrow-edit-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--ink4);
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: 0.15s;
+}
+.lrow-edit-btn:hover {
+  background: var(--canvas);
+  color: var(--ink2);
+}
+.lrow-edit {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+}
+.lrow-edit .ctl {
+  margin-top: 0;
+}
+/* Was amber, and was a full rounded card — every AI-prefilled row painted as
+   its own caution box regardless of confidence. Now: a left accent plus a
+   background wash, in the same brand tint the app already uses elsewhere for
+   "the thing that wants you right now" (see .qmap-box.current) — one
+   consistent meaning, and a mark you can scan down a column of rows for,
+   rather than N separate boxes each announcing itself. */
+.lrow.prefill {
+  border-left-color: var(--brand);
+  background: var(--brandbg);
+}
+.lrow-gate {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+.gate-q {
+  flex: 1;
+  min-width: 140px;
+  font-size: 12px;
+  color: var(--ink2);
+  font-weight: 520;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Skipped questions — reason badge + blurb, reused by QuestionMap's       */
+/* "Skipped" group as the shared header above a set of .qmap-box cards.    */
+/* ---------------------------------------------------------------------- */
+.skip-gh {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.skip-tag {
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 5px;
+  padding: 2px 7px;
+}
+.skip-tag.not_applicable_to_request_type {
+  background: var(--blubg);
+  color: var(--blu);
+}
+.skip-tag.cannot_change_routing {
+  background: var(--brandbg);
+  color: var(--ink2);
+}
+.skip-blurb {
+  font-size: 12px;
+  color: var(--ink4);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Documents                                                              */
+/* ---------------------------------------------------------------------- */
+.drop {
+  border: 1.5px dashed #d6d6d6;
+  border-radius: 15px;
+  padding: 30px 24px;
+  text-align: center;
+  background: var(--canvas);
+  transition: 0.2s;
+  cursor: pointer;
+}
+.drop:hover,
+.drop.over {
+  border-color: var(--brand);
+  background: #f7faff;
+}
+.drop:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand) 30%, transparent);
+  outline-offset: 3px;
+  border-color: var(--brand);
+}
+.drop.off {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.drop-ic {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: #e7f0fb;
+  color: var(--brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+}
+.drop-t {
+  font-size: 13px;
+  font-weight: 600;
+}
+.drop-s {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-top: 4px;
+}
+.drop.mini {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  color: var(--ink3);
+  font-weight: 500;
+}
+.doclist {
+  margin-top: 8px;
+}
+.docs.compact .doclist {
+  margin-top: 6px;
+}
+.document-upload-error {
+  margin: 8px 0 0;
+  color: #a12a2a;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+}
+.file {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 6px;
+  background: #fff;
+  color: var(--ink4);
+  animation: up 0.4s;
+}
+.file .fi {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  flex: 0 0 26px;
+}
+.fname {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fmeta {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-top: 1px;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Team questions — the round-two rail (components/interview/               */
+/* TeamQuestionMap.tsx). Grouped by the team that asks, since routing is    */
+/* locked by this phase and "who is waiting on me" is the only live         */
+/* question left. Shares .qmap / .qmap-box / LedgerRow with intake on       */
+/* purpose: same shape, same interactions, nothing new to learn.            */
+/* ---------------------------------------------------------------------- */
+.tqm-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tqm-group {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 8px 10px 9px;
+  background: #fff;
+  transition: border-color 0.35s var(--ease), background 0.35s var(--ease);
+}
+/* A team with nothing outstanding recedes — still listed (it IS engaged),
+   just no longer asking anything of you. */
+.tqm-group.done {
+  background: #fbfcfb;
+  border-color: var(--grnln);
+}
+.tqm-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.tqm-ch {
+  flex: 0 0 auto;
+  color: var(--ink4);
+  transition: transform 0.25s var(--ease);
+}
+.tqm-ch.on {
+  transform: rotate(90deg);
+}
+.tqm-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.1px;
+}
+.tqm-count {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 99px;
+  background: var(--brandbg);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 700;
+}
+.tqm-count.done {
+  background: var(--grnbg);
+  color: var(--grn);
+  min-width: 18px;
+  padding: 0;
+}
+/* answered/relevant, then the catalog total in a quieter register — see
+   TeamCounts. The catalog figure is reassurance, not work. */
+.tqm-counts {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  cursor: default;
+}
+.tqm-catalog {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink4);
+  white-space: nowrap;
+}
+/* On the header row, not a line of its own — team name, engagement and SLA
+   are one fact about the team, and a third stacked row cost more height
+   than the question it was introducing. */
+.tqm-sla {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--ink4);
+  white-space: nowrap;
+}
+.tqm-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 7px 0 0 18px;
+  animation: up 0.28s var(--ease);
+}
+/* Inside a team card the question box is already framed by the card — a
+   second heavy border around it just adds noise at this density. */
+.tqm-rows .qmap-box {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--canvas);
+  border-color: var(--line);
+}
+.tqm-rows .qmap-box.current {
+  background: var(--brandbg);
+  border-color: var(--brandln);
+}
+.tqm-rows .lrow {
+  padding: 9px 11px;
+}
+/* Only meaningful when a question is genuinely shared — the "answer once,
+   counts for all" guarantee, stated on the row it applies to. */
+.tqm-shared {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand);
+}
+/* Engaged teams that ask for no artifact. Real, reassuring information — a
+   list of only-questions would silently drop them, leaving you to wonder
+   whether they were forgotten or simply already handled. Rows, not chips,
+   because several carry a verbatim workbook note about how they review. */
+.tqm-silent-blurb {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink3);
+  margin: -2px 0 9px;
+}
+.tqm-silent {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.tqm-silent-row {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+}
+.tqm-silent-hd {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tqm-silent-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+  line-height: 1.35;
+}
+/* Verbatim workbook text — how this team reviews, in its own words. Quoted
+   rather than paraphrased so it is obviously source material, not UI copy. */
+.tqm-note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink4);
+  margin-top: 6px;
+  padding-left: 8px;
+  border-left: 2px solid var(--line2);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Team questions — the conversation column (components/interview/         */
+/* TeamChat.tsx). A transcript, not a single centred card: the exchanges    */
+/* genuinely happened in sequence, and a lone card left most of a tall      */
+/* column empty. Composer pinned at the bottom, transcript scrolls above.   */
+/* ---------------------------------------------------------------------- */
+.tchat-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.tchat-scroll {
+  flex: 1;
+  /* A floor, not just `min-height: 0`. The composer below is `flex: 0 0 auto`
+     and some of what it holds is tall — a four-field roster block with help
+     text under every input runs to several hundred pixels — so the transcript
+     was being squeezed to ~156px against 12,000px of content. At that size
+     the newest turn renders thousands of pixels below the fold, and sending a
+     message looks exactly like the message vanishing. */
+  min-height: 200px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+.tchat-composer {
+  flex: 0 0 auto;
+  /* The other half of the same fix: a composer that outgrows the column
+     scrolls itself rather than taking the space from the conversation. */
+  max-height: 58%;
+  overflow-y: auto;
+  padding-top: 14px;
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+}
+.tchat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 6px;
+}
+.tchat-intro {
+  display: flex;
+  gap: 9px;
+  padding: 11px 13px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: #f6faff;
+  box-shadow: inset 0 0 0 1px var(--brandln);
+  color: var(--brand);
+}
+.tchat-intro > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+.tchat-intro b {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+.tchat-intro div {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink2);
+}
+/* "12 questions are already answered." Sits under the intro, in the settled
+   grey rather than the navy of an AI turn: nothing here is a proposal from
+   the model, it is the submitter's own earlier answers being reported back. */
+.tchat-carried {
+  display: flex;
+  gap: 9px;
+  padding: 11px 13px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--line2);
+  color: var(--ink3);
+}
+.tchat-carried > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+.tchat-carried b {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 3px;
+  color: var(--ink);
+}
+.tchat-carried div {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink2);
+}
+/* ---------------------------------------------------------------------- */
+/* Question help.                                                           */
+/* Team questions are workbook cells. A third of them cannot be acted on    */
+/* from the words alone ("Business Owner on old form", "AIO Proposal #"),   */
+/* so every one now carries a plain-English line saying what the reviewing  */
+/* team wants and where to find it. It sits UNDER the question, quieter     */
+/* than it, because it is help and not the ask.                             */
+/* ---------------------------------------------------------------------- */
+.q-help {
+  display: block;
+  margin-top: 7px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink2);
+}
+.q-hints {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--brand);
+  opacity: 0.85;
+}
+/* Marginalia, not an ask: "(INCLUDE SELECTIONS)", "ADD THIS QUESTION". The
+   workbook author was talking to themselves and it survived into a question
+   a submitter was being asked to answer. */
+.q-note {
+  display: block;
+  margin-top: 6px;
+  padding-left: 8px;
+  border-left: 2px solid var(--line2);
+  font-size: 12px;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Field block — a team's reference fields as one form.                     */
+/* OAGC opens with eleven of these (Business Owner Name / Email /           */
+/* Department / Supervisor, then the same for a secondary owner). Asked one */
+/* per conversational turn with a server round trip between each, that is   */
+/* the most tedious stretch in the product; asked as a card it is a form.   */
+/* ---------------------------------------------------------------------- */
+.fblock {
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.fblock-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--brandbg);
+  border-bottom: 1px solid var(--brandln);
+}
+.fblock-t {
+  font-family: var(--font-brand);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand);
+}
+.fblock-n {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.fblock-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px 14px;
+  padding: 12px;
+}
+.fld {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.fld-l {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.fld.done .fld-l {
+  color: var(--grn);
+}
+.fld-i {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  font-size: 12px;
+  background: var(--panel);
+  transition: border-color 0.14s var(--ease);
+}
+.fld-i:focus {
+  border-color: var(--brand);
+}
+.fld-h {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink3);
+}
+.fblock-f {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--canvas);
+}
+.fblock-c {
+  font-size: 12px;
+  color: var(--ink2);
+}
+.tchat-pair {
+  margin-bottom: 6px;
+}
+/* Which team is asking, above the ask itself — in this phase the team is
+   the reason the question exists, so it leads rather than trails. */
+.tchat-team {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--brand);
+  margin-bottom: 4px;
+}
+.tchat-team s {
+  text-decoration: none;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink4);
+}
+/* The answer bubble hosts a real LedgerRow, so editing and the relevance
+   score behave exactly as they do in the ledger and the team rail — one
+   implementation of "an answer on record", three places it appears. */
+/* Your own answers size to what you actually said.
+   `flex: 1` here made every answer bubble fill the column, so a one-word
+   reply like "random" rendered as a 634px card with 600px of nothing in it
+   and the transcript read as a stack of mostly-empty containers. `flex: 0 1
+   auto` lets the declared width win; `fit-content` shrinks to the content,
+   floored so the meta row (source badge, score, change) still sits on one
+   line under a short answer, and capped so a long one still wraps. */
+.tchat-answer .bb {
+  flex: 0 1 auto;
+  width: fit-content;
+  /* The `100%` term is the row's full width, which does NOT account for the
+     25px avatar and 9px gap sitting beside it — so in a narrow column the
+     floor resolved to the whole row and pushed the bubble 34px past the
+     scrollport, clipping the right edge of every answer ("you told us  90%
+     cha…"). Invisible in a wide column; the intake transcript is 311px
+     because the question index takes 250 of the stage's 567, and it showed
+     there immediately. Subtracting the avatar keeps the floor doing its real
+     job — holding the meta row on one line — without overflowing. */
+  min-width: min(430px, calc(100% - 34px));
+  max-width: 100%;
+  padding-top: 0;
+}
+.tchat-answer .lrow {
+  background: var(--canvas);
+}
+/* The live question: same bubble, lifted out of the grey with a soft
+   navy wash so "this is the one waiting on you" needs no label. */
+.tchat-now .bb {
+  background: var(--brandbg);
+  box-shadow: inset 0 0 0 1px var(--brandln);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-weight: 500;
+}
+.tchat-done {
+  display: flex;
+  gap: 9px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--grnbg);
+  box-shadow: inset 0 0 0 1px var(--grnln);
+  color: var(--grn);
+}
+.tchat-done > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+.tchat-done b {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 3px;
+  color: var(--grnink);
+}
+.tchat-done div {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #4f8a6c;
+}
+
+/* ---------------------------------------------------------------------- */
+/* In-flight feedback.                                                      */
+/* Every cue here is ADDITIVE — a spinner, a named file, a sentence. The     */
+/* previous vocabulary for "working" was entirely subtractive (buttons fade  */
+/* to 28%, a pill dims to 55%), which is the same treatment as DISABLED, so  */
+/* a 3-second model call read as a broken screen rather than a busy one.     */
+/* ---------------------------------------------------------------------- */
+
+/* "checking your answer" — replaces the relevance meter until the real score
+   lands, rather than showing a 0% bar that is about to jump. */
+.lrow-saving {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--brand);
+}
+
+/* The pause between an answer landing and the next question arriving. */
+.tchat-next .bb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink3);
+  animation: up 0.3s var(--ease);
+}
+
+/* The upload wait, named, directly above the composer it disables. */
+.tchat-reading {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #f6faff;
+  box-shadow: inset 0 0 0 1px var(--brandln);
+  animation: up 0.3s var(--ease);
+}
+.tchat-reading > .spinner-ring {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+.tchat-reading b {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand);
+  margin-bottom: 3px;
+  word-break: break-word;
+}
+.tchat-reading div {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink2);
+}
+
+/* ---------------------------------------------------------------------- */
+/* IngestProgress — the staged upload panel.                                */
+/*                                                                          */
+/* This replaces `.tchat-reading`, which was one spinner and one unchanging  */
+/* sentence for a wait that can run most of a minute. Everything here is     */
+/* driven by observed server state; nothing animates toward a finish on a    */
+/* timer, so the ONE visual affordance that must be honest — the bar — only  */
+/* renders when the server has published a real denominator.                */
+/* ---------------------------------------------------------------------- */
+
+.ingest {
+  margin-top: 12px;
+  padding: 12px 13px 11px;
+  border-radius: 12px;
+  background: #f6faff;
+  box-shadow: inset 0 0 0 1px var(--brandln);
+  animation: up 0.3s var(--ease);
+}
+
+.ingest.ingest-simple {
+  margin: 4px 0 8px;
+  padding: 0;
+  color: var(--ink3);
+  background: none;
+  box-shadow: none;
+  font-size: 12px;
+}
+
+.ingest-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ingest-head b {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand);
+}
+.ingest-count {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+
+.ingest-files {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.ingest-file {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(207, 224, 242, 0.7);
+  transition: opacity 0.25s var(--ease);
+}
+/* Finished files recede rather than disappear — a submitter uploading three
+   documents should still be able to see what the first one found. */
+.ingest-file.is-done {
+  opacity: 0.72;
+}
+.ingest-file.is-failed {
+  box-shadow: inset 0 0 0 1px var(--redbg, #f0cdc9);
+  background: rgba(251, 236, 234, 0.6);
+  opacity: 1;
+}
+
+.ingest-file-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ingest-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ingest-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink2);
+}
+.ingest-step.is-queued {
+  color: var(--ink3);
+}
+.ingest-step.is-active {
+  color: var(--brand);
+  font-weight: 600;
+}
+.ingest-step.is-done .ingest-step-ic {
+  color: var(--grn);
+}
+.ingest-step.is-failed {
+  color: var(--red);
+}
+.ingest-step.is-failed .ingest-step-ic {
+  color: var(--red);
+}
+
+.ingest-step-ic {
+  flex: 0 0 11px;
+  height: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ingest-step-t em {
+  display: block;
+  font-style: normal;
+  font-weight: 520;
+  font-size: 12px;
+  color: var(--ink3);
+}
+.ingest-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--ink4);
+}
+.spinner-ring.xs {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-width: 1.4px;
+  border-top-color: var(--brand);
+}
+
+/* Determinate only. The indeterminate variant is a DIFFERENT animation on
+   purpose — a sliding sliver that never reaches an end, so it cannot be
+   misread as "nearly there" during the window before the server knows how
+   many model calls this file needs. */
+.ingest-bar {
+  margin-top: 7px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(26, 54, 115, 0.12);
+  overflow: hidden;
+}
+.ingest-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--blu);
+  transition: width 0.45s var(--ease);
+}
+.ingest-bar.indeterminate > span {
+  width: 35%;
+  animation: ingestSlide 1.15s var(--ease) infinite;
+}
+@keyframes ingestSlide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(320%);
+  }
+}
+
+.ingest-sweep {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--brandln);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--brand);
+  font-weight: 600;
+  animation: up 0.3s var(--ease);
+}
+
+.ingest-foot {
+  margin-top: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink2);
+}
+
+/* LoadingBlock's skeleton bar. Referenced by Feedback.tsx since it was
+   written, but never defined here — so every "Resuming your session…" state
+   rendered as bare text with an invisible element in front of it. */
+.loadrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  font-size: 12.5px;
+  color: var(--ink3);
+}
+.ph-bar {
+  height: 9px;
+  border-radius: 5px;
+  background: #ededee;
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 50%;
+  }
+  to {
+    background-position: 0 50%;
+  }
+}
+
+/* Attach, inside the composer. A team artifact question literally asks for a
+   file, so the control to supply one belongs next to the question, not only
+   in the sidebar three columns away. */
+.ctl-attach {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line2);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: box-shadow 0.18s var(--ease), color 0.18s var(--ease);
+}
+.ctl-attach:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--brandln);
+  color: var(--brand);
+}
+.ctl-attach > svg {
+  color: var(--ink3);
+}
+.ctl-attach:hover:not(:disabled) > svg {
+  color: var(--brand);
+}
+.ctl-attach.busy {
+  color: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brandln);
+  background: var(--brandbg);
+}
+.ctl-attach:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The file(s) an artifact answer rests on, named. A reviewer must be able to
+   see WHICH document stands in for a required artifact without reading the
+   provenance sentence. */
+.lrow-docs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+.lrow-doc {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--brandbg);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--brand);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lrow-doc > svg {
+  flex: 0 0 auto;
+}
+
+/* Exactly one input, in one of two modes — see TeamQuestionsPanel. The
+   toggle is a quiet text button, not a second box: it must never read as
+   another place you could be typing. */
+.tqa {
+  margin-top: 14px;
+}
+.tqa-swap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink3);
+  cursor: pointer;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease);
+}
+.tqa-swap:hover {
+  background: #f5f5f6;
+  color: var(--ink2);
+}
+.tqa-swap > svg {
+  color: var(--brand);
+}
+/* In assistant mode the toggle is the way back, so it reads as navigation
+   rather than as an offer. */
+.tqa-swap.on {
+  color: var(--brand);
+  background: var(--brandbg);
+}
+.tqa-swap.on:hover {
+  background: #dde9f8;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Final review, seal & dispatch                                          */
+/* ---------------------------------------------------------------------- */
+.rvstat {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 18px;
+}
+.rvstat .s {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px 12px;
+}
+.rvstat .s b {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  display: block;
+  line-height: 1;
+}
+.rvstat .s span {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-top: 4px;
+  display: block;
+  line-height: 1.35;
+}
+.warnbar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 14px;
+  padding: 11px 13px;
+  border: 1px solid var(--ambln);
+  background: var(--ambbg);
+  border-radius: 11px;
+}
+.warnbar b {
+  font-size: 12px;
+  color: var(--amb);
+}
+.warnbar span {
+  font-size: 12px;
+  color: #96682a;
+}
+.rvteam {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+.rvteam .h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 13px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.rvteam .h:hover {
+  background: var(--canvas);
+}
+.rvteam .h .ab {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--brandbg);
+  color: var(--ink2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex: 0 0 28px;
+}
+.rvteam .h .n {
+  flex: 1;
+  min-width: 0;
+}
+.rvteam .h .n b {
+  font-size: 12.5px;
+  font-weight: 600;
+  display: block;
+}
+.rvteam .h .n s {
+  font-size: 12px;
+  color: var(--ink3);
+  text-decoration: none;
+  display: block;
+  margin-top: 2px;
+}
+.rvteam .h .ch {
+  width: 13px;
+  height: 13px;
+  color: var(--ink4);
+  transition: 0.25s;
+  flex: 0 0 13px;
+}
+.rvteam.open .h .ch {
+  transform: rotate(90deg);
+}
+.rvteam .b {
+  display: none;
+  border-top: 1px solid var(--line);
+}
+.rvteam.open .b {
+  display: block;
+}
+.rvq {
+  padding: 11px 13px;
+  border-bottom: 1px solid #f5f5f5;
+}
+.rvq:last-child {
+  border-bottom: none;
+}
+.rvq.why {
+  background: var(--canvas);
+}
+.rvq .q {
+  font-size: 12px;
+  color: var(--ink3);
+  line-height: 1.45;
+}
+.rvq .a {
+  font-size: 12.3px;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.rvq .m {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.rvrow {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px 13px;
+  margin-bottom: 6px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.rvrow .k {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-bottom: 3px;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  display: block;
+  flex: initial;
+}
+.rvrow .v {
+  font-size: 12.3px;
+  line-height: 1.5;
+}
+
+.sealcard {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 22px;
+  padding: 15px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line2);
+  background: #fff;
+  box-shadow: var(--sh);
+}
+.sc-ic {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  flex: 0 0 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brandbg);
+  color: var(--brand);
+}
+.sc-tx {
+  flex: 1;
+  min-width: 0;
+}
+.sc-tx b {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.sc-tx span {
+  display: block;
+  font-size: 12px;
+  color: var(--ink3);
+  margin-top: 3px;
+  line-height: 1.45;
+}
+
+.ticket {
+  text-align: center;
+  padding: 26px 20px 4px;
+}
+.tk-ic {
+  width: 54px;
+  height: 54px;
+  border-radius: 17px;
+  background: var(--grnbg);
+  color: var(--grn);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 15px;
+}
+.tk-h1 {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+.tk-sb {
+  font-size: 12.5px;
+  color: var(--ink2);
+  line-height: 1.55;
+  margin-top: 7px;
+}
+.tk-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.tk-row:last-child {
+  border-bottom: none;
+}
+.tk-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--grn);
+  flex: 0 0 7px;
+}
+.tk-n {
+  flex: 1;
+  min-width: 0;
+}
+.tk-n b {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.tk-n s {
+  display: block;
+  text-decoration: none;
+  font-size: 12px;
+  color: var(--ink3);
+  margin-top: 2px;
+}
+
+/* ---------------------------------------------------------------------- */
+/* New submission                                                         */
+/* ---------------------------------------------------------------------- */
+.namefield {
+  width: 100%;
+  font-size: 13px;
+  padding: 10px 13px;
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  background: #fff;
+  transition: 0.15s;
+}
+.namefield:focus {
+  border-color: var(--brandln);
+  box-shadow: 0 0 0 3px rgba(26, 54, 115, 0.08);
+}
+.namefield::placeholder {
+  color: var(--ink4);
+}
+.orline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  font-size: 12px;
+  color: var(--ink4);
+  font-weight: 500;
+}
+.orline span {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Dashboard                                                              */
+/* ---------------------------------------------------------------------- */
+.srch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--line2);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink3);
+  transition: 0.15s;
+}
+.srch:focus-within {
+  border-color: var(--ink3);
+  color: var(--ink2);
+}
+.srch input {
+  width: 170px;
+  font-size: 12px;
+}
+.srch input::placeholder {
+  color: var(--ink4);
+}
+.dsec {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin: 22px 0 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dsec:first-child {
+  margin-top: 0;
+}
+.dsec s {
+  text-decoration: none;
+  color: var(--ink3);
+  font-weight: 520;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 12px;
+}
+.hero {
+  border: 1px solid var(--ambln);
+  background: #fefaf2;
+  border-radius: 14px;
+  padding: 15px 16px;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  transition: 0.16s;
+}
+.hero:hover {
+  box-shadow: 0 4px 16px rgba(176, 115, 26, 0.13);
+}
+.hero .ic {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #f7e9cf;
+  color: var(--amb);
+  flex: 0 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero .bd3 {
+  flex: 1;
+  min-width: 0;
+}
+.hero .t1 {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.15px;
+}
+.hero .who2 {
+  font-size: 12px;
+  color: var(--amb);
+  font-weight: 500;
+  margin-top: 3px;
+}
+.flight {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 13px 14px;
+  margin-bottom: 8px;
+  transition: 0.16s;
+  cursor: pointer;
+}
+.flight:hover {
+  border-color: var(--line2);
+  box-shadow: var(--sh);
+  transform: translateY(-1px);
+}
+.flight .r1 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.flight .t {
+  font-size: 12.8px;
+  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+}
+.flight .meta {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-top: 2px;
+}
+.pips {
+  display: flex;
+  gap: 3px;
+  margin-top: 10px;
+}
+.pips i {
+  height: 5px;
+  flex: 1;
+  border-radius: 99px;
+  background: var(--line);
+  transition: 0.5s;
+}
+.pips i.ok {
+  background: var(--grn);
+}
+.pips i.wait {
+  background: var(--ambln);
+}
+.dcard {
+  background: #fff;
+  border: 1px dashed var(--line2);
+  border-radius: 13px;
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  transition: 0.16s;
+  cursor: pointer;
+}
+.dcard:hover {
+  border-color: var(--brand);
+  background: #f7faff;
+}
+.dcard-ic {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #e7f0fb;
+  color: var(--brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+}
+.dcard .del {
+  width: 29px;
+  height: 29px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 29px;
+  color: var(--ink3);
+  opacity: 0;
+  transition: 0.15s;
+}
+.dcard:hover .del,
+.dcard .del.confirm {
+  opacity: 1;
+}
+.dcard .del:hover {
+  background: var(--redbg);
+  color: var(--red);
+}
+.dcard .del.confirm {
+  width: auto;
+  padding: 0 10px;
+  gap: 5px;
+  background: var(--redbg);
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 600;
+}
+.dcard .del.confirm:hover {
+  background: var(--red);
+  color: #fff;
+}
+.drow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fff;
+  margin-bottom: 6px;
+  transition: 0.15s;
+  cursor: pointer;
+}
+.drow:hover {
+  border-color: var(--line2);
+}
+.drow-ic {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  flex: 0 0 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.drow-ic.ok {
+  background: var(--grnbg);
+  color: var(--grn);
+}
+.drow-ic.no {
+  background: var(--redbg);
+  color: var(--red);
+}
+.drow-ic.withdrawn {
+  background: var(--brandbg);
+  color: var(--ink3);
+}
+.drow .t {
+  font-size: 12.3px;
+  font-weight: 500;
+  flex: 1;
+  min-width: 0;
+}
+.drow .sub2 {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-top: 2px;
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Motion preferences                                                     */
+/* ---------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Workspace rail — the left column while a submission is being filled.
+
+   Its job is the things that are true of the WHOLE submission but invisible
+   in the question flow: how far along you are, what you are committing to if
+   you dispatch, what the assistant already handled, and what evidence is on
+   file. Everything here is derived from AgentState; nothing is decorative.
+   ========================================================================== */
+.wr {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 10px 12px;
+}
+.wr::-webkit-scrollbar {
+  width: 6px;
+}
+.wr::-webkit-scrollbar-thumb {
+  background: var(--line2);
+  border-radius: 3px;
+}
+
+.wr-back {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 7px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.wr-back:hover {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+/* --- submission identity ------------------------------------------------- */
+.wr-id {
+  padding: 0 7px;
+}
+.wr-name {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.wr-ticket {
+  margin-top: 5px;
+}
+.wr-tk {
+  font-size: 12px;
+  color: var(--ink4);
+}
+.wr-tk.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--grnbg);
+  color: var(--grnink);
+  font-weight: 650;
+  letter-spacing: 0.2px;
+}
+
+/* --- the stepper: a real vertical rail, one node per stage. The active
+   node's live detail renders INSIDE it — the number that used to float in a
+   disconnected box below now sits where it belongs, attached to the stage
+   it describes. Past nodes collapse to a fact ("Routing resolved"); future
+   nodes still say something (their blurb), so nothing on the rail is ever
+   a blank placeholder waiting for its turn. ------------------------------ */
+.wr-rail {
+  list-style: none;
+  margin: 0;
+  padding: 2px 3px 2px;
+}
+.wr-node {
+  display: flex;
+  gap: 10px;
+}
+.wr-spine {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.wr-dot {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eee;
+  color: var(--ink4);
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+}
+.wr-dot i {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+}
+.wr-connector {
+  width: 2px;
+  flex: 1;
+  min-height: 18px;
+  margin: 3px 0;
+  border-radius: 1px;
+  background: #eaeaea;
+  transition: background 0.3s;
+}
+.wr-node-body {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 18px;
+}
+.wr-node:last-child .wr-node-body {
+  padding-bottom: 1px;
+}
+.wr-node-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 20px;
+}
+.wr-node-head b {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink4);
+  transition: color 0.25s;
+}
+.wr-now-tag {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--brand);
+  background: var(--brandbg);
+  padding: 2px 6px;
+  border-radius: 10px;
+}
+.wr-node-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--ink4);
+  font-weight: 600;
+}
+.wr-node-sub.done {
+  color: var(--ink3);
+}
+
+.wr-node.done .wr-dot {
+  background: var(--grn);
+  color: #fff;
+}
+.wr-node.done .wr-connector {
+  background: var(--grn);
+  opacity: 0.32;
+}
+.wr-node.done .wr-node-head b {
+  color: var(--ink2);
+}
+
+.wr-node.now .wr-dot {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--brandbg);
+}
+.wr-node.now .wr-node-head b {
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+.wr-node-live {
+  margin-top: 9px;
+  padding: 10px 11px 11px;
+  border: 1px solid var(--brandln);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.wr-live-line {
+  margin: 9px 0 0;
+  font-size: 12.5px;
+  color: var(--ink2);
+}
+.wr-live-line b {
+  font-size: 16px;
+  font-weight: 680;
+  color: var(--ink);
+  margin-right: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.wr-live-line s {
+  margin-left: 6px;
+  text-decoration: none;
+  font-size: 12px;
+  color: var(--ink3);
+}
+.wr-live-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--ink3);
+  font-weight: 600;
+}
+
+/* --- blocks -------------------------------------------------------------- */
+.wr-block {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel);
+  padding: 10px 11px 11px;
+}
+.wr-block.grow {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.wr-block.ai {
+  background: #fcfcfd;
+}
+.wr-block > header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.wr-block h4 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.wr-block.ai h4 {
+  color: var(--brand);
+}
+.wr-pct {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- what's due ---------------------------------------------------------- */
+.wr-meter {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.wr-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--brand);
+  transition: width 0.45s var(--ease, cubic-bezier(0.23, 1, 0.32, 1));
+}
+/* --- commitment figures --------------------------------------------------- */
+.wr-figs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.wr-fig {
+  text-align: center;
+  padding: 7px 2px;
+  border-radius: 8px;
+  background: var(--canvas);
+}
+.wr-fig b {
+  display: block;
+  font-size: 16px;
+  font-weight: 680;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.wr-fig b.hot {
+  color: var(--red);
+}
+.wr-fig s {
+  display: block;
+  margin-top: 1px;
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 0.2px;
+  color: var(--ink3);
+}
+.wr-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 9px 0 0;
+  font-size: 12px;
+  color: var(--ink2);
+}
+.wr-line b {
+  color: var(--ink);
+  font-weight: 650;
+}
+.wr-line.sub {
+  font-size: 12px;
+  color: var(--ink3);
+  font-weight: 600;
+}
+
+/* The slowest-team callout gets its own two-line layout rather than sharing
+   .wr-line — a team name like "Security - Payment Card Industry (PCI)"
+   squeezed into a flex row with margin-left:auto breaks into an unreadable
+   single-word-per-line column at sidebar width. Full width, its own line,
+   wraps like normal text. */
+.wr-slowest {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+.wr-slowest-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ink2);
+}
+.wr-slowest-top b {
+  font-size: 13.5px;
+  font-weight: 680;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.wr-slowest-team {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink3);
+}
+.wr-none {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink3);
+}
+
+/* --- assistant credit ----------------------------------------------------- */
+.wr-credit {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.wr-credit li {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink2);
+  padding-left: 11px;
+  position: relative;
+}
+.wr-credit li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: 0.5;
+}
+.wr-credit b {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+/* --- evidence ------------------------------------------------------------- */
+.wr-evidence-hint {
+  margin: 0 0 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink3);
+}
+.wr-docs {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+}
+.wr-docs li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: var(--canvas);
+  font-size: 12px;
+}
+.wr-docs .nm {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.wr-docs .ct {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--ink4);
+}
+.wr-docs .ct.hit {
+  color: var(--grnink);
+  font-weight: 650;
+}
+
+/* --- routing locked ------------------------------------------------------- */
+.wr-sealed {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 9px 10px;
+  border: 1px solid var(--grnln, #cfebdb);
+  border-radius: 10px;
+  background: var(--grnbg);
+  color: var(--grnink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-meter i,
+  .wr-step i {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* CONFIRM_INTAKE — PRD phase 4, the gate on machine-derived intake.        */
+/*                                                                          */
+/* Reuses the intake stage layout on purpose: these ARE the intake          */
+/* questions, and a submitter who uploaded a document is seeing them for    */
+/* the first time. Recognising the screen is most of understanding it.      */
+/* ---------------------------------------------------------------------- */
+
+/* SubmissionSummary — "what request is this," answered before the list, in
+   the AI's own words rather than restated form fields. One plain card, same
+   border/radius language as .card everywhere else in the app: request type
+   is the one large headline fact; below it, a quiet analysis section, each
+   line the actual excerpt the extraction read to reach that field — long
+   enough to need real width, so this is a vertical stack and a two-column
+   grid rather than the type header's own inline row. No colour beyond the
+   existing navy label token .qmap-lbl already uses. */
+.req-summary {
+  margin-bottom: 22px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+/* The whole collapsed row is the toggle — a bigger, more forgiving click
+   target than a small button off to the side, and it's what makes the
+   "unique expand control" (the chevron + label at the right) read as
+   attached to a row you can act on, not decoration. */
+.req-summary-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  text-align: left;
+  padding: 16px 20px;
+  transition: background 0.15s;
+}
+.req-summary-row:hover {
+  background: var(--canvas);
+}
+.req-summary-type {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.req-summary-type b {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.2px;
+}
+/* The one-line AI analysis — this is the whole point of the collapsed
+   state: not the request type alone, but a sentence saying what it IS. */
+.req-summary-oneline {
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink2);
+  max-width: 62ch;
+}
+.req-summary-expand {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 99px;
+  background: var(--brandbg);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.req-summary-expand svg {
+  transition: transform 0.2s var(--ease);
+}
+.req-summary-expand.open svg {
+  transform: rotate(180deg);
+}
+.req-summary-body {
+  padding: 0 20px 20px;
+  animation: up 0.25s var(--ease);
+}
+.req-summary-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.req-summary-scores {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.req-summary-scores .qmap-lbl {
+  margin-bottom: 12px;
+}
+.req-fact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 28px;
+}
+.req-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.req-fact-ic {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--canvas);
+  color: var(--ink3);
+  margin-top: 1px;
+}
+.req-fact-tx {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.req-fact-tx s {
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--ink4);
+}
+.req-fact-tx b {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink2);
+  margin-top: 3px;
+}
+
+/* ---------------------------------------------------------------------- */
+/* ScoreDials — Quality of Submission + Risk. Built to the dark reference   */
+/* mockup on purpose: the one deliberate exception to this app's light      */
+/* theme, contained to these two cards, not a second theme creeping in.     */
+/* ---------------------------------------------------------------------- */
+.score-dials {
+  display: flex;
+  gap: 16px;
+  margin-top: 4px;
+}
+/* The slot owns the column so the opened breakdown sits under its own dial
+   rather than stretching across both. */
+.dial-slot {
+  flex: 1;
+  min-width: 0;
+}
+.dial-card-anchor {
+  min-width: 0;
+}
+.dial-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 18px 14px;
+  border-radius: 16px;
+  background: #14151f;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: default;
+}
+.dial-card.quality-score-card {
+  border-color: rgba(114, 199, 235, 0.24);
+  background: #1a3673;
+}
+.dial-card.risk-score-card {
+  border-color: rgba(245, 166, 35, 0.22);
+  background: #231e33;
+}
+.dial-card.risk-score-card.high {
+  border-color: rgba(229, 72, 77, 0.28);
+  background: #cc2e33;
+}
+.dial-card-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.75);
+}
+.dial-card-hd svg {
+  color: rgba(255, 255, 255, 0.4);
+}
+.dial-pill {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 99px;
+  letter-spacing: 0.2px;
+}
+.dial-pill.good {
+  background: rgba(61, 220, 132, 0.14);
+  color: #3ddc84;
+}
+.dial-pill.bad,
+.dial-pill.high {
+  background: rgba(229, 72, 77, 0.16);
+  color: #e5484d;
+}
+.dial-pill.medium {
+  background: rgba(245, 166, 35, 0.16);
+  color: #f5a623;
+}
+.dial-pill.low {
+  background: rgba(61, 220, 132, 0.14);
+  color: #3ddc84;
+}
+.dial-gauge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px 0;
+}
+.dial-gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.dial-gauge-center b {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+.dial-gauge-center s {
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.45);
+}
+/* The one-line why, in place of the old "N rubric items". Centred and given
+   real line-height because it is a sentence now, not a label — and left
+   readable rather than dimmed to a hint, since it is the point of the card. */
+.dial-why {
+  width: 100%;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.dial-breakdown-toggle {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: none;
+  color: rgba(255, 255, 255, 0.55);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.dial-breakdown-toggle:hover { color: #fff; }
+
+/* Opened breakdown, below the card rather than inside it: the card is a fixed
+   composition and 10 rubric rows would burst it. Capped and scrollable for the
+   same reason the tooltip is. */
+.dial-breakdown {
+  max-height: 320px;
+  overflow-y: auto;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.score-dials.compact { gap: 10px; margin-top: 0; }
+.score-dials.compact .dial-card { gap: 6px; padding: 11px 10px 9px; border-radius: 13px; }
+.score-dials.compact .dial-card-hd { font-size: 12px; }
+.score-dials.compact .dial-pill { padding: 2px 8px; font-size: 12px; }
+.score-dials.compact .dial-gauge { margin: 0; }
+.score-dials.compact .dial-gauge-center b { font-size: 24px; }
+.score-dials.compact .dial-why { font-size: 12px; line-height: 1.4; }
+.score-dials.compact .dial-breakdown-toggle { margin-top: 1px; padding-top: 7px; font-size: 12px; }
+
+/* The hover breakdown itself — inside the now-light .tooltip-pop, so this
+   only needs its own internal rhythm, not another surface colour. */
+.rubric-bd {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rubric-bd-row {
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+}
+.rubric-bd-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.rubric-bd-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+.rubric-bd-credit {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.rubric-bd-credit.good {
+  color: var(--grn);
+}
+.rubric-bd-weight {
+  font-size: 12px;
+  color: var(--ink4);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.rubric-bd-pts {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+.rubric-bd-q {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.4;
+}
+.rubric-bd-why {
+  font-size: 12px;
+  color: var(--ink2);
+  line-height: 1.5;
+  margin-top: 2px;
+}
+
+.cgate-head {
+  margin-bottom: 24px;
+}
+/* Same 21px the app's own .h1 uses for a page's one big statement — this IS
+   that statement for this screen, so it earns the same weight rather than
+   the 16px a subhead would get. */
+.cgate-head h2 {
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.4px;
+  line-height: 1.25;
+}
+.cgate-head p {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink2);
+  max-width: 62ch;
+}
+
+.cgate-list {
+  margin-top: 20px;
+}
+.cgate-list .qmap-lbl {
+  margin-bottom: 10px;
+}
+
+/* Sticky, not buried at the end of a scroll — this button is the one thing
+   the whole screen exists to get you to. On a longer list, "scroll past
+   everything to find the primary action" is a real usability defect, not a
+   style choice, so it now docks to the bottom of the viewport instead. */
+.cgate-foot {
+  position: sticky;
+  bottom: 0;
+  margin-top: 20px;
+  padding: 16px 0 2px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+  z-index: 5;
+}
+/* The same dissolve-into-the-edge trick .rb-foot uses — a docked bar with a
+   hard top edge reads as cutting content off; a fade reads as "there was
+   more above, this is just always here." */
+.cgate-foot::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  height: 22px;
+  pointer-events: none;
+  background: #fff;
+}
+.cgate-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  height: 40px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  /* Brand navy, not green — this is the app's one primary-action color
+     (see .bk), and this button IS the primary action on this screen. Green
+     is reserved for "already resolved," which this button hasn't done yet. */
+  background: var(--black);
+  transition: 0.15s;
+}
+.cgate-go:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.cgate-go:disabled {
+  background: #e2e2e2;
+  color: var(--ink3);
+  cursor: not-allowed;
+}
+.cgate-note {
+  margin-top: 9px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink3);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Looking back at a finished stage.                                        */
+/* ---------------------------------------------------------------------- */
+/* A revisitable stage says so at rest.
+   The first version was a bare text button with a hover-only underline —
+   visually identical to the plain headings beside it, and you cannot hover
+   something you have no reason to think is interactive. The chevron carries
+   the affordance; the tinted surface only confirms it once the pointer is
+   already there. */
+.wr-node-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: -3px -7px;
+  padding: 3px 7px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: inherit;
+  text-align: left;
+  transition: 0.15s;
+}
+/* IconChevron already points RIGHT (`M9 18l6-6-6-6`). Rotating it, as this
+   first did, turned the "opens a view" affordance into an upward caret that
+   reads as "collapse". */
+.wr-node-caret {
+  color: var(--ink4);
+  transition: 0.15s;
+  flex: 0 0 auto;
+}
+.wr-node.can-open .wr-node-open:hover {
+  background: var(--blubg);
+  color: var(--blu);
+}
+.wr-node.can-open .wr-node-open:hover .wr-node-caret {
+  color: var(--blu);
+  transform: translateX(2px);
+}
+.wr-node.viewing .wr-node-open {
+  color: var(--blu);
+  background: var(--blubg);
+}
+.wr-node.viewing .wr-node-caret {
+  color: var(--blu);
+}
+.wr-now-tag.viewing {
+  background: var(--blubg);
+  color: var(--blu);
+}
+
+.lookback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+  padding: 9px 13px;
+  border-radius: 11px;
+  background: var(--blubg);
+  box-shadow: inset 0 0 0 1px #cfe0f2;
+  font-size: 12px;
+  color: var(--ink2);
+  animation: up 0.25s var(--ease);
+}
+.lookback span {
+  flex: 1;
+  min-width: 200px;
+}
+.lookback b {
+  color: var(--blu);
+}
+.lookback button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 27px;
+  padding: 0 11px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #cfe0f2;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blu);
+  transition: 0.15s;
+}
+.lookback button:hover {
+  background: var(--blu);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* The confirm gate is one column, not the intake interview's two — see the
+   note in ConfirmIntakePanel. Capped for line length; the routing board
+   aside carries the "what this decided" half. */
+.cgate {
+  flex: 1;
+  max-width: 720px;
+  min-width: 0;
+}
+
+/* Quick actions, capture receipts, skips -------------------------------- */
+
+/* The things people say mid-form that aren't answers. Sitting ABOVE the
+   textarea rather than beside the send button because they are alternatives
+   to typing, not modifiers of it — next to Send they read as formatting
+   options for a message you are already composing. */
+.dock-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 9px;
+}
+.qa {
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--ink2);
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 11px;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.qa:hover:not(:disabled) {
+  background: var(--blubg);
+  border-color: var(--blu);
+  color: var(--blu);
+}
+.qa:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* One chip per answer actually written to the record. Clickable, because a
+   receipt you cannot follow is still asking to be taken on trust. */
+.multi-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.rcpt {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: left;
+  color: #3f7a5e;
+  background: var(--panel);
+  border: 1px solid var(--grnln);
+  border-radius: 7px;
+  padding: 5px 9px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rcpt:hover {
+  background: var(--grnbg);
+}
+
+/* A skip, said plainly. Not routed through LedgerRow: that renders an answer,
+   and showing an empty value where a reviewer expects content is how a gap in
+   the record starts reading as a completed section. */
+.tchat-skipped {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink3);
+  font-style: italic;
+}
+.tchat-skipped .lnk {
+  font: inherit;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--blu);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.tchat-skipped .lnk:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Two or three related questions in one turn ---------------------------- */
+
+.qcluster {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 13px 14px 11px;
+  animation: up 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.qcluster-lead {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blu);
+  margin-bottom: 11px;
+}
+.qcluster-q {
+  display: flex;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.qcluster-q:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+/* Numbered, because three questions in one card need to be countable at a
+   glance — otherwise the second one is the one that gets missed. */
+.qcluster-n {
+  flex: 0 0 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--canvas);
+  color: var(--ink3);
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+.qcluster-body {
+  flex: 1;
+  min-width: 0;
+}
+.qcluster-text {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.qcluster-help {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink3);
+  margin-top: 3px;
+}
+.qcluster-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.qcluster-ctl .opt {
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink2);
+  background: var(--panel);
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  padding: 6px 13px;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+/* `:not(.on)` is load-bearing, not tidiness. Without it this selector
+   (0,4,1) out-specifies the selected state below (0,3,0), so the option you
+   just clicked — still under the cursor — renders blue-on-blue and its label
+   disappears. The bug is invisible in a screenshot taken without a mouse. */
+.qcluster-ctl .opt:hover:not(:disabled):not(.on) {
+  border-color: var(--blu);
+  color: var(--blu);
+}
+.qcluster-ctl .opt.on,
+.qcluster-ctl .opt.on:hover {
+  background: var(--blu);
+  border-color: var(--blu);
+  color: #fff;
+}
+.qcluster-ctl .opt:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.qcluster-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.qcluster-count {
+  flex: 1;
+  font-size: 12px;
+  color: var(--ink4);
+}
+
+/* Periodic recap -------------------------------------------------------- */
+
+.recap {
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  border-radius: 11px;
+  padding: 10px 12px;
+  margin: 4px 0;
+}
+.recap-h {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink2);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+.recap-h b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.recap-toggle {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--blu);
+}
+.recap-sub {
+  font-size: 12px;
+  color: var(--ink3);
+  margin: 5px 0 8px;
+  font-weight: 600;
+}
+.recap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.recap-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  font: inherit;
+  font-size: 12px;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 6px;
+  cursor: pointer;
+  text-align: left;
+}
+.recap-row:hover {
+  background: var(--panel);
+}
+.recap-q {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recap-a {
+  flex: 0 0 auto;
+  max-width: 40%;
+  font-weight: 500;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A turn arriving ------------------------------------------------------- */
+
+/* Reuses the existing `up` keyframe so a chat bubble enters the same way
+   every other card in the app does — a second, bespoke entrance would read as
+   a different product for one element. */
+.tchat-said {
+  animation: up 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tchat-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink3);
+  animation: up 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tchat-thinking .dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.tchat-thinking .dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ink4);
+  animation: thinkpulse 1.25s ease-in-out infinite;
+}
+/* Staggered, so it reads as considering rather than as a progress bar —
+   three dots in lockstep is a loading indicator, offset is a person. */
+.tchat-thinking .dots i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.tchat-thinking .dots i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+@keyframes thinkpulse {
+  0%,
+  60%,
+  100% {
+    opacity: 0.28;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+/* The live stage line inside that bubble.
+
+   One beat giving way to the next: the words fade in, and nothing else moves.
+   A status line reporting real work has to stay quiet enough to read at a
+   glance — anything larger would draw more attention to the transition than to
+   the stage it announces, and the stages change every second or so.
+
+   The components key this element on the stage, so React replaces the node on
+   a genuine transition and the fade replays exactly then. Re-renders that
+   leave the stage alone leave the line alone with it. */
+.tchat-stage {
+  animation: stagefade 0.22s var(--ease);
+}
+@keyframes stagefade {
+  from {
+    opacity: 0;
+    transform: translateY(1px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Motion here is decorative — the words say everything the animation does,
+   so it all goes when the viewer has asked for less of it. */
+@media (prefers-reduced-motion: reduce) {
+  .tchat-said,
+  .tchat-thinking,
+  .tchat-thinking .dots i,
+  .tchat-stage {
+    animation: none;
+  }
+}
+
+/* The acknowledgment, inside the same bubble as what comes next ---------- */
+
+/* "Got it, no problem." and the question it introduces are ONE assistant
+   turn. Rendered as two avatars in a row they read as two speakers, which is
+   the thing that made this feel unlike a conversation. A rule under the ack
+   separates the two beats without splitting the turn. */
+.tchat-ack {
+  display: block;
+  color: var(--ink2);
+  padding-bottom: 9px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Same beat, IntakeChat's markup: a <p> inside .assistant-bubble rather than
+   a <span> inside .bb, since round one splits question and answer into their
+   own message articles instead of TeamChat's single compact turn. */
+.ichat-ack {
+  color: var(--ink2);
+  font-size: 12.5px;
+  padding-bottom: 9px;
+  margin: 0 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Intake's justification, inside the turn ------------------------------- */
+
+/* The two things that make round one different from round two, and the
+   reason IntakeChat is a sibling of TeamChat rather than the same component:
+   why this question is being asked, and which undecided teams the answer
+   resolves. An interview that asks fewer questions has to show its working,
+   so these stay in the bubble rather than being dropped for chat aesthetics. */
+.ichat-why {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 9px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--blubg);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--blu);
+}
+.ichat-decides {
+  display: block;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink3);
+}
+.ichat-decides b {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.ichat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Left rail, collapsed to icons ---------------------------------------- */
+
+/* 52px: a 26px target with breathing room either side. Wide enough to hit,
+   narrow enough that the conversation gets the width back — the whole point. */
+.panel.L.collapsed {
+  width: 52px;
+}
+.panel.L {
+  position: relative;
+  /* No width transition, deliberately.
+     Animating this panel's width latched it: with the transition present,
+     removing `.collapsed` left the computed width at 52px indefinitely while
+     the only matching rule said 238px — measured directly, `transition: none`
+     snapped it to 238 and putting the transition back stuck it at 52 again.
+     The panel is a flex item in a row whose siblings resize with it, and
+     animating a flex item's main size against `overflow: hidden` neighbours
+     is not worth a quarter-second of easing. The CONTENTS still fade, which
+     is the part the eye actually reads as motion. */
+}
+
+/* The handle: a real button, at the top of the rail it controls.
+   Three earlier attempts got this wrong in instructive ways. Half-outside the
+   panel it was sliced by `overflow: hidden`. Hidden until hover, it was a
+   control most people would never find. Flush against the edge midpoint at
+   24px it was technically visible and still read as a sliver, because a
+   control pressed against a boundary looks like part of the boundary.
+   Top-anchored, inset, and large enough to look pressable, it reads as what
+   it is. Same corner in both states, so it never moves under the cursor. */
+.railgrip {
+  position: absolute;
+  /* Centred on the seam: body padding + rail width + half the 11px gap,
+     less half the button. The two rail widths are the only variable. */
+  left: calc(11px + 238px + 5.5px - 14px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+  /* No transition on `left`, for the same reason there is none on the panel's
+     width: measured here, removing `.collapsed` left the computed value stuck
+     at the collapsed 54.5px while the matching rule said 240.5px, so the
+     handle stayed pinned to the old seam. Layout properties latch in this
+     layout; the handle simply moves with the panel. */
+}
+.railgrip.collapsed {
+  left: calc(11px + 52px + 5.5px - 14px);
+}
+.railgrip-knob {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  color: var(--ink2);
+  box-shadow: 0 1px 5px rgba(20, 40, 80, 0.13);
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.railgrip:hover .railgrip-knob,
+.railgrip:focus-visible .railgrip-knob {
+  border-color: var(--blu);
+  color: var(--blu);
+  background: var(--blubg);
+  box-shadow: 0 2px 7px rgba(30, 88, 170, 0.16);
+}
+/* Mirrored when open, so the mark always points where the panel is about to
+   go rather than describing where it currently is. */
+.railgrip-knob.open svg {
+  transform: scaleX(-1);
+}
+
+.wr-icons {
+  animation: up 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 0;
+  height: 100%;
+}
+
+.wri-back {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink3);
+  cursor: pointer;
+  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.wri-back:hover {
+  color: var(--blu);
+  border-color: var(--blu);
+  background: var(--blubg);
+}
+
+.wri-steps {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  width: 26px;
+}
+/* Each step owns its connector, so the line always ends where the next dot
+   begins — one spine drawn behind them drifts the moment a dot changes size. */
+.wri-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: default;
+}
+.wri-step.reachable {
+  cursor: pointer;
+}
+.wri-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  color: var(--ink4);
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.wri-step.done .wri-dot {
+  background: var(--grnbg);
+  border-color: var(--grnln);
+  color: var(--grn);
+}
+.wri-step.now .wri-dot {
+  background: var(--blu);
+  border-color: var(--blu);
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--blubg);
+}
+.wri-step.reachable:hover .wri-dot {
+  border-color: var(--blu);
+  color: var(--blu);
+}
+.wri-line {
+  width: 1px;
+  height: 15px;
+  background: var(--line2);
+}
+.wri-step.done .wri-line {
+  background: var(--grnln);
+}
+
+/* Facts, pinned to the foot so the stage sequence keeps the eye at the top. */
+.wri-facts {
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+.wri-fact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  color: var(--ink4);
+  cursor: default;
+}
+.wri-fact b {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.wri-fact.risk {
+  color: var(--red);
+}
+.wri-fact.risk b {
+  color: var(--red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .railgrip-knob {
+    transition: none;
+  }
+  .wr-icons {
+    animation: none;
+  }
+}
+
+/* Progress, at 52px ------------------------------------------------------ */
+
+/* A ring rather than a bar: at this width a bar is four pixels of nothing,
+   and the number alone answers "how much is left" without ever answering
+   "how far in" — which after a document pre-fills thirty answers is the
+   question people actually have. */
+.wri-ring {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  margin-top: 16px;
+  cursor: default;
+}
+.wri-ring svg {
+  width: 34px;
+  height: 34px;
+  transform: rotate(-90deg);
+}
+.wri-ring circle {
+  fill: none;
+  stroke-width: 3;
+}
+.wri-ring-track {
+  stroke: var(--line);
+}
+.wri-ring-fill {
+  stroke: var(--blu);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.wri-ring-n {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wri-ring-fill {
+    transition: none;
+  }
+}
+
+/* Threshold preview — what "Accept 3 answers at 50%+" actually means ------ */
+
+/* The histogram says how MANY sit above the line; it cannot say WHICH, and
+   accepting three answers is a commitment to three specific facts a reviewer
+   will later read. Picking a threshold lights the exact rows it would take,
+   opens the teams holding them, and scrolls to the first — so the bulk action
+   is reviewed before it is taken rather than discovered afterwards. */
+.tqm-prev-wrap {
+  border-radius: 11px;
+  transition: box-shadow 0.18s ease, background 0.18s ease;
+}
+.tqm-prev-wrap.on {
+  background: var(--blubg);
+  box-shadow:
+    0 0 0 1px var(--blu),
+    0 2px 10px rgba(30, 88, 170, 0.14);
+}
+/* A left marker as well as the tint: the tint alone is easy to miss when
+   several rows light up at once, and the marker gives the eye a column to
+   run down. */
+.tqm-prev-wrap.on::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--blu);
+}
+.tqm-prev-wrap.on {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tqm-prev-wrap {
+    transition: none;
+  }
+}
+
+/* Confidence threshold, as a line you drag ------------------------------- */
+
+/* One row: drag the line, watch the button's count change, click it. No
+   histogram above it charting the same data a second, static way first. */
+.cabove-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 9px;
+}
+.cabove-row .cabove-slider {
+  flex: 1;
+  margin: 0;
+}
+.cabove-row .cabove-go {
+  width: auto;
+  flex: 0 0 auto;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.cabove-slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 9px 0 10px;
+}
+.cabove-slider input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 22px;
+  background: none;
+  cursor: pointer;
+}
+/* One UI's proportions: a thick, fully rounded track that reads as a level
+   rather than a hairline with a dot on it. */
+.cabove-slider input[type="range"]::-webkit-slider-runnable-track {
+  height: 22px;
+  border-radius: 999px;
+  background: var(--blu);
+}
+.cabove-slider input[type="range"]::-moz-range-track {
+  height: 22px;
+  border-radius: 999px;
+  background: var(--blu);
+}
+/* A pill inset INTO the track, not a knob riding on top — the One UI look,
+   and it keeps the control one object instead of two. */
+.cabove-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 6px;
+  height: 14px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px rgba(20, 40, 80, 0.14);
+}
+.cabove-slider input[type="range"]::-moz-range-thumb {
+  width: 6px;
+  height: 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px rgba(20, 40, 80, 0.14);
+}
+.cabove-slider input[type="range"]:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.cabove-val {
+  min-width: 94px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* "N below stays for you" — now the way to FIND those N. */
+.cabove-rest {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin-top: 7px;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink3);
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+.cabove-rest s {
+  margin-left: auto;
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--blu);
+}
+.cabove-rest.on s {
+  color: var(--ink3);
+}
+
+/* Two preview meanings, two colours. Blue = about to be accepted; amber =
+   still yours to check. Sharing one highlight for both would make "these are
+   handled" and "these are not" indistinguishable at a glance, which is the
+   one distinction this whole control exists to draw. */
+.tqm-prev-wrap.on.rest {
+  background: var(--amberbg, #fdf6e8);
+  box-shadow:
+    0 0 0 1px var(--amb, #c68a1e),
+    0 2px 10px rgba(198, 138, 30, 0.16);
+}
+.tqm-prev-wrap.on.rest::before {
+  background: var(--amb, #c68a1e);
+}
+
+/* Seal, always reachable ------------------------------------------------- */
+
+/* The one action this screen exists for sat below 165 answer cards, so
+   reaching it meant scrolling past the entire package — including for someone
+   who had already read it and come back. Pinned to the foot of the column, it
+   is reachable from any scroll position without taking the document's own
+   ending away: the card at the bottom stays, as the natural end of a read. */
+.sealbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 -18px -14px;
+  padding: 11px 18px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+.sealbar.done {
+  border-top-color: var(--grnln);
+  background: color-mix(in srgb, var(--grnbg) 80%, var(--panel));
+}
+.sealbar-facts {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.sealbar-lead {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.sealbar-sub {
+  font-size: 12px;
+  color: var(--ink3);
+  font-weight: 600;
+}
+/* A blocker that names itself and goes there. "Seal is disabled" without a
+   route to the reason is a dead end at the last step of the flow. */
+.sealbar-blocker {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--amb);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.sealbar-blocker:hover {
+  color: var(--red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sealbar {
+    backdrop-filter: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The drafted answer — a proposal, styled to look like one
+   ---------------------------------------------------------------------------
+   Deliberately NOT styled like the submitter's own answer bubbles. This is the
+   assistant's writing sitting in the submitter's slot, and the whole reason
+   the two ai_suggested_* sources exist is that those are different things. A
+   dashed border and the assistant's own tint say "this is a suggestion" before
+   anyone reads the label. */
+.draft-card {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px dashed var(--blu);
+  border-radius: 10px;
+  background: var(--blubg);
+}
+.draft-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+.draft-card-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blu);
+  letter-spacing: 0.02em;
+}
+.draft-card-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--blu);
+}
+.draft-card-edited {
+  font-size: 12px;
+  color: var(--ink3);
+  font-style: italic;
+}
+.draft-card-text {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.draft-card-text:focus-visible {
+  outline: 2px solid var(--blu);
+  outline-offset: 1px;
+}
+.draft-card-why {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink3);
+}
+.draft-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.draft-card-send {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--blu);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.draft-card-send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* The honesty line. Kept as visible body text rather than a tooltip: a
+   submitter about to put words on a governance record should not have to
+   hover to learn the assistant wrote them. */
+.draft-card-note {
+  font-size: 12px;
+  color: var(--ink3);
+}
+
+/* The skip chip reads as an exit, not an action — quieter than its
+   neighbours, because it should be findable without ever being the most
+   inviting thing on screen. */
+.qa.qa-skip {
+  color: var(--ink3);
+}
+.qa.qa-skip:hover:not(:disabled) {
+  color: var(--ink2);
+}
+
+/* The ⓘ that keeps the original question reachable ----------------------- */
+
+/* The chat asks in human phrasing now. The workbook's exact wording is what
+   the answer is actually recorded against, so it stays one click away rather
+   than being replaced — see components/interview/QuestionSource.
+   Everything below is tuned for QUIET. This control must be findable by
+   anyone who wants to check what they are really answering, and must never
+   pull attention away from the question itself; a bright badge next to every
+   ask would turn the transcript into a field of icons. */
+
+/* The ask, with its provenance parked at the right edge of the block. The
+   text takes the room; the ⓘ takes 16px and never wraps under it. */
+.tchat-q {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+.tchat-q-text {
+  /* `min-width: 0` so a long unbroken question can still shrink instead of
+     shoving the ⓘ past the bubble's right edge. */
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ichat-q {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+}
+.ichat-q-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* `position: relative` here is load-bearing: the panel is absolute against
+   this wrapper, which is what stops the transcript reflowing when it opens.
+   A question that jumps as you reach for its provenance is a question people
+   stop reaching for. */
+.qsrc {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  /* Nudged down so the glyph's optical centre sits on the first line of the
+     question rather than above it. */
+  margin-top: 2px;
+}
+.qsrc-btn {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line2);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink3);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.14s var(--ease), border-color 0.14s var(--ease),
+    background 0.14s var(--ease);
+}
+.qsrc-btn:hover,
+.qsrc.open .qsrc-btn {
+  color: var(--brand);
+  border-color: var(--brandln);
+  background: var(--brandbg);
+}
+/* Keyboard focus gets a real ring. This is a 16px target that reveals the
+   record wording — the one control here that must never be mouse-only. */
+.qsrc-btn:focus-visible {
+  outline: 2px solid var(--blu);
+  outline-offset: 2px;
+}
+
+/* Right-anchored so it opens INTO the column rather than off the edge of the
+   transcript, and capped at the available width so a narrow rail still shows
+   the whole quotation instead of clipping it. */
+.qsrc-panel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: max-content;
+  max-width: min(340px, calc(100vw - 48px));
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  /* Scroll rather than clip. The panel is capped to the room actually
+     available (measured in QuestionSource), and the longest artifact questions
+     in the bank are taller than either side of a scrolled transcript. Without
+     this the overflow was cut by the scrollport with no scrollbar and no
+     ellipsis — a submitter would read three quarters of the wording their
+     answer is filed against and have no way to know it was truncated. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* `--card` where a surface defines it, the standard panel white otherwise. */
+  background: var(--card, var(--panel));
+  box-shadow: var(--shl);
+  text-align: left;
+  font-style: normal;
+  font-weight: 500;
+  cursor: auto;
+  animation: up 0.14s var(--ease);
+}
+/* Flipped above the ⓘ when the transcript has left no room beneath it — the
+   chat sticks to the bottom, so that is the live question's usual state, and
+   a clipped panel on the one question about to be answered is the exact
+   failure this whole control exists to prevent. Set from measurement in
+   QuestionSource, before paint, so it never renders as a jump. */
+.qsrc-panel.up {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.qsrc-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+/* The verbatim row, quoted and set apart so it can never be read as the
+   assistant's paraphrase. Deliberately NOT truncated: a governance question
+   is sometimes sixty words long, and the whole point of this panel is that
+   the submitter sees all of them. */
+.qsrc-verbatim {
+  display: block;
+  padding-left: 9px;
+  border-left: 2px solid var(--brandln);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.qsrc-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink2);
+}
+.qsrc-meta b {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+/* Says out loud what the panel is for, so nobody has to infer it. */
+.qsrc-foot {
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink3);
+}
+
+/* Delete a draft — quiet until you mean it.
+   Sits in the same slot "Copy to a new request" uses on closed rows, so the
+   action column stays one column rather than becoming a row of controls.
+   Deliberately understated in its resting state: a red button on every draft
+   makes deletion the most visually prominent thing you can do to your own
+   work. It only takes on danger colour once armed. */
+.compact-request-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 9px;
+  /* The box is pinned because the LABEL changes: "Delete" (72px) becomes
+     "Sure?" (67px) and gains font-weight 600, which measured 5px narrower and
+     1px taller. Arming a control should not make it move — least of all a
+     destructive one, where the second click lands wherever the first left the
+     pointer. Both states now occupy the same rectangle. */
+  min-width: 72px;
+  min-height: 25px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink3);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  /* Quiet, not absent. This was opacity:0, revealed only on row hover — which
+     made people reasonably conclude the action had been removed, and put it
+     out of reach entirely on touch, where there is no hover to give. It rests
+     legible-but-recessive and comes fully forward on hover or focus.
+
+     ONLY opacity and colour move between the two states. The icon and label
+     are always rendered, so the button's box never changes size and the row
+     cannot reflow — a reveal that also resizes is what makes these controls
+     nudge their neighbours on hover. */
+  opacity: 0.55;
+  transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.compact-request-row:hover .compact-request-delete,
+.compact-request-row:focus-within .compact-request-delete,
+.compact-request-delete:focus-visible {
+  opacity: 1;
+}
+/* No hover to give: touch and pen never reach the recessive state at all, so
+   the resting state IS the only state those users see. */
+@media (hover: none) {
+  .compact-request-delete { opacity: 0.8; }
+}
+.compact-request-delete:hover:not(:disabled) {
+  color: var(--red);
+  border-color: var(--line);
+  background: var(--card, var(--panel));
+}
+/* Armed: the second click is the destructive one, so this is the only state
+   that looks destructive. */
+.compact-request-delete.armed {
+  opacity: 1;
+  color: #fff;
+  background: var(--red);
+  border-color: var(--red);
+  font-weight: 600;
+}
+.compact-request-delete:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .compact-request-delete { transition: none; }
+}
+
+/* What is on record for a question in Form view.
+   The chat hides the match score behind a hover because a percentage under
+   every bubble reads as being graded turn by turn. Form view is the opposite
+   case: it IS the review surface, the place a submitter checks their answers
+   before sealing, so the number is on the page. */
+.team-form-recorded {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 7px;
+  font-size: 12px;
+  color: var(--ink3);
+}
+.team-form-rel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.team-form-rel b {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* The role split under the routing headline — "3 approvers, 1 informed".
+   Approver and Informed are both roles held by an ACTIVATED team, so both are
+   inside the activated count; this line only says how many of them can
+   actually block the request. */
+.routing-roles {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.routing-roles small {
+  color: var(--ink3);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.routing-roles small::after { content: ":"; }
+
+/* Start review is the prime action on an unclaimed request — sized to match
+   that rather than sitting level with the explanatory text beside it. */
+.rw-start-card .rw-start-review {
+  padding: 11px 22px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Relevance score inside the pre-submit recap. Colour comes from the same
+   token the ledger uses, applied inline per score — nothing new here. */
+.team-answer-review-list article .team-answer-review-score {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Quality/risk dials on the team-activation message. Spacing only — the
+   dials bring their own presentation from ScoreDials. */
+
+/* The "still to answer" list under the routing headline. Numbered, because
+   the headline it sits under is a count and the two have to visibly agree. */
+.outstanding-questions {
+  margin: 8px 0 2px;
+}
+
+.outstanding-questions > small {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--ink3);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.outstanding-questions ol {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0 0 0 17px;
+}
+
+.outstanding-questions li { color: var(--ink); font-size: 12.5px; }
+
+.outstanding-questions button,
+.outstanding-questions .oq-static {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.outstanding-questions button { cursor: pointer; }
+.outstanding-questions button:hover .oq-text { text-decoration: underline; }
+
+.oq-text { display: block; }
+.oq-meta { display: block; color: var(--ink3); font-size: 12px; }
+.oq-rest { display: block; margin-top: 6px; color: var(--ink3); font-size: 12px; }
+
+
+/* ==========================================================================
+   Conversational intake: arrival animation, relevance nudge, thin-answer checkpoint
+   --------------------------------------------------------------------------
+   Rules for components that exist on this branch but not on main. Everything
+   above this line is main verbatim; nothing here re-styles a selector main
+   defines, so the shared UI stays pixel-identical to main.
+   ========================================================================== */
+@keyframes ichatArrive {
+}
+
+.ichat-arrive .assistant-bubble {
+  animation: ichatArrive 260ms var(--ease) both;
+}
+
+.ichat-arrive .ichat-ack { animation: ichatArrive 220ms var(--ease) both; }
+
+.ichat-arrive .question-kicker-live { animation: ichatArrive 240ms var(--ease) 60ms both; }
+
+.ichat-arrive .ichat-q { animation: ichatArrive 260ms var(--ease) 110ms both; }
+
+.ichat-arrive .inline-choices { animation: ichatArrive 260ms var(--ease) 170ms both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ichat-arrive .assistant-bubble,
+    .ichat-arrive .ichat-ack,
+    .ichat-arrive .question-kicker-live,
+    .ichat-arrive .ichat-q,
+    .ichat-arrive .inline-choices {
+      animation: none;
+    }
+}
+
+.ichat-relevance-flag {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 9px;
+  padding: 8px 10px;
+  border-radius: var(--eh-radius);
+  background: var(--redbg);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--red);
+}
+
+.tchat-thin-gate {
+  margin: 8px 0 8px 45px;
+  max-width: min(680px, 100% - 45px);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--red);
+  background: var(--panel);
+  box-shadow: 0 5px 16px rgba(23, 37, 68, .043);
+}
+
+.tchat-thin-gate.resolved {
+  border-left-color: var(--grn);
+  box-shadow: none;
+}
+
+.tchat-thin-gate.resolved .tchat-thin-icon { color: var(--grn); background: var(--grnbg); }
+
+.tchat-thin-gate.resolved > header { padding: 11px 15px; }
+
+.tchat-thin-gate.resolved > header b { font-size: 12px; }
+
+.tchat-thin-gate.resolved > header { grid-template-columns: 28px minmax(0, 1fr) auto; }
+
+.tchat-thin-toggle {
+  align-self: center;
+  padding: 4px 10px;
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tchat-thin-toggle:hover { color: var(--ink); background: var(--canvas); }
+
+.tchat-thin-gate > header {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: start;
+  gap: 11px;
+  padding: 13px 15px;
+}
+
+.tchat-thin-gate > header > div { display: grid; gap: 3px; min-width: 0; }
+
+.tchat-thin-gate > header b { color: var(--ink); font-size: 13px; line-height: 1.35; }
+
+.tchat-thin-gate > header small { color: var(--ink2); font-size: 12px; line-height: 1.5; }
+
+.tchat-thin-icon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  color: var(--red);
+  background: var(--redbg);
+}
+
+.tchat-thin-gate ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  /* Every flagged answer is listed — truncating to five and saying "and 2
+     more in Form view" sent the submitter somewhere else for the rest of a
+     list that is the whole point of the card. About five rows fit before it
+     scrolls, so the actions underneath stay on screen no matter how many are
+     flagged. */
+  max-height: 208px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tchat-thin-gate li { min-width: 0; }
+
+.tchat-thin-gate li + li { border-top: 1px solid var(--line); }
+
+.tchat-thin-gate li > button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px 14px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 15px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms var(--ease);
+}
+
+.tchat-thin-gate li > button:hover:not(:disabled) { background: var(--canvas); }
+
+.tchat-thin-gate li > button:disabled { opacity: .55; cursor: default; }
+
+.tchat-thin-gate li > button > svg { justify-self: end; color: var(--ink3); }
+
+.tchat-thin-gate li > button.visited .tchat-thin-q { color: var(--ink2); }
+
+.tchat-thin-gate li > button.visited > svg { color: var(--grn); }
+
+.tchat-thin-q { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.tchat-thin-score {
+  justify-self: end;
+  padding: 2px 0;
+  width: 42px;
+  color: var(--red);
+  background: var(--redbg);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.tchat-thin-gate > footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 15px;
+  border-top: 1px solid var(--line);
+  background: var(--canvas);
+}
+
+.tchat-thin-gate > footer > small { flex: 1; min-width: 0; color: var(--ink3); font-size: 12px; }
+
+.tchat-thin-secondary,
+.tchat-thin-primary {
+  min-height: 32px;
+  padding: 0 13px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tchat-thin-secondary { color: var(--ink2); border: 1px solid var(--line2); background: var(--panel); }
+
+.tchat-thin-secondary:hover { color: var(--ink); background: var(--canvas); }
+
+.tchat-thin-primary { color: var(--panel); border: 1px solid var(--black); background: var(--black); }
+
+.tchat-thin-primary:hover:not(:disabled) { filter: brightness(1.08); }
+
+.tchat-thin-primary:disabled { opacity: .5; cursor: default; }
+
+@media (max-width: 900px) {
+  .tchat-thin-gate { margin-left: 0; max-width: 100%; }
+
+  .tchat-thin-gate > footer { flex-wrap: wrap; }
+
+  .tchat-thin-gate > footer > small { flex: 1 0 100%; }
+}
+
+.tchat-relevance-flag {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 7px;
+  padding: 9px 11px;
+  border-radius: var(--eh-radius);
+  background: var(--redbg);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--red);
+}
+
+.tchat-relevance-flag > svg { margin-top: 2px; flex: 0 0 auto; }
+
+.tchat-relevance-body { display: grid; gap: 3px; min-width: 0; }
+
+.tchat-relevance-body > b { font-size: 12px; }
+
+.tchat-relevance-body > small { color: var(--red); font-size: 12px; line-height: 1.45; }
+
+.tchat-relevance-list { display: grid; gap: 4px; margin-top: 5px; }
+
+.tchat-relevance-list button {
+  width: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--redln);
+  border-radius: var(--eh-radius);
+  background: var(--panel);
+  color: var(--red);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  /* One line each. The workbook wording runs long and a wrapped five-item
+     list buries the question that follows this bubble. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tchat-relevance-list button:hover:not(:disabled) { border-color: var(--red); background: var(--redbg); }
+
+.tchat-relevance-list button:disabled { opacity: .6; cursor: default; }
+
+.tchat-relevance-list > small { color: var(--red); font-size: 12px; }
+
+.team-chip {
+  padding: 3px 9px;
+  border-radius: var(--eh-pill);
+  color: var(--eh-blue);
+  background: var(--brandbg);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.team-chip.informed {
+  color: var(--ink2);
+  background: var(--line);
+}
+
+
+/* --------------------------------------------------------------------------
+   ShellIcon — global, because these render outside any shell
+   --------------------------------------------------------------------------
+   `<ShellIcons />` emits one <svg> holding every <symbol>: a definitions
+   block, never meant to be seen. It was hidden only by shell-scoped rules
+   (`.tfl-app .icon-library`, `.role-chat-root > .icon-library`), and
+   RestoredCommandCenter mounts it in a bare fragment outside all of them —
+   so on the command centre the library rendered as a visible block, pushing
+   the whole page down by its own height, and the icons drew as solid black
+   because nothing supplied `fill: none`.
+
+   Both belong on the icon itself rather than on whoever happens to host it.
+   `height: auto` with the viewBox on the <svg> keeps the aspect ratio, so the
+   many rules that set only a width stay correct.
+   -------------------------------------------------------------------------- */
+.icon-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.shell-icon {
+  width: 20px;
+  height: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

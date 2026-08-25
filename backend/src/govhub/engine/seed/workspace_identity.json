@@ -1,0 +1,12 @@
+{
+  "assistantName": "Governance guide",
+  "assistantDescription": "AI Prior Authorization Assistant",
+  "assistantAvatar": "G",
+  "channels": {
+    "INTAKE": "governance-permission",
+    "CONFIRM_INTAKE": "intake-confirmation",
+    "TEAM_QUESTIONS": "team-questions",
+    "SEAL": "final-review",
+    "DISPATCHED": "dispatched"
+  }
+}

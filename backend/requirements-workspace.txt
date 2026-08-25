@@ -1,0 +1,5 @@
+# Python 3.14 needs pydantic/psycopg builds that ship cp314 wheels; the
+# previously pinned 2.11.7 / 3.2.9 predate 3.14 and try to compile from source.
+pydantic>=2.12,<3
+psycopg[binary]>=3.2.10
+pytest==8.4.1

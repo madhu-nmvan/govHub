@@ -1,0 +1,72 @@
+[
+  {
+    "id": "q1",
+    "text": "Does the submission answer the majority of the required questions?",
+    "weight": "high",
+    "scale": "graded",
+    "stubRule": { "type": "progress_ratio" }
+  },
+  {
+    "id": "q2",
+    "text": "Is the document non-empty (real content, not blank)?",
+    "weight": "high",
+    "scale": "graded",
+    "stubRule": { "type": "documents_present" }
+  },
+  {
+    "id": "q3",
+    "text": "Is the response more than a single thin paragraph (sufficient depth)?",
+    "weight": "high",
+    "scale": "graded",
+    "stubRule": { "type": "documents_present" }
+  },
+  {
+    "id": "q4",
+    "text": "Are answers specific and substantive rather than vague or placeholder text?",
+    "weight": "medium",
+    "scale": "graded",
+    "stubRule": { "type": "default", "credit": "partial" }
+  },
+  {
+    "id": "q5",
+    "text": "Are the required artifacts attached (e.g., architecture diagram)?",
+    "weight": "medium",
+    "scale": "graded",
+    "stubRule": { "type": "documents_present" }
+  },
+  {
+    "id": "q6",
+    "text": "Does each attached artifact match its claim (e.g., diagram actually addresses AWS)?",
+    "weight": "high",
+    "scale": "graded",
+    "stubRule": { "type": "documents_present" }
+  },
+  {
+    "id": "q7",
+    "text": "Is the stated use case coherent and understandable (clear purpose)?",
+    "weight": "medium",
+    "scale": "graded",
+    "stubRule": { "type": "answered", "field": "request_type" }
+  },
+  {
+    "id": "q8",
+    "text": "Are technical/architecture details provided where expected?",
+    "weight": "medium",
+    "scale": "graded",
+    "stubRule": { "type": "list_nonempty", "field": "D.3" }
+  },
+  {
+    "id": "q9",
+    "text": "Are dependencies, systems, or integrations described?",
+    "weight": "low",
+    "scale": "graded",
+    "stubRule": { "type": "list_nonempty", "field": "O.1" }
+  },
+  {
+    "id": "q10",
+    "text": "Is the submission internally consistent (no contradictions across answers)?",
+    "weight": "low",
+    "scale": "graded",
+    "stubRule": { "type": "default", "credit": "full" }
+  }
+]

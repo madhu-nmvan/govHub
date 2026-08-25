@@ -1,0 +1,74 @@
+{
+ "_about": "Answer key for the 10 demo prompts (numbering matches 'Demo Reporting Data - Instructions'). QA: each chart must match these numbers exactly. Demo 'today' = 2026-08-12.",
+ "population": {
+  "total_requests": 104,
+  "open": 65,
+  "closed_complete": 32,
+  "withdrawn": 4,
+  "cancelled": 3
+ },
+ "TFL-1 overdue requests with current holder": {
+  "count": 14
+ },
+ "TFL-2 one team left to approve": {
+  "count": 13
+ },
+ "TFL-3 teams with most open reviews": {
+  "top_3": [
+   [
+    "Compliance-Technology",
+    44
+   ],
+   [
+    "InfoSec - Office",
+    41
+   ],
+   [
+    "Procurement & Legal-Procurement",
+    37
+   ]
+  ]
+ },
+ "TFL-4 requests waiting on the submitter": {
+  "note": "compute as open requests with current_holder = Submitter, or activations in state 'Waiting on the submitter'"
+ },
+ "TFL-5 team reviews close to missing SLA": {
+  "note": "activations with clock_days_used >= 80% of team_sla_business_days and not Decided"
+ },
+ "ADM-1 open inventory and aging buckets": {
+  "open": 65,
+  "buckets_0-30_31-60_61-90_90plus": {
+   "0-30": 25,
+   "31-60": 28,
+   "61-90": 9,
+   "90+": 3
+  }
+ },
+ "ADM-2 where the time goes (attribution by month)": {
+  "note": "closed-complete requests: submitter share of days falls approx 68% (May) -> 55% (Jun) -> 42% (Jul)"
+ },
+ "ADM-3 submissions vs closures by month": {
+  "submissions": {
+   "2026-06": 31,
+   "2026-05": 10,
+   "2026-07": 52,
+   "2026-08": 8,
+   "2026-04": 3
+  },
+  "closures": {
+   "2026-07": 19,
+   "2026-06": 2,
+   "2026-08": 18
+  }
+ },
+ "ADM-4 teams meeting their SLAs": {
+  "note": "per team: share of decided reviews with clock_days_used <= team_sla_business_days (pauses already excluded)"
+ },
+ "ADM-5 withdrawn and cancelled with initiator": {
+  "withdrawn_by_submitter": 4,
+  "cancelled_by_tf_lead": 3
+ },
+ "integrity": {
+  "attribution_sum_violations": []
+ }
+}

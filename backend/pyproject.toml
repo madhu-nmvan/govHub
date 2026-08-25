@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "govhub"
+version = "0.1.0"
+description = "GovHub backend: submitter/reviewer engine and task-force/admin workspace"
+# Matches the Lambda runtime in infra/template.yaml. Pinned so local work cannot
+# drift ahead of what the deployed service actually runs on.
+requires-python = ">=3.12"
+dynamic = ["dependencies"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+# The bare names alone miss SQLite's own auxiliary files — WAL mode writes
+# `<name>-wal` and `<name>-shm` beside the main file, and a rollback-journal
+# fallback writes `<name>-journal`. An exact-name-only rule doesn't match any
+# of those suffixed siblings, so real submission/checkpoint data (every
+# answer, every graph checkpoint) can slip into a commit through them even
+# though the rule "looks" like it covers the database.
+submitter.db*
+graph_checkpoints.sqlite*
+uploads/
+.env
+.env.*
+!.env.example

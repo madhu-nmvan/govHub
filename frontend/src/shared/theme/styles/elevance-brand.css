@@ -1,0 +1,77 @@
+.dashboard-brand-mark,
+.brand-mark,
+.review-brand-mark {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+}
+
+.elevance-mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: inherit;
+  color: #49b5e7;
+  pointer-events: none;
+}
+
+.elevance-mark svg {
+  display: block;
+  width: 76%;
+  height: 76%;
+  overflow: visible;
+}
+
+.elevance-full-logo {
+  display: block;
+  width: min(350px, 100%);
+  color: #ffffff;
+}
+
+.elevance-full-logo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.elevance-sidebar-logo {
+  display: block;
+  width: 100%;
+  color: #ffffff;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.elevance-sidebar-logo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.elevance-sidebar-chevron {
+  color: currentColor;
+  transform-origin: center;
+  transform: translate(132px, -2px) scale(1.05);
+}
+
+.elevance-full-chevron { color: #49b5e7; transform-origin: center; transform: translate(132px, -2px) scale(1.05); }
+.elevance-word-elevance,
+.elevance-word-health {
+  fill: currentColor;
+  font-family: "Avenir Next", Avenir, "Segoe UI", Arial, sans-serif;
+  font-weight: 700;
+  letter-spacing: -6px;
+}
+.elevance-word-elevance { font-size: 112px; }
+.elevance-word-health { font-size: 82px; letter-spacing: -4px; }
+
+.auth-brand { display: block; }
+.auth-brand .elevance-full-logo { width: 100%; }
+
+@media (max-width: 850px) {
+  .elevance-full-logo { width: min(430px, 86vw); }
+}

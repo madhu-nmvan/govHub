@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta name="description" content="GovHub governance command center for requests, reviews, routing, SLAs, and decisions." />
+    <title>GovHub Command Center</title>
+    <link rel="stylesheet" href="dashboard.css" />
+    <link rel="stylesheet" href="frontend-shell.css" />
+    <link rel="stylesheet" href="design-brand.css" />
+    <link rel="stylesheet" href="design-eds.css" />
+    <script src="design-variant.js"></script>
+    <script src="govhub-core.js"></script>
+  </head>
+  <body class="dashboard-nav-collapsed">
+    <svg class="icon-library" aria-hidden="true">
+      <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 2.7 20 6v5.4c0 5.2-3.2 8.8-8 10.3-4.8-1.5-8-5.1-8-10.3V6l8-3.3Z"/><path d="M8.7 12h6.6M12 8.7v6.6"/></symbol>
+      <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="icon-review" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h4"/><path d="m14.5 16 1.4 1.4 3-3"/></symbol>
+      <symbol id="icon-spark" viewBox="0 0 24 24"><path d="m12 3 1.3 4.2L17.5 9l-4.2 1.8L12 15l-1.3-4.2L6.5 9l4.2-1.8L12 3ZM18.5 15l.7 2.2 2.3.8-2.3.9-.7 2.1-.7-2.1-2.3-.9 2.3-.8.7-2.2Z"/></symbol>
+      <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+      <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M5 5.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 3v-3H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><path d="M7.5 10h9M7.5 13.5h6"/></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></symbol>
+      <symbol id="icon-team" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M2.5 20v-2a5.5 5.5 0 0 1 11 0v2M14 14a5 5 0 0 1 7.5 4.3V20"/></symbol>
+      <symbol id="icon-lead" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 4v8M13 8h8"/></symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
+      <symbol id="icon-route" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M8 5h2a3 3 0 0 1 3 3v1a3 3 0 0 0 3 3M8 19h2a3 3 0 0 0 3-3v-1a3 3 0 0 1 3-3"/></symbol>
+      <symbol id="icon-send" viewBox="0 0 24 24"><path d="m3.5 4 17 8-17 8 3.2-8L3.5 4Z"/><path d="M7 12h13"/></symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+      <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5L6 17Z"/><path d="M10 20h4"/></symbol>
+      <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"/></symbol>
+      <symbol id="icon-chevron" viewBox="0 0 20 20"><path d="m7 5 5 5-5 5"/></symbol>
+      <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    </svg>
+
+    <div class="dashboard-shell">
+      <aside class="dashboard-nav" id="dashboard-nav" aria-label="GovHub navigation">
+        <button class="dashboard-brand" id="dashboard-nav-toggle" type="button" aria-expanded="false" aria-label="Expand navigation">
+          <span class="dashboard-brand-mark"><svg><use href="#icon-shield" /></svg></span>
+          <span class="nav-expanded"><strong>GovHub</strong><small>Governance command</small></span>
+        </button>
+
+        <nav class="dashboard-nav-links">
+          <a class="dashboard-nav-link active" href="index.html" aria-current="page" title="Command center">
+            <svg><use href="#icon-grid" /></svg><span class="nav-expanded">Command center</span>
+          </a>
+          <a class="dashboard-nav-link" href="submitter.html" title="Submit a request">
+            <svg><use href="#icon-plus" /></svg><span class="nav-expanded">Submit a request</span>
+          </a>
+          <a class="dashboard-nav-link" href="reviewer.html" title="Reviewer workspace">
+            <svg><use href="#icon-review" /></svg><span class="nav-expanded">Reviewer workspace</span><strong class="nav-expanded">4</strong>
+          </a>
+          <a class="dashboard-nav-link" href="taskforce.html" title="Task Force Lead workspace">
+            <svg><use href="#icon-lead" /></svg><span class="nav-expanded">Task Force Lead</span><strong class="nav-expanded">3</strong>
+          </a>
+          <a class="dashboard-nav-link" href="admin.html" title="Administration">
+            <svg><use href="#icon-settings" /></svg><span class="nav-expanded">Administration</span>
+          </a>
+        </nav>
+
+        <div class="dashboard-nav-bottom">
+          <button class="dashboard-profile" id="dashboard-profile" type="button" aria-expanded="false">
+            <span class="dashboard-avatar">AK</span>
+            <span class="nav-expanded"><strong>Anikait Kadamb</strong><small>Governance workspace</small></span>
+            <svg class="nav-expanded"><use href="#icon-chevron" /></svg>
+          </button>
+          <div class="dashboard-profile-menu" id="dashboard-profile-menu" hidden>
+            <button type="button">Profile</button>
+            <button type="button">Preferences</button>
+            <button type="button">Sign out</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="command-workspace">
+        <header class="command-header">
+          <div class="command-heading">
+            <button class="mobile-nav-button" id="mobile-nav-button" type="button" aria-label="Open navigation"><svg><use href="#icon-menu" /></svg></button>
+            <div><span>GovHub</span><h1>Command center</h1></div>
+          </div>
+          <label class="global-search">
+            <svg><use href="#icon-search" /></svg>
+            <input id="global-search" type="search" placeholder="Search requests, teams, decisions…" />
+            <kbd>⌘ K</kbd>
+          </label>
+          <div class="command-header-actions">
+            <button class="notification-button" id="notification-button" type="button" aria-label="Notifications" aria-expanded="false"><svg><use href="#icon-bell" /></svg><i></i></button>
+          </div>
+          <div class="notification-panel" id="notification-panel" hidden>
+            <div><strong>Notifications</strong><span>3 new</span></div>
+            <button type="button" data-open-work="GOV-2026-0142"><b>RAI review due tomorrow</b><small>AI Prior Authorization Assistant</small></button>
+            <button type="button" data-agent-prompt="Show clarification requests"><b>Clarification received</b><small>Offshore support expansion</small></button>
+            <button type="button" data-open-portal="reviewer"><b>Two reviews assigned</b><small>Open reviewer workspace</small></button>
+          </div>
+        </header>
+
+        <div class="command-scroll">
+          <section class="dashboard-intro">
+            <div>
+              <span class="section-kicker">Portfolio overview</span>
+              <h2>Good morning, Anikait</h2>
+              <p>Here is the current state of your governance requests and assigned reviews.</p>
+            </div>
+            <div class="intro-actions">
+              <a class="secondary-action" href="reviewer.html"><svg><use href="#icon-review" /></svg> Open review queue</a>
+              <a class="primary-action" href="submitter.html"><svg><use href="#icon-plus" /></svg> Start a request</a>
+            </div>
+          </section>
+
+          <section class="portal-launchers" aria-label="GovHub workspaces">
+            <a class="portal-card submitter" href="submitter.html">
+              <span class="portal-icon"><svg><use href="#icon-plus" /></svg></span>
+              <span class="portal-copy"><strong>Submitter workspace</strong><em>Start and track governance requests.</em></span>
+              <span class="portal-stat"><b id="portal-submitter-count">0</b><small>in progress</small></span>
+              <svg class="portal-arrow"><use href="#icon-arrow" /></svg>
+            </a>
+            <a class="portal-card reviewer" href="reviewer.html">
+              <span class="portal-icon"><svg><use href="#icon-review" /></svg></span>
+              <span class="portal-copy"><strong>Reviewer workspace</strong><em>Complete assigned reviews and decisions.</em></span>
+              <span class="portal-stat"><b id="portal-reviewer-count">0</b><small>assigned</small></span>
+              <svg class="portal-arrow"><use href="#icon-arrow" /></svg>
+            </a>
+            <a class="portal-card taskforce" href="taskforce.html">
+              <span class="portal-icon"><svg><use href="#icon-lead" /></svg></span>
+              <span class="portal-copy"><strong>Task Force Lead</strong><em>Manage flow, holds, escalations, and meetings.</em></span>
+              <span class="portal-stat"><b id="portal-taskforce-count">0</b><small>need attention</small></span>
+              <svg class="portal-arrow"><use href="#icon-arrow" /></svg>
+            </a>
+            <a class="portal-card admin" href="admin.html">
+              <span class="portal-icon"><svg><use href="#icon-settings" /></svg></span>
+              <span class="portal-copy"><strong>Administration</strong><em>Configure teams, roles, routing, questions, and SLAs.</em></span>
+              <span class="portal-stat"><b id="portal-admin-count">0</b><small>draft changes</small></span>
+              <svg class="portal-arrow"><use href="#icon-arrow" /></svg>
+            </a>
+          </section>
+
+          <section class="metric-grid" aria-label="Portfolio overview">
+            <button type="button" data-work-filter="all"><span class="metric-icon purple"><svg><use href="#icon-grid" /></svg></span><span><small>Active work</small><strong id="metric-active-count">0</strong></span><svg><use href="#icon-chevron" /></svg></button>
+            <button type="button" data-work-filter="attention"><span class="metric-icon amber"><svg><use href="#icon-clock" /></svg></span><span><small>Needs attention</small><strong id="metric-attention-count">0</strong></span><svg><use href="#icon-chevron" /></svg></button>
+            <button type="button" data-agent-prompt="Show clarification requests"><span class="metric-icon blue"><svg><use href="#icon-chat" /></svg></span><span><small>Clarifications</small><strong id="metric-clarification-count">0</strong></span><svg><use href="#icon-chevron" /></svg></button>
+            <button type="button" data-work-filter="decided"><span class="metric-icon green"><svg><use href="#icon-check" /></svg></span><span><small>Decided this month</small><strong id="metric-decided-count">0</strong></span><svg><use href="#icon-chevron" /></svg></button>
+          </section>
+
+          <div class="command-primary-grid">
+            <section class="command-card work-card">
+              <div class="card-heading">
+                <div><h2>Work requiring attention</h2></div>
+                <div class="scope-switch" id="scope-switch" role="group" aria-label="Work scope">
+                  <button class="active" type="button" data-scope="all">All</button>
+                  <button type="button" data-scope="submitter">My requests</button>
+                  <button type="button" data-scope="reviewer">Reviews</button>
+                </div>
+              </div>
+              <div class="work-list" id="work-list"></div>
+            </section>
+
+            <section class="command-card agent-card">
+              <div class="agent-heading">
+                <span><svg><use href="#icon-spark" /></svg></span>
+                <div><strong>GovHub assistant</strong></div>
+                <i></i>
+              </div>
+              <div class="agent-messages" id="agent-messages" aria-live="polite">
+                <article class="agent-message assistant"><span><svg><use href="#icon-spark" /></svg></span><p>Ask about priorities, routing, teams, or SLA risk.</p></article>
+              </div>
+              <div class="agent-suggestions">
+                <button type="button" data-agent-prompt="What needs me today?">What needs me?</button>
+                <button type="button" data-agent-prompt="Explain my routing">Explain routing</button>
+                <button type="button" data-agent-prompt="Show SLA risk">SLA risk</button>
+              </div>
+              <form class="agent-form" id="agent-form">
+                <label class="sr-only" for="agent-input">Ask GovHub</label>
+                <textarea id="agent-input" rows="1" placeholder="Ask about any request, team or review…"></textarea>
+                <button type="submit" aria-label="Ask GovHub"><svg><use href="#icon-send" /></svg></button>
+              </form>
+            </section>
+          </div>
+
+          <section class="command-card flow-card">
+            <div class="card-heading compact"><div><h2>Governance flow</h2></div></div>
+            <div class="flow-rail">
+              <button type="button" data-work-filter="intake"><span><svg><use href="#icon-plus" /></svg></span><small>Intake</small><strong id="flow-intake-count">0</strong></button><i></i>
+              <button type="button" data-work-filter="submitted"><span><svg><use href="#icon-send" /></svg></span><small>Submitted</small><strong id="flow-submitted-count">0</strong></button><i></i>
+              <button type="button" data-work-filter="reviewer"><span><svg><use href="#icon-team" /></svg></span><small>Team review</small><strong id="flow-review-count">0</strong></button><i></i>
+              <button type="button" data-agent-prompt="Show clarification requests"><span><svg><use href="#icon-chat" /></svg></span><small>Clarification</small><strong id="flow-clarification-count">0</strong></button><i></i>
+              <button type="button" data-work-filter="decided"><span><svg><use href="#icon-check" /></svg></span><small>Decision</small><strong id="flow-decision-count">0</strong></button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="dashboard-toast" id="dashboard-toast" role="status" hidden></div>
+    <script src="dashboard.js"></script>
+  </body>
+</html>

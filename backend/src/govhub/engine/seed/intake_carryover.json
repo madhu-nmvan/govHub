@@ -1,0 +1,132 @@
+{
+  "note": "Intake -> team question carry-over. A submitter answers the 28 routing questions before any team question exists; several triggered teams then re-ask facts those answers already established, in their own words. Each entry names one intake question and every team question it fully answers. The answer is copied as `cascaded` -- an unconfirmed prefill under that team's own wording, which the submitter can accept or edit. NOTHING is suppressed: every team's question is still asked, it just arrives already filled in. Companion to equivalence_map.json, which does the same for team <-> team. See app/carryover.py for the type rules that decide whether a copy is safe.",
+  "rule": "A pair is only listed when the intake answer determines the team answer in EVERY case, both directions of the value. Anything that only holds one way (D.5=No implies the three PCI questions are No, but D.5=Yes says nothing about which) is left out and recorded under `considered` -- a half-valid deduction filed as an answer is worse than an honest blank in a 160-question package.",
+  "carryovers": [
+    {
+      "intakeQuestionId": "AI.1",
+      "label": "Involves use of AI, ML, or LLM?",
+      "confidence": "certain",
+      "questionIds": [
+        "compliance_technology_q009_edu",
+        "compliance_technology_q010_svr",
+        "procurement_q031_edu",
+        "procurement_q032_svr"
+      ]
+    },
+    {
+      "intakeQuestionId": "GI.13",
+      "label": "Regulatory or reputational risk to Public Affairs / investor perception",
+      "confidence": "certain",
+      "questionIds": ["compliance_technology_q001_edu", "compliance_technology_q002_svr"]
+    },
+    {
+      "intakeQuestionId": "PI.1",
+      "label": "Is a vendor supporting development or delivering the solution?",
+      "confidence": "certain",
+      "questionIds": [
+        "compliance_technology_q003_edu",
+        "compliance_technology_q004_svr",
+        "occo_q002_edu"
+      ]
+    },
+    {
+      "intakeQuestionId": "D.3",
+      "label": "Target hosting / deployment environment(s)",
+      "confidence": "certain",
+      "questionIds": ["compliance_technology_q005_edu", "compliance_technology_q006_svr"]
+    },
+    {
+      "intakeQuestionId": "D.9",
+      "label": "Will PHI, PI and/or PFI be collected, used, disclosed, or maintained?",
+      "confidence": "certain",
+      "questionIds": [
+        "compliance_technology_q007_edu",
+        "compliance_technology_q008_svr",
+        "oagc_q069_edu",
+        "oagc_q070_svr",
+        "fgs_fep_wellpoint_q022_edu",
+        "procurement_q025_edu",
+        "procurement_q026_svr"
+      ]
+    },
+    {
+      "intakeQuestionId": "RBI.7",
+      "label": "What data the solution leverages (PHI / PI / PFI / deidentified / MCID / ...)",
+      "confidence": "certain",
+      "questionIds": [
+        "privacy_q019_edu",
+        "privacy_q020_svr",
+        "oagc_q059_edu",
+        "oagc_q060_svr",
+        "sec_vsrm_q053_edu",
+        "sec_vsrm_q054_svr",
+        "procurement_q046_edu"
+      ]
+    },
+    {
+      "intakeQuestionId": "LOB.1",
+      "label": "Lines of business the solution is deployed for",
+      "confidence": "certain",
+      "questionIds": ["oagc_q057_edu", "oagc_q058_svr", "occo_q017_edu"]
+    },
+    {
+      "intakeQuestionId": "O.1",
+      "label": "Planned use of nearshore / offshore resources",
+      "confidence": "likely",
+      "questionIds": [
+        "procurement_q027_edu",
+        "procurement_q028_svr",
+        "oagc_q031_edu",
+        "oagc_q032_svr"
+      ]
+    },
+    {
+      "intakeQuestionId": "MPI.9",
+      "label": "Consumer contact: calls, texts, faxes, DNC list",
+      "confidence": "certain",
+      "questionIds": ["occo_q001_edu"]
+    }
+  ],
+  "considered": [
+    {
+      "intakeQuestionId": "D.5",
+      "questionIds": ["sec_pci_q013_edu", "sec_pci_q041_edu", "sec_pci_q043_edu"],
+      "reason": "D.5 is a disjunction (processes card data OR interfaces with a PCI-scoped system OR provides services supporting one). No answers all three; Yes identifies none of them. One-directional, so it does not carry."
+    },
+    {
+      "intakeQuestionId": "D.4",
+      "questionIds": ["on_prem_hosting_q034_edu"],
+      "reason": "D.4 also covers migration and material architecture change, so Yes does not imply new database infrastructure specifically."
+    },
+    {
+      "intakeQuestionId": "D.6",
+      "questionIds": ["privacy_q043_edu", "privacy_q044_svr"],
+      "reason": "D.6 is Protected Information crossing an external boundary; sharing data with a third party is broader and can be true when D.6 is No."
+    },
+    {
+      "intakeQuestionId": "PI.4",
+      "questionIds": ["procurement_q038_edu"],
+      "reason": "PI.4=Yes implies supplier access, but PI.4=No leaves supplier access to non-sensitive ELV systems open."
+    },
+    {
+      "intakeQuestionId": "MPI.6",
+      "questionIds": ["occo_q049_edu", "occo_q050_edu"],
+      "reason": "Medicare data/operations is not the same fact as Medicare Star Ratings participation."
+    },
+    {
+      "intakeQuestionId": "GI.1",
+      "questionIds": ["privacy_q039_edu", "oagc_q053_edu"],
+      "reason": "POC/Pilot/Production is a deployment stage; 'project status' and 'uses data in non-production environments' are different axes that only correlate."
+    },
+    {
+      "intakeQuestionId": "LOB.1",
+      "questionIds": ["privacy_q017_edu", "privacy_q018_svr"],
+      "reason": "Lines of business are not the internal business areas involved in delivering the project."
+    },
+    {
+      "intakeQuestionId": "O.1",
+      "questionIds": ["fgs_fep_wellpoint_q010_edu", "oagc_q061_edu"],
+      "reason": "Use of offshore resources is not the same fact as where data is stored, and both targets are security questions where a wrong auto-No is expensive."
+    }
+  ]
+}
