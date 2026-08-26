@@ -8,6 +8,8 @@ get backwards.
 """
 from __future__ import annotations
 
+import os
+
 from govhub.engine.ai import settings as ai_settings
 
 
@@ -76,6 +78,80 @@ def test_testing_a_provider_reports_failure_rather_than_raising(client):
     # The built-in provider is always "ready" and makes no call.
     stub = client.post("/settings/ai/test", json={"provider": "stub"}).json()
     assert stub["ok"] is True
+
+
+def test_ehap_env_pin_refuses_the_provider_field_but_accepts_the_others(client, monkeypatch):
+    """The one hole in the environment-only provider design (ADR-0001).
+
+    EHAP is deliberately absent from the settings panel. A user who opens
+    the panel sees the other cards with none highlighted; if they select
+    one and publish, without this guard the AI_PROVIDER pin in the
+    environment would be silently overwritten and both services would move
+    off the sanctioned gateway. The guard refuses the provider field only,
+    leaving every other field in the request to apply exactly as today.
+    """
+    monkeypatch.setattr(ai_settings, "_ENVIRONMENT_PROVIDER_AT_STARTUP", "ehap")
+    monkeypatch.setattr(ai_settings.current(), "provider", "ehap")
+    monkeypatch.delenv("AI_PROVIDER", raising=False)
+
+    # Capture whatever AI_PROVIDER line the shared .env fixture already carries
+    # (earlier tests in this module leave one behind), so the "was it rewritten"
+    # check is a before/after comparison rather than a claim about content this
+    # test has no way to guarantee.
+    before_env_ai_lines = [
+        line
+        for line in (ai_settings.ENV_PATH.read_text().splitlines() if ai_settings.ENV_PATH.exists() else [])
+        if line.startswith("AI_PROVIDER=")
+    ]
+
+    resp = client.put(
+        "/settings/ai",
+        json={
+            "provider": "gemini",
+            "geminiApiKey": "new-key-abcd",
+            "geminiModel": "gemini-2.5-pro",
+        },
+    ).json()
+
+    # Provider field refused: live provider stays on the pinned gateway.
+    assert resp["provider"] == "ehap"
+    # Every other field still applies.
+    assert resp["gemini"]["apiKeySet"] is True
+    assert resp["gemini"]["apiKeyHint"] == "…abcd"
+    assert resp["gemini"]["model"] == "gemini-2.5-pro"
+
+    # The environment file's AI_PROVIDER line is untouched — a restart would
+    # come back on whatever the environment already had, not on the value the
+    # panel tried to publish.
+    after_env_ai_lines = [
+        line
+        for line in (ai_settings.ENV_PATH.read_text().splitlines() if ai_settings.ENV_PATH.exists() else [])
+        if line.startswith("AI_PROVIDER=")
+    ]
+    assert after_env_ai_lines == before_env_ai_lines
+    # And the process environment is left alone for the same reason.
+    assert os.environ.get("AI_PROVIDER") in (None, "")
+
+
+def test_without_the_ehap_pin_the_provider_field_still_applies(client, monkeypatch):
+    """Regression: with anything other than EHAP pinned in the environment
+    at startup, settings updates behave exactly as they do today.
+
+    Every existing test in this file also exercises this path, but pinning
+    it explicitly here catches an over-broad guard that would otherwise
+    silently break the Azure/Gemini switch."""
+    monkeypatch.setattr(ai_settings, "_ENVIRONMENT_PROVIDER_AT_STARTUP", None)
+
+    resp = client.put(
+        "/settings/ai",
+        json={"provider": "gemini", "geminiApiKey": "keep-me-wxyz"},
+    ).json()
+
+    assert resp["provider"] == "gemini"
+    assert resp["gemini"]["apiKeyHint"] == "…wxyz"
+
+    # Reset so later tests are not sitting on Gemini with a fake key.
+    ai_settings.update(provider="stub", gemini_api_key="")
 
 
 def test_the_gemini_transport_sends_a_correct_request():

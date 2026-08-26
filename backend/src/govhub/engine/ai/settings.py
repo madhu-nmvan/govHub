@@ -68,6 +68,18 @@ def _coerce(value: str) -> Provider:
 
 _state = _Settings()
 
+# Sampled at import — the environment as the process saw it at startup, before
+# ``update()`` could have written a different value back through to ``.env``.
+# When this is ``ehap`` the settings panel's ``provider`` field is refused
+# (ADR-0001): EHAP is deliberately not offered by the UI, so a user selecting
+# any of the other cards and publishing would silently move both services off
+# the sanctioned gateway. The rest of the update still applies — an operator
+# saving a Gemini or Azure key from the panel keeps working exactly as today.
+_startup_raw = os.environ.get("AI_PROVIDER", "").strip().lower()
+_ENVIRONMENT_PROVIDER_AT_STARTUP: Optional[Provider] = (
+    _startup_raw if _startup_raw in PROVIDERS else None  # type: ignore[assignment]
+)
+
 
 def current() -> _Settings:
     return _state
@@ -211,7 +223,7 @@ def update(
     with _lock:
         persist: dict[str, str] = {}
 
-        if provider is not None:
+        if provider is not None and _ENVIRONMENT_PROVIDER_AT_STARTUP != "ehap":
             _state.provider = _coerce(provider)
             persist["AI_PROVIDER"] = _state.provider
         if azure_api_key is not None:
