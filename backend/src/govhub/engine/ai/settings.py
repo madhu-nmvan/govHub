@@ -27,9 +27,14 @@ from typing import Literal, Optional
 
 from govhub.engine import config
 
-Provider = Literal["stub", "azure_openai", "gemini"]
+Provider = Literal["stub", "azure_openai", "gemini", "ehap"]
 
-PROVIDERS: tuple[Provider, ...] = ("stub", "azure_openai", "gemini")
+# ``ehap`` is deliberately not offered by the settings panel — it is selected
+# by setting ``AI_PROVIDER=ehap`` in the environment (see ADR-0001). It is
+# still in this vocabulary so ``is_configured`` and the ``llm.py`` dispatch
+# can name it; it is deliberately absent from ``public_state()["providers"]``
+# and from ``ProviderSettingsRequest``.
+PROVIDERS: tuple[Provider, ...] = ("stub", "azure_openai", "gemini", "ehap")
 
 # Written through so a key set in the UI survives a restart. Gitignored.
 #
@@ -76,6 +81,10 @@ def is_configured(provider: Provider) -> bool:
         return bool(_state.azure_api_key and _state.azure_endpoint and _state.azure_deployment)
     if provider == "gemini":
         return bool(_state.gemini_api_key and _state.gemini_model)
+    if provider == "ehap":
+        from govhub.core import ehap
+
+        return ehap.is_configured()
     return False
 
 

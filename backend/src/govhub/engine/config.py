@@ -136,6 +136,9 @@ DEFAULT_ACTOR = os.environ.get("SUBMITTER_DEFAULT_ACTOR", "submitter-local@examp
 #     spend tokens or need credentials.
 #   "azure_openai"   — Chat Completions on an Azure OpenAI deployment.
 #   "gemini"         — Google Generative Language API.
+#   "ehap"           — the sanctioned Elevance model gateway. Selectable only
+#                       through the environment (see docs/adr/0001); the
+#                       in-app settings panel does not list it.
 #
 # NEVER hardcode a key here or anywhere in source. Set them in backend/.env
 # (gitignored) or through the settings panel, which writes to the same file.

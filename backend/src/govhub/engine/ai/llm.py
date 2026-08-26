@@ -36,6 +36,8 @@ def chat_completion(
         from govhub.engine.ai.gemini_client import chat_completion as call
     elif provider == "azure_openai":
         from govhub.engine.ai.azure_client import chat_completion as call
+    elif provider == "ehap":
+        from govhub.engine.ai.ehap_client import chat_completion as call
     else:
         # Reached only if a caller runs a model path while the stub provider is
         # selected. Every caller catches this and falls back deterministically.
