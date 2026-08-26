@@ -154,6 +154,30 @@ and ElevanceSans has no public CDN. They are licensed corporate assets — fine
 for an internal Elevance tool, worth a check with Brand before this UI is
 shown outside the company.
 
+## AI provider selection
+
+The panel at the gear icon (bottom left of the workspace) shows the two
+credential-driven providers — **Azure OpenAI** and **Google Gemini** — plus
+"Test connection" and "Publish". Backend supports a third card, the built-in
+**stub** (deterministic, zero-network), which the panel filters out because
+this surface is for picking which real model backs the app, not for turning
+the model off.
+
+A fourth provider — **EHAP**, Elevance Health's sanctioned Amazon Bedrock
+gateway — is the production path and is deliberately **absent** from the
+panel: EHAP credentials are org-issued rather than user-pasted, so it is
+selected environment-side only (`AI_PROVIDER=ehap` in `backend/.env`; see
+[`../docs/adr/0001-ehap-is-an-environment-only-provider.md`](../docs/adr/0001-ehap-is-an-environment-only-provider.md)).
+When EHAP is live, opening this panel shows the Azure and Gemini cards with
+none highlighted — expected, not a bug. The response TypeScript type
+`Provider` in `src/features/settings/api.ts` names all four so the
+`data.provider` field is not silently mistyped as `any`.
+
+For **off-network development** — the panel and the app must run without
+reaching the Elevance network — set `EHAP_MOCK_MODE=1` in `backend/.env`
+alongside `AI_PROVIDER=ehap`. See [`../backend/README.md`](../backend/README.md)
+for details; the frontend requires no change.
+
 ## Known contract gaps — and how the frontend handles them
 
 - **No `GET /submissions` (list).** Only per-id reads exist, so "My Requests"

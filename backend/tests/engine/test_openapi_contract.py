@@ -228,3 +228,56 @@ def test_phase_and_source_vocabularies_match(spec):
     assert set(spec["components"]["schemas"]["SessionView"]["properties"]["status"]["enum"]) == set(
         get_args(schemas.SessionStatus)
     )
+
+
+def test_ai_settings_response_enum_names_every_provider_the_server_can_report(spec):
+    """The `provider` field on the settings response is the live provider the
+    server actually names — so its enum must include every value ``PROVIDERS``
+    does. That includes ``ehap``: an environment-only provider (ADR-0001) is
+    still reported by the response when it is what the server has selected."""
+    from govhub.engine.ai.settings import PROVIDERS
+
+    contracted = set(spec["components"]["schemas"]["AiSettings"]["properties"]["provider"]["enum"])
+    assert contracted == set(PROVIDERS)
+    assert "ehap" in contracted, "the response must be able to report EHAP as live"
+
+
+def test_ai_settings_request_enum_deliberately_omits_ehap(spec):
+    """EHAP is set via ``AI_PROVIDER`` in the environment, not via the API
+    (ADR-0001). Widening the request enum here would either invite a browser
+    to publish ``provider: 'ehap'`` — which the server's env-pin guard already
+    refuses (ticket #05) — or, worse, silently accept it and rewrite `.env`.
+    The request enum stays as it is; this test pins that asymmetry."""
+    body = spec["paths"]["/settings/ai"]["put"]["requestBody"]["content"]["application/json"]["schema"]
+    request_enum = set(body["properties"]["provider"]["enum"])
+    assert request_enum == {"stub", "azure_openai", "gemini"}
+    assert "ehap" not in request_enum
+
+
+def test_frontend_provider_type_union_matches_the_response_enum(spec):
+    """The frontend hand-duplicates the response enum in a TypeScript union.
+    Nothing else validates that duplication, so this reads the union out of
+    ``frontend/src/features/settings/api.ts`` and asserts the two sides agree.
+
+    If a future change adds a provider to the OpenAPI spec but not to the
+    frontend (or the other way round), this test names the drift rather than
+    letting a mis-typed response quietly reach the UI as ``any``.
+    """
+    import re
+
+    src = (REPO_ROOT / "frontend" / "src" / "features" / "settings" / "api.ts").read_text()
+
+    def _union(name: str) -> set[str]:
+        match = re.search(rf"export type {re.escape(name)} = ([^;]+);", src)
+        assert match, f"cannot find `export type {name} = ...` in api.ts"
+        rhs = match.group(1)
+        # Resolve the one supported alias (`ProviderInfo["id"]`) by pulling
+        # the id property out of the interface literal above it.
+        if 'ProviderInfo["id"]' in rhs:
+            info = re.search(r"interface ProviderInfo \{[^}]*?\bid:\s*([^;]+);", src, re.S)
+            assert info, "cannot find ProviderInfo.id in api.ts"
+            rhs = rhs.replace('ProviderInfo["id"]', info.group(1))
+        return set(re.findall(r'"([^"]+)"', rhs))
+
+    contracted = set(spec["components"]["schemas"]["AiSettings"]["properties"]["provider"]["enum"])
+    assert _union("Provider") == contracted

@@ -187,7 +187,7 @@ response time. There is no stored phase anywhere.
 | DynamoDB single table | SQLite via SQLAlchemy |
 | S3 published Knowledge Base | `app/seed/*.json` |
 | S3 evidence prefix | `./uploads/<submissionId>/` |
-| Managed model gateway | `AI_PROVIDER=stub` (default), `azure_openai`, or `gemini` |
+| Managed model gateway | `AI_PROVIDER=stub` (default), `azure_openai`, `gemini`, or `ehap` |
 | Okta JWT via Lambda Authorizer | any `Bearer` token accepted, unverified, used only as an audit actor |
 | Async `extraction-svc` | synchronous call inside the `ingest_documents` node |
 
@@ -200,11 +200,32 @@ response time. There is no stored phase anywhere.
   `app/ai/extraction_graph.py` and `app/ai/interview_graph.py`. Requires
   `AZURE_OPENAI_API_KEY` / `AZURE_OPENAI_ENDPOINT` in `backend/.env`
   (gitignored — never hardcode a key in source).
+- **`gemini`**: real calls to Google's Generative Language API. Requires
+  `GEMINI_API_KEY` and `GEMINI_MODEL` in `backend/.env`.
+- **`ehap`**: real calls to Elevance Health's sanctioned model gateway
+  (Amazon Bedrock, ESG-approved models only). This is the **production**
+  provider the PRD's "Model governance" section names. Selected
+  **environment-only** (see [`docs/adr/0001-ehap-is-an-environment-only-provider.md`](../docs/adr/0001-ehap-is-an-environment-only-provider.md)):
+  set `AI_PROVIDER=ehap` in `backend/.env` and provide the org-issued
+  credentials in the same file. Deliberately not offered by the in-app
+  settings panel — credentials are org-issued rather than user-pasted, and
+  the request-side of `PUT /settings/ai` refuses `ehap` for the same reason.
 
-Both degrade the same way: a model or network failure means "ask the submitter
-directly", never a crash. Model output is never trusted — every match is
-re-validated against the question's real declared type and options
+Every provider degrades the same way: a model or network failure means "ask
+the submitter directly", never a crash. Model output is never trusted — every
+match is re-validated against the question's real declared type and options
 (`app/ai/matching.py`) before it can become an answer.
+
+### `EHAP_MOCK_MODE` — off-network development
+
+EHAP is reachable only from inside the Elevance network. To let a developer
+working off-network exercise the AI paths anyway, set `EHAP_MOCK_MODE=1` in
+`backend/.env` alongside `AI_PROVIDER=ehap`. The transport is short-circuited
+to a canned response before any socket is opened; `is_configured()` reports
+ready without credentials; every call logs at WARNING once so a canned answer
+cannot be mistaken for a real one. Off by default — an ordinary run and
+every deployed run always call real EHAP. Truthy values: `1`, `true`, `yes`,
+`on` (case-insensitive); a bare `0` or `false` is treated as OFF.
 
 ---
 

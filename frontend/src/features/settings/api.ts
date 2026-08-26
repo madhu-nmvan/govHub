@@ -9,8 +9,15 @@ export interface ProviderInfo {
   description: string;
 }
 
+/** Every provider the server may name as live. Wider than `ProviderInfo["id"]`
+ *  because `ehap` is an environment-only provider (ADR-0001): the server may
+ *  report it as the live `provider`, but it never appears as a card in the
+ *  `providers[]` array — that array is the panel's picker, and EHAP is
+ *  selected through the environment, not the UI. */
+export type Provider = ProviderInfo["id"] | "ehap";
+
 export interface AiSettings {
-  provider: ProviderInfo["id"];
+  provider: Provider;
   providers: ProviderInfo[];
   azure: {
     apiKeySet: boolean;

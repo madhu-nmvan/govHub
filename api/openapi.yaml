@@ -2184,7 +2184,12 @@ components:
         only `apiKeySet` and a four-character `apiKeyHint`.
       required: [provider, providers, azure, gemini]
       properties:
-        provider: { type: string, enum: [stub, azure_openai, gemini] }
+        # `ehap` is included in the response because that is the value the
+        # server actually reports when EHAP is the live provider (ADR-0001).
+        # It is deliberately absent from the request enum on `PUT /settings/ai`
+        # — EHAP is an environment-only provider and is not settable via the
+        # API — and correspondingly does not appear in the `providers[]` cards.
+        provider: { type: string, enum: [stub, azure_openai, gemini, ehap] }
         providers:
           type: array
           items:

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconAlert, IconCheck, IconX } from "@/shared/ui/icons";
 import { cn } from "@/shared/lib/format";
 import { settingsApi } from "@/features/settings/api";
-import type { AiSettingsPatch, ProviderInfo, TestResult } from "@/features/settings/api";
+import type { AiSettingsPatch, Provider, TestResult } from "@/features/settings/api";
 
 /**
  * Where the AI provider is chosen and its key is set.
@@ -22,7 +22,12 @@ export function AiSettingsPanel({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: ["settings", "ai"], queryFn: settingsApi.get });
 
-  const [choice, setChoice] = useState<ProviderInfo["id"] | null>(null);
+  // Wider than the panel's picker (which only ever shows Azure and Gemini
+  // cards) so a live `ehap` provider — an environment-only selection, see
+  // ADR-0001 — can round-trip through this state without narrowing. When
+  // `choice` holds `"ehap"`, no card is highlighted and no credential fields
+  // render, which is the behaviour the ADR documents.
+  const [choice, setChoice] = useState<Provider | null>(null);
   const [azureKey, setAzureKey] = useState("");
   const [azureEndpoint, setAzureEndpoint] = useState("");
   const [azureDeployment, setAzureDeployment] = useState("");

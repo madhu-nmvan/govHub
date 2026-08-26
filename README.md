@@ -217,6 +217,29 @@ your own; there is nothing shared here to rotate. Never put a provider key in
 `frontend/.env` or in a `VITE_*` variable — Vite ships those straight to the
 browser.
 
+### Selecting a different provider
+
+One `AI_PROVIDER` value governs both the engine and the workspace. Every
+call goes through the model-gateway seam and dispatches by this value at
+call time, so a change takes effect on the next request — no restart.
+
+| Value | What it is | How you pick it |
+|---|---|---|
+| `stub` | Deterministic, zero network calls; document extraction and free-text chat are unavailable, everything else works | Default. Set nothing, or `AI_PROVIDER=stub` |
+| `azure_openai` | Real calls to an Azure OpenAI deployment | Fill `AZURE_OPENAI_*` in `backend/.env` — or from the in-app settings panel (gear next to your avatar) |
+| `gemini` | Real calls to Google's Generative Language API | Fill `GEMINI_API_KEY` / `GEMINI_MODEL` in `backend/.env` — or from the same settings panel |
+| `ehap` | **Production.** Elevance Health's sanctioned model gateway (Amazon Bedrock, ESG-approved models only) — the PRD's "Model governance" path | **Environment-only.** Set `AI_PROVIDER=ehap` in `backend/.env` and provide the org-issued credentials there — deliberately not offered by the settings panel (see [`docs/adr/0001-ehap-is-an-environment-only-provider.md`](docs/adr/0001-ehap-is-an-environment-only-provider.md)) |
+
+#### Off-network development (`EHAP_MOCK_MODE`)
+
+EHAP is reachable only from inside the Elevance network. To exercise the AI
+paths on a laptop that cannot reach the gateway, set `EHAP_MOCK_MODE=1` in
+`backend/.env` alongside `AI_PROVIDER=ehap`. Every EHAP call is short-
+circuited to a canned response before any socket is opened, `is_configured()`
+reports ready without credentials, and each canned reply logs at WARNING so
+it cannot be confused for a real one. Off by default — an ordinary run and
+every deployed run always call real EHAP.
+
 ### Run
 
 ```bash
