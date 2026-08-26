@@ -166,6 +166,93 @@ class GovAIConversationDecision(BaseModel):
 CONVERSATION_SCHEMA = GovAIConversationDecision.model_json_schema(by_alias=True)
 
 
+def _current_provider() -> str:
+    """Which model provider the environment has selected.
+
+    Sampled at call time — the workspace has no in-process settings state to
+    consult (unlike the engine's ``settings.current()``), so re-reading each
+    turn is what lets the pin land as intended. Only ``ehap`` triggers the
+    EHAP dispatch; every other value (including the ``stub`` the conftest
+    pins) falls through to the Gemini path exactly as before.
+    """
+    return os.getenv("AI_PROVIDER", "").strip().lower()
+
+
+def _extract_ehap_text(payload: dict) -> str:
+    """Pull the assistant text out of an EHAP ``chats`` response.
+
+    Duplicated from the engine's adapter per ADR-0003 (thin adapter per
+    service, no cross-service imports). The engine's copy in
+    ``govhub.engine.ai.ehap_client`` is byte-identical.
+    """
+    choices = payload.get("choices")
+    if not isinstance(choices, list) or not choices:
+        raise RuntimeError("EHAP returned no choices")
+    message = choices[0].get("message") if isinstance(choices[0], dict) else None
+    if not isinstance(message, dict):
+        raise RuntimeError("EHAP returned no message in the first choice")
+    content = message.get("content")
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts: list[str] = []
+        for block in content:
+            if isinstance(block, dict):
+                text = block.get("text")
+                if isinstance(text, str):
+                    parts.append(text)
+                    continue
+                inner = block.get("content")
+                if isinstance(inner, str):
+                    parts.append(inner)
+            elif isinstance(block, str):
+                parts.append(block)
+        return "".join(parts)
+    return ""
+
+
+_EHAP_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", flags=re.IGNORECASE)
+
+
+def _recover_json_text(text: str) -> str:
+    """Strip a fenced ``` wrapper and any surrounding prose from a JSON answer.
+
+    The Pydantic validator would happily reject a fenced JSON block for
+    ``extra`` fields it never contained; this cleans up the two shapes Claude
+    is known to emit — a ``` fence or a paragraph of prose — before validation.
+    """
+    stripped = text.strip()
+    unfenced = _EHAP_FENCE_RE.sub("", stripped).strip()
+    if unfenced.startswith("{") or unfenced.startswith("["):
+        return unfenced
+    for open_ch, close_ch in (("{", "}"), ("[", "]")):
+        start = unfenced.find(open_ch)
+        if start == -1:
+            continue
+        end = unfenced.rfind(close_ch)
+        if end > start:
+            return unfenced[start : end + 1]
+    return unfenced
+
+
+def _ehap_error_is_auth(error: Exception) -> bool:
+    """Is this EHAP error a credential-level failure worth latching for?
+
+    ``core.ehap`` handles token expiry transparently — a routine 401 is
+    refreshed and retried without ever surfacing here. So the only shapes
+    that reach us and mean ``the credential is definitively bad`` are:
+
+    * ``token endpoint returned 401`` / ``403`` — initial mint rejected;
+    * ``after token refresh`` — refresh-and-retry has also failed.
+
+    Both leave "401" or "403" in the message. Network errors ("unreachable",
+    5xx from the chat endpoint) do NOT — the caller can retry on the next
+    turn.
+    """
+    msg = str(error)
+    return "401" in msg or "403" in msg
+
+
 def _gemini_generate(body: dict, *, api_key: str, model: str, timeout: float) -> str:
     """The one place the workspace actually talks to the model.
 
@@ -209,7 +296,15 @@ class GovAIChatAgent:
 
     @property
     def available(self) -> bool:
-        return bool(self.api_key) and self.disabled_reason is None
+        if self.disabled_reason is not None:
+            return False
+        if _current_provider() == "ehap":
+            # Availability under EHAP tests EHAP creds or mock mode — never
+            # the Gemini key, which a developer on this provider will not
+            # have set. ``core.ehap.is_configured()`` includes mock mode.
+            from govhub.core import ehap
+            return ehap.is_configured()
+        return bool(self.api_key)
 
     def respond(
         self,
@@ -219,7 +314,15 @@ class GovAIChatAgent:
         history: list[dict[str, Any]],
         context: dict[str, Any],
     ) -> GovAIConversationDecision:
-        if not self.api_key:
+        provider = _current_provider()
+        if provider == "ehap":
+            from govhub.core import ehap
+            if not ehap.is_configured():
+                raise AgenticReportingError(
+                    "EHAP reporting is not configured: set EHAP_CLIENT_ID and "
+                    "EHAP_CLIENT_SECRET (or EHAP_MOCK_MODE=1)."
+                )
+        elif not self.api_key:
             raise AgenticReportingError("Gemini reporting is not configured")
         role_intents = {
             "taskforce-lead": [
@@ -260,33 +363,10 @@ class GovAIChatAgent:
             f"Conversation history: {json.dumps(transcript, separators=(',', ':'))}\n"
             f"Current user message: {message}"
         )
-        body = {
-            "contents": [{"role": "user", "parts": [{"text": instruction}]}],
-            "generationConfig": {
-                "temperature": 0.1,
-                "maxOutputTokens": self.max_output_tokens,
-                "responseFormat": {
-                    "text": {"mimeType": "APPLICATION_JSON", "schema": CONVERSATION_SCHEMA}
-                },
-            },
-        }
-        try:
-            model_text = _gemini_generate(body, api_key=self.api_key, model=self.model, timeout=self.timeout)
-            decision = GovAIConversationDecision.model_validate_json(model_text)
-        except urllib.error.HTTPError as error:
-            try:
-                detail = json.loads(error.read().decode()).get("error", {}).get("message", "request rejected")
-            except (json.JSONDecodeError, UnicodeDecodeError):
-                detail = "request rejected"
-            if error.code in {401, 403}:
-                self.disabled_reason = detail
-            raise AgenticReportingError(f"Gemini API returned {error.code}: {detail}") from error
-        except urllib.error.URLError as error:
-            raise AgenticReportingError(f"Gemini API connection failed: {error.reason}") from error
-        except TimeoutError as error:
-            raise AgenticReportingError("Gemini API request timed out") from error
-        except (KeyError, IndexError, json.JSONDecodeError, ValidationError) as error:
-            raise AgenticReportingError("Gemini returned an invalid conversational decision") from error
+        if provider == "ehap":
+            decision = self._respond_via_ehap(instruction)
+        else:
+            decision = self._respond_via_gemini(instruction)
 
         if decision.action == "report":
             if not report_gate_open(message, history):
@@ -302,6 +382,109 @@ class GovAIChatAgent:
             decision.chart_type = "none"
             decision.report_spec = None
         return decision
+
+    def _respond_via_gemini(self, instruction: str) -> GovAIConversationDecision:
+        """The original path — byte-identical to before dispatch was added."""
+        body = {
+            "contents": [{"role": "user", "parts": [{"text": instruction}]}],
+            "generationConfig": {
+                "temperature": 0.1,
+                "maxOutputTokens": self.max_output_tokens,
+                "responseFormat": {
+                    "text": {"mimeType": "APPLICATION_JSON", "schema": CONVERSATION_SCHEMA}
+                },
+            },
+        }
+        try:
+            model_text = _gemini_generate(body, api_key=self.api_key, model=self.model, timeout=self.timeout)
+            return GovAIConversationDecision.model_validate_json(model_text)
+        except urllib.error.HTTPError as error:
+            try:
+                detail = json.loads(error.read().decode()).get("error", {}).get("message", "request rejected")
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                detail = "request rejected"
+            if error.code in {401, 403}:
+                self.disabled_reason = detail
+            raise AgenticReportingError(f"Gemini API returned {error.code}: {detail}") from error
+        except urllib.error.URLError as error:
+            raise AgenticReportingError(f"Gemini API connection failed: {error.reason}") from error
+        except TimeoutError as error:
+            raise AgenticReportingError("Gemini API request timed out") from error
+        except (KeyError, IndexError, json.JSONDecodeError, ValidationError) as error:
+            raise AgenticReportingError("Gemini returned an invalid conversational decision") from error
+
+    def _respond_via_ehap(self, instruction: str) -> GovAIConversationDecision:
+        """The EHAP path: schema in the prompt, one client-side retry.
+
+        Three EHAP-specific concerns are pinned here and NOT in the shared
+        transport (``core.ehap``):
+
+        * the schema goes into the prompt (EHAP offers no structured-output
+          enforcement) and validation is purely client-side against the same
+          Pydantic model the Gemini path validates against;
+        * a validation failure gets exactly ONE retry with an explicit repair
+          hint — after which the caller's deterministic fallback kicks in;
+        * a rejection is not automatically a permanent latch. The transport
+          already refreshes the token and retries once transparently, so we
+          only see success or the final ``after token refresh`` error. The
+          latch engages when THAT error surfaces (or the first mint itself
+          returned 401/403) — a bad credential, not a routine expiry.
+
+        The generous chat timeout comes from ``core.ehap`` (~120s by
+        default); the Gemini short budget is left untouched for the other
+        provider.
+        """
+        from govhub.core import ehap as ehap_transport
+
+        base_instruction = (
+            instruction
+            + "\n\nRespond with exactly one JSON object matching this schema, no prose, no fences:\n"
+            + json.dumps(CONVERSATION_SCHEMA, separators=(",", ":"))
+        )
+        retry_hint = (
+            "\n\nYour previous response did not match the required schema. "
+            "Emit only strict JSON matching the schema, no prose, no fences."
+        )
+
+        last_error: Exception | None = None
+        for attempt in range(2):
+            prompt = base_instruction if attempt == 0 else base_instruction + retry_hint
+            messages = [
+                {"role": "system", "content": "You are GovAI. Reply with a single JSON object matching the schema."},
+                {"role": "user", "content": prompt},
+            ]
+            try:
+                payload = ehap_transport.chat(
+                    messages,
+                    temperature=0.1,
+                    max_output_tokens=self.max_output_tokens,
+                )
+            except ehap_transport.EHAPError as error:
+                if _ehap_error_is_auth(error):
+                    # Credential-level failure (initial mint rejected, or a
+                    # refresh-and-retry has also failed). Latch — a bad key
+                    # must not keep costing round trips.
+                    self.disabled_reason = str(error)
+                raise AgenticReportingError(f"EHAP chat failed: {error}") from error
+            except TimeoutError as error:
+                raise AgenticReportingError("EHAP chat request timed out") from error
+            try:
+                text = _extract_ehap_text(payload)
+            except RuntimeError as error:
+                last_error = error
+                if attempt == 0:
+                    continue
+                raise AgenticReportingError("EHAP returned an invalid conversational decision") from error
+            try:
+                return GovAIConversationDecision.model_validate_json(_recover_json_text(text))
+            except (ValidationError, json.JSONDecodeError, ValueError) as error:
+                last_error = error
+                if attempt == 0:
+                    continue
+                raise AgenticReportingError("EHAP returned an invalid conversational decision") from error
+
+        # Only reachable if the loop exits without returning or raising.
+        raise AgenticReportingError("EHAP returned an invalid conversational decision") from last_error
 
 
 # Alias so existing services and tests that import GeminiGovAIChatAgent keep
@@ -320,6 +503,16 @@ ALLOWED_METRICS = list(PLAN_SCHEMA["$defs"]["Metric"]["enum"]) if "$defs" in PLA
 
 
 def agentic_reporting_configured() -> bool:
+    """Whether the workspace's AI features have what they need to run.
+
+    Provider-aware: under EHAP we test EHAP credentials (or mock mode) rather
+    than a Gemini key a developer on this provider would not have set. The
+    health-check field the handler renders from this value is still stamped
+    "gemini" today — ticket #07 widens that string.
+    """
+    if _current_provider() == "ehap":
+        from govhub.core import ehap
+        return ehap.is_configured()
     return bool(os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"))
 
 
