@@ -4,7 +4,7 @@ Kept apart from evals/metrics.py because anything that calls a model cannot be
 a hard gate — it will not fail the same way twice. These scores inform; the
 deterministic metrics gate.
 
-Two deliberate design choices, both about not fooling ourselves:
+Three deliberate design choices, all about not fooling ourselves:
 
 1. POSITION BIAS. An LLM asked "which of these two is better" has a standing
    preference for one slot regardless of content. Every comparison is
@@ -17,6 +17,13 @@ Two deliberate design choices, both about not fooling ourselves:
    neither candidate, so a model is never scoring its own prose. Self-
    preference is well documented and would flatter whichever model happens to
    be configured for the app.
+
+3. PINNED TO AZURE, NOT ROUTED THROUGH THE llm.py SEAM. Every other model
+   call in the app follows the configured provider, but a judge that changes
+   model whenever the app changes provider makes scores incomparable across
+   runs — you would no longer know whether a delta came from the change under
+   measurement or from the ruler. The direct `azure_client` import below is
+   therefore deliberate. See ADR-0004; do not "fix" it.
 """
 from __future__ import annotations
 
@@ -26,7 +33,7 @@ from dataclasses import dataclass
 from typing import Iterator, Optional
 
 from govhub.engine.ai import settings
-from govhub.engine.ai.azure_client import chat_completion
+from govhub.engine.ai.azure_client import chat_completion  # deliberate pin — see module docstring / ADR-0004
 
 # Neither of the models under test, so the judge has no prose of its own in
 # the comparison. Override per-run if the endpoint offers something better.

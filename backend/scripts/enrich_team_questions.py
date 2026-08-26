@@ -42,7 +42,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from govhub.engine.ai.azure_client import chat_completion  # noqa: E402
+from govhub.engine.ai.llm import chat_completion  # noqa: E402
 
 SEED = Path(__file__).resolve().parents[1] / "src/govhub/engine/seed/teams.json"
 
