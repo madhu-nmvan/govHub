@@ -66,3 +66,8 @@ yarn-error.log*
 # generate the question banks. It is a build input, so it is committed.
 docs/OneDrive_1_7-29-2026/*
 !docs/OneDrive_1_7-29-2026/Gov Team Reqs by Service Catalog Types.xlsx
+
+# --- Agent scratch space --------------------------------------------------
+# Working notes and ticket breakdowns written by the skills in .claude/skills.
+# The tracker is the record; these are a local convenience copy that drifts.
+.scratch/

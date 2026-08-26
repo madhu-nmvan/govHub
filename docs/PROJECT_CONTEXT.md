@@ -30,7 +30,14 @@ This repo currently holds **planning documents only** — no application code ye
 
 - **Graph run** — the single LangGraph execution for one submission, from session init to dispatch (and beyond, for clarifications).
 - **Checkpoint / interrupt-resume** — the graph pauses at every point it needs a human and resumes exactly there later; a draft is a live checkpoint, not a saved form.
-- **Model gateway** — the sanctioned path for model calls in the deployed system. Locally this is `app/ai/llm.py`, which routes to Azure OpenAI or Gemini.
+- **Model gateway** — the sanctioned path for every model call. **EHAP** is the gateway the PRD names (§ "Model governance"); the engine reaches it through `backend/src/govhub/engine/ai/llm.py` and the workspace through `backend/src/govhub/workspace/services/agentic_reporting.py`. Azure OpenAI, Gemini and the stub are local-development providers sitting behind the same seam.
+- **EHAP** — Elevance Health's sanctioned model gateway (`api.horizon.elevancehealth.com`): an OAuth client-credentials token, then `POST /v2/text/chats`. Selected with `AI_PROVIDER=ehap`. Reachable only from inside the Elevance network.
+  _Avoid_: Horizon (the API hostname, not the provider), Bedrock (the runtime behind the gateway, not the thing this app calls).
+- **Provider** — which backend the model-gateway seam dispatches to: `stub`, `azure_openai`, `gemini`, or `ehap`. One `AI_PROVIDER` value governs both services.
+  _Avoid_: model, backend, engine.
+- **Environment-only provider** — a provider selectable solely through `AI_PROVIDER` in the environment and deliberately absent from the in-app settings panel. EHAP is the only one, because its credentials are org-issued rather than user-pasted. See ADR-0001.
+- **Mock mode** — `EHAP_MOCK=true`, an explicit local opt-in that serves canned EHAP token and chat responses so the app runs off-network. Off by default: an ordinary run always calls real EHAP.
+  _Avoid_: stub — that already names a first-class deterministic provider, and conflating the two hides which one answered.
 - **Agency tag** — every phase is `RULE` (deterministic), `LLM` (bounded reasoning via the model gateway), or `HUMAN` (a person decides). See PRD §9 — this is an implementation constraint, not documentation.
 - **Provenance** — how an answer arrived (pre-filled from a document, AI-inferred, typed, confirmed). Exact tag taxonomy is still open — see PRD §10.
 - **Relevance score** — confidence attached to a pre-filled/AI-derived answer; low relevance warns, and can optionally block, at the confirm gate.
