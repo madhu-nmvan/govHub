@@ -11,7 +11,7 @@ from datetime import date, datetime, timezone
 from hashlib import sha256
 from typing import Any
 
-from govhub.workspace.services.agentic_reporting import DynamicReportSpec
+from govhub.workspace.services.agentic_reporting import DynamicReportSpec, live_provider_label
 from govhub.workspace.services.reporting import REPORT_READ_STATEMENT, apply_visual_preference, build_report_artifact
 
 
@@ -439,7 +439,7 @@ class DemoReportingService:
             artifact["pinKey"] = f"{intent}:{resolved_chart_type}:{artifact['source']['metric']}"
             artifact["agentic"] = {
                 "planned": True,
-                "provider": "Gemini",
+                "provider": live_provider_label(),
                 "valuesComputedBy": "GovHub/PostgreSQL",
                 "intent": intent,
                 "chartType": resolved_chart_type,

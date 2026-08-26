@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 from pydantic import ValidationError
 
-from govhub.workspace.services.agentic_reporting import agentic_reporting_configured
+from govhub.workspace.services.agentic_reporting import agentic_reporting_status
 from govhub.workspace.schemas import (
     AdminPersonCreateInput,
     AdminPersonUpdateInput,
@@ -331,7 +331,7 @@ def route(event: dict[str, Any]) -> dict[str, Any]:
             "service": "govhub-unified-role-api",
             "runtime": "python",
             "store": os.getenv("GOVHUB_STORE", "postgres"),
-            "agenticReporting": "gemini" if agentic_reporting_configured() else "deterministic-fallback",
+            "agenticReporting": agentic_reporting_status(),
         })
 
     if method == "POST" and path == "/api/auth/login":

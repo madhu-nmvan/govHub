@@ -178,6 +178,34 @@ def _current_provider() -> str:
     return os.getenv("AI_PROVIDER", "").strip().lower()
 
 
+def live_provider_label() -> str:
+    """Which provider will actually serve a workspace model call, as an
+    operator-facing string.
+
+    Stamped onto artifact ``agentic.provider`` and folded into the health
+    check. Byte-identical to the old hardcoded ``"gemini"`` when anything
+    other than EHAP is selected — the workspace's dispatch collapses every
+    non-EHAP value (blank, ``gemini``, the ``stub`` the test conftest pins)
+    onto the Gemini path, so stamping ``gemini`` in those cases matches
+    what actually happens.
+    """
+    return "ehap" if _current_provider() == "ehap" else "gemini"
+
+
+def _live_report_model() -> str:
+    """The model the current provider will use, for artifact stamping.
+
+    Reads env at call time (like ``_current_provider()``) so a mid-session
+    env change lands on the very next stamp. Under EHAP the ``ehap`` module
+    owns the default; under Gemini the same ``GEMINI_REPORT_MODEL`` env var
+    the workspace already used continues to.
+    """
+    if _current_provider() == "ehap":
+        from govhub.core import ehap
+        return ehap.model()
+    return os.getenv("GEMINI_REPORT_MODEL", "gemini-3.6-flash").strip()
+
+
 def _extract_ehap_text(payload: dict) -> str:
     """Pull the assistant text out of an EHAP ``chats`` response.
 
@@ -506,14 +534,24 @@ def agentic_reporting_configured() -> bool:
     """Whether the workspace's AI features have what they need to run.
 
     Provider-aware: under EHAP we test EHAP credentials (or mock mode) rather
-    than a Gemini key a developer on this provider would not have set. The
-    health-check field the handler renders from this value is still stamped
-    "gemini" today — ticket #07 widens that string.
+    than a Gemini key a developer on this provider would not have set.
     """
     if _current_provider() == "ehap":
         from govhub.core import ehap
         return ehap.is_configured()
     return bool(os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"))
+
+
+def agentic_reporting_status() -> str:
+    """The value the ``/api/health`` ``agenticReporting`` field stamps.
+
+    ``deterministic-fallback`` if no provider is configured; otherwise the
+    live provider label. One composition, one place to change — the handler
+    stamps this value verbatim.
+    """
+    if not agentic_reporting_configured():
+        return "deterministic-fallback"
+    return live_provider_label()
 
 
 def explicit_report_request(message: str) -> bool:
@@ -676,20 +714,48 @@ def infer_dynamic_report_spec(
         return None
 
 
-class GeminiReportPlanner:
+class ReportPlanner:
+    """Chooses one validated report plan for a taskforce prompt.
+
+    Dispatches through the same internal transport call as ``GovAIChatAgent``
+    — under EHAP the plan goes through ``core.ehap``; under any other value
+    it goes through ``_gemini_generate``. Currently unwired at call time
+    (``TaskForceService.render_agentic_report`` replays a saved plan without
+    invoking ``.plan()``), but routing it through the seam now stops a
+    revival from silently reintroducing a hard-wired Gemini call under an
+    EHAP-configured deployment.
+    """
+
     def __init__(self) -> None:
         self.api_key = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
-        self.model = os.getenv("GEMINI_REPORT_MODEL", "gemini-3.6-flash")
         self.timeout = float(os.getenv("GEMINI_REPORT_TIMEOUT_SECONDS", "18"))
         self.max_output_tokens = int(os.getenv("GEMINI_REPORT_MAX_OUTPUT_TOKENS", "4096"))
 
     @property
+    def model(self) -> str:
+        """The model name stamped onto artifacts.
+
+        A property, not a field: the workspace re-reads the provider at
+        each turn and the stamp has to keep step. A snapshot at construction
+        time would freeze the value at process start and drift the moment
+        an operator flipped ``AI_PROVIDER`` in the env.
+        """
+        return _live_report_model()
+
+    @property
     def available(self) -> bool:
+        """Provider-aware — the same rule the chat agent uses.
+
+        Under EHAP the flag tests EHAP credentials (or mock mode); under
+        anything else it tests the Gemini key. A developer on EHAP will not
+        have set the Gemini key, and vice versa.
+        """
+        if _current_provider() == "ehap":
+            from govhub.core import ehap
+            return ehap.is_configured()
         return bool(self.api_key)
 
     def plan(self, prompt: str) -> AgenticReportPlan:
-        if not self.api_key:
-            raise AgenticReportingError("Gemini reporting is not configured")
         instruction = (
             "You are GovAI's reporting planner. Convert the user's request into exactly one report plan. "
             "You do not calculate or invent values: GovHub executes your plan against the authenticated PostgreSQL scope. "
@@ -702,6 +768,14 @@ class GeminiReportPlanner:
             "GovHub will privately execute it after validation.\n"
             f"User request: {prompt}"
         )
+        if _current_provider() == "ehap":
+            return self._plan_via_ehap(instruction)
+        return self._plan_via_gemini(instruction)
+
+    def _plan_via_gemini(self, instruction: str) -> AgenticReportPlan:
+        """The original Gemini path — byte-identical to before dispatch was added."""
+        if not self.api_key:
+            raise AgenticReportingError("Gemini reporting is not configured")
         body = {
             "contents": [{"role": "user", "parts": [{"text": instruction}]}],
             "generationConfig": {
@@ -727,6 +801,77 @@ class GeminiReportPlanner:
             raise AgenticReportingError("Gemini API request timed out") from error
         except (KeyError, IndexError, json.JSONDecodeError, ValidationError) as error:
             raise AgenticReportingError("Gemini returned an invalid structured report plan") from error
+
+    def _plan_via_ehap(self, instruction: str) -> AgenticReportPlan:
+        """The EHAP path: schema in the prompt, one client-side retry.
+
+        Mirrors ``GovAIChatAgent._respond_via_ehap`` — EHAP has no structured-
+        output guarantee, so the schema moves into the prompt and validation
+        is purely client-side against the same Pydantic model the Gemini
+        path validates against. A validation failure gets exactly one retry
+        with an explicit repair hint before the caller sees an error.
+
+        The generous chat timeout comes from ``core.ehap`` (~120s by default);
+        the Gemini short budget stays untouched for the other provider.
+        """
+        from govhub.core import ehap as ehap_transport
+        if not ehap_transport.is_configured():
+            raise AgenticReportingError(
+                "EHAP reporting is not configured: set EHAP_CLIENT_ID and "
+                "EHAP_CLIENT_SECRET (or EHAP_MOCK_MODE=1)."
+            )
+
+        base_instruction = (
+            instruction
+            + "\n\nRespond with exactly one JSON object matching this schema, no prose, no fences:\n"
+            + json.dumps(PLAN_SCHEMA, separators=(",", ":"))
+        )
+        retry_hint = (
+            "\n\nYour previous response did not match the required schema. "
+            "Emit only strict JSON matching the schema, no prose, no fences."
+        )
+
+        last_error: Exception | None = None
+        for attempt in range(2):
+            prompt = base_instruction if attempt == 0 else base_instruction + retry_hint
+            messages = [
+                {"role": "system", "content": "You are GovAI. Reply with a single JSON object matching the schema."},
+                {"role": "user", "content": prompt},
+            ]
+            try:
+                payload = ehap_transport.chat(
+                    messages,
+                    temperature=0.15,
+                    max_output_tokens=self.max_output_tokens,
+                )
+            except ehap_transport.EHAPError as error:
+                raise AgenticReportingError(f"EHAP report planning failed: {error}") from error
+            except TimeoutError as error:
+                raise AgenticReportingError("EHAP report planning timed out") from error
+            try:
+                text = _extract_ehap_text(payload)
+            except RuntimeError as error:
+                last_error = error
+                if attempt == 0:
+                    continue
+                raise AgenticReportingError("EHAP returned an invalid structured report plan") from error
+            try:
+                return AgenticReportPlan.model_validate_json(_recover_json_text(text))
+            except (ValidationError, json.JSONDecodeError, ValueError) as error:
+                last_error = error
+                if attempt == 0:
+                    continue
+                raise AgenticReportingError("EHAP returned an invalid structured report plan") from error
+
+        # Only reachable if the loop exits without returning or raising.
+        raise AgenticReportingError("EHAP returned an invalid structured report plan") from last_error
+
+
+# Alias so the historical name keeps working. Kept for the same reason the
+# chat agent's ``GeminiGovAIChatAgent`` alias exists (see ticket #01): the
+# class name stops being accurate under EHAP, but existing imports do not
+# need to churn.
+GeminiReportPlanner = ReportPlanner
 
 
 def _filtered_requests(items: list[dict[str, Any]], report_filter: ReportFilter) -> list[dict[str, Any]]:
@@ -875,7 +1020,7 @@ def execute_taskforce_plan(
         "layoutSize": plan.size,
         "agentic": {
             "planned": True,
-            "provider": "Gemini",
+            "provider": live_provider_label(),
             "model": model,
             "valuesComputedBy": "GovHub/PostgreSQL",
             "plan": plan.model_dump(by_alias=True),
