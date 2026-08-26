@@ -7,12 +7,16 @@ token lifecycle. Duplicating the OAuth client-credentials cache the way the
 two Gemini clients were duplicated would drift, and the failure mode is
 intermittent 401s rather than anything obvious (see ADR-0003).
 
-Two responsibilities live here and nowhere else:
+Three responsibilities live here and nowhere else:
 
 * the OAuth ``client_credentials`` token — minted once, cached until shortly
   before it expires, force-refreshed exactly once on a rejected call before
-  giving up; and
-* the ``chats`` POST — one URL rule, one auth header, one TLS policy.
+  giving up;
+* the ``chats`` POST — one URL rule, one auth header, one TLS policy; and
+* mock mode — ``EHAP_MOCK_MODE=1`` short-circuits ``chat()`` to a canned
+  response and reports ``is_configured()`` True without credentials, so a
+  developer outside the Elevance network can drive the whole app end to end.
+  Off by default; every mocked response is logged at WARNING level.
 
 TLS certificate verification is DELIBERATELY off, scoped to this client only
 (ADR-0002). ``urllib3.disable_warnings`` is not called — that would silently
@@ -25,6 +29,7 @@ answer back. This module never sees a prompt or a schema; it moves bytes.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import ssl
 import threading
@@ -37,6 +42,13 @@ from typing import Any
 DEFAULT_TOKEN_URL = "https://api.horizon.elevancehealth.com/v2/oauth2/token"
 DEFAULT_CHAT_URL = "https://api.horizon.elevancehealth.com/v2/text/chats?qos=accurate&preview=true"
 DEFAULT_MODEL = "anthropic:claude-sonnet-4-6"
+
+_logger = logging.getLogger(__name__)
+
+# The truthy spellings a person would expect to work for a flag.
+# Deliberately narrow: an unrecognised value (including a bare "0" or
+# "false") is treated as OFF, not as an accidental yes.
+_TRUTHY = {"1", "true", "yes", "on"}
 
 # The token endpoint returns an ``expires_in`` in seconds; refresh a little
 # early so a call started right before expiry does not race the clock and
@@ -72,13 +84,33 @@ def _credentials() -> tuple[str, str]:
     return client_id, client_secret
 
 
+def mock_mode_enabled() -> bool:
+    """Whether ``EHAP_MOCK_MODE`` is set to a truthy value.
+
+    Off-network development switch. When on, ``chat()`` short-circuits to a
+    canned response before opening a socket, and ``is_configured()`` reports
+    ready even with no credential — so a developer outside the Elevance
+    network can start the app and click through every AI feature.
+
+    Read at call time so a suite that sets the env var in a fixture gets
+    the same behaviour whether it sets it before or after import.
+    """
+    return os.environ.get("EHAP_MOCK_MODE", "").strip().lower() in _TRUTHY
+
+
 def is_configured() -> bool:
     """Whether EHAP has everything it needs to make a call.
 
     The panel's ``is_configured`` check calls through here so the engine's
     provider selector can report ready under EHAP the same way it reports
     ready under Azure or Gemini.
+
+    Mock mode counts as configured: the caller only reads this flag to
+    decide whether to attempt a call at all, and with the mock in place
+    the call always succeeds without touching the network.
     """
+    if mock_mode_enabled():
+        return True
     client_id, client_secret = _credentials()
     return bool(client_id and client_secret)
 
@@ -203,7 +235,16 @@ def chat(
     The raw response is returned as a dict. The service adapter is what pulls
     the answer text out and applies any provider-agnostic cleaning (fence
     stripping, JSON recovery); this module has no view on either.
+
+    Mock mode short-circuits here — before the token cache, before any
+    socket is opened — so an off-network developer can drive the whole app
+    with no credentials. The check sits above the body construction because
+    building it is wasted work in mock mode, and there is nothing here that
+    depends on it.
     """
+    if mock_mode_enabled():
+        return _mock_response()
+
     body: dict[str, Any] = {
         "model": model_id or model(),
         "stream": stream,
@@ -259,3 +300,46 @@ def chat(
             raise EHAPError(
                 f"EHAP chat endpoint returned {exc2.code} after token refresh"
             ) from exc2
+
+
+# ---------------------------------------------------------------------------
+# Mock mode
+# ---------------------------------------------------------------------------
+
+
+# Content is a JSON object so ``json_mode=True`` callers' ``json.loads`` on the
+# adapter's cleaned string succeeds. Field-specific validators (e.g. a caller
+# looking for ``decision`` or ``claims``) will still fall through their default
+# branches — mock mode's promise is that the AI path COMPLETES, not that a
+# canned answer satisfies every downstream schema. That is the deliberate
+# limit of a transport-layer mock; a richer per-caller fake belongs in tests,
+# not in the shipping switch.
+_MOCK_CONTENT = json.dumps(
+    {
+        "mock": True,
+        "message": (
+            "EHAP mock mode: no gateway call was made. "
+            "Set EHAP_MOCK_MODE= (or unset it) to call real EHAP."
+        ),
+    }
+)
+
+
+def _mock_response() -> dict[str, Any]:
+    """Return one canned ``chats`` payload and log at WARNING level.
+
+    Shape matches a real gateway response so the engine adapter's unwrapper
+    is unchanged: ``choices[0].message.content`` is a string, which the
+    adapter treats the same as a real one.
+    """
+    _logger.warning(
+        "EHAP mock mode active — returning canned response, no gateway call made."
+    )
+    return {
+        "choices": [
+            {
+                "message": {"role": "assistant", "content": _MOCK_CONTENT},
+                "finish_reason": "stop",
+            }
+        ]
+    }
