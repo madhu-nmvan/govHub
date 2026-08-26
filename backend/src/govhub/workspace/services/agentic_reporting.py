@@ -166,7 +166,38 @@ class GovAIConversationDecision(BaseModel):
 CONVERSATION_SCHEMA = GovAIConversationDecision.model_json_schema(by_alias=True)
 
 
-class GeminiGovAIChatAgent:
+def _gemini_generate(body: dict, *, api_key: str, model: str, timeout: float) -> str:
+    """The one place the workspace actually talks to the model.
+
+    Both the chat agent and the report planner used to build this request
+    inline, with duplicated URL construction, TLS handling and response
+    unwrapping. Consolidating them here keeps the imminent EHAP switch to a
+    single edit and stops the two paths from drifting the way the two Gemini
+    clients (this one and the engine's) already did.
+
+    Returns the model's answer text with any surrounding ``` fence stripped;
+    HTTPError / URLError / TimeoutError / KeyError / IndexError /
+    JSONDecodeError all propagate unchanged, so each caller keeps its own
+    existing error mapping and validation.
+    """
+    request = urllib.request.Request(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+        data=json.dumps(body).encode("utf-8"),
+        headers={"content-type": "application/json", "x-goog-api-key": api_key},
+        method="POST",
+    )
+    tls_context = ssl.create_default_context()
+    default_paths = ssl.get_default_verify_paths()
+    macos_ca_bundle = "/etc/ssl/cert.pem"
+    if not default_paths.cafile and os.path.isfile(macos_ca_bundle):
+        tls_context.load_verify_locations(cafile=macos_ca_bundle)
+    with urllib.request.urlopen(request, timeout=timeout, context=tls_context) as response:
+        payload = json.load(response)
+    text = payload["candidates"][0]["content"]["parts"][0]["text"]
+    return re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip(), flags=re.IGNORECASE)
+
+
+class GovAIChatAgent:
     """Conversational controller; it never receives credentials or renders UI."""
 
     def __init__(self) -> None:
@@ -239,22 +270,8 @@ class GeminiGovAIChatAgent:
                 },
             },
         }
-        request = urllib.request.Request(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent",
-            data=json.dumps(body).encode("utf-8"),
-            headers={"content-type": "application/json", "x-goog-api-key": self.api_key},
-            method="POST",
-        )
-        tls_context = ssl.create_default_context()
-        default_paths = ssl.get_default_verify_paths()
-        macos_ca_bundle = "/etc/ssl/cert.pem"
-        if not default_paths.cafile and os.path.isfile(macos_ca_bundle):
-            tls_context.load_verify_locations(cafile=macos_ca_bundle)
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout, context=tls_context) as response:
-                payload = json.load(response)
-            model_text = payload["candidates"][0]["content"]["parts"][0]["text"]
-            model_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", model_text.strip(), flags=re.IGNORECASE)
+            model_text = _gemini_generate(body, api_key=self.api_key, model=self.model, timeout=self.timeout)
             decision = GovAIConversationDecision.model_validate_json(model_text)
         except urllib.error.HTTPError as error:
             try:
@@ -285,6 +302,13 @@ class GeminiGovAIChatAgent:
             decision.chart_type = "none"
             decision.report_spec = None
         return decision
+
+
+# Alias so existing services and tests that import GeminiGovAIChatAgent keep
+# working while the class name stops naming one specific provider. Once the
+# EHAP switch lands, the chat agent will dispatch through the model-gateway
+# seam and the "Gemini" in the old name will be actively misleading.
+GeminiGovAIChatAgent = GovAIChatAgent
 
 
 PLAN_SCHEMA = AgenticReportPlan.model_json_schema(by_alias=True)
@@ -495,22 +519,8 @@ class GeminiReportPlanner:
                 },
             },
         }
-        request = urllib.request.Request(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent",
-            data=json.dumps(body).encode("utf-8"),
-            headers={"content-type": "application/json", "x-goog-api-key": self.api_key},
-            method="POST",
-        )
-        tls_context = ssl.create_default_context()
-        default_paths = ssl.get_default_verify_paths()
-        macos_ca_bundle = "/etc/ssl/cert.pem"
-        if not default_paths.cafile and os.path.isfile(macos_ca_bundle):
-            tls_context.load_verify_locations(cafile=macos_ca_bundle)
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout, context=tls_context) as response:
-                payload = json.load(response)
-            text = payload["candidates"][0]["content"]["parts"][0]["text"]
-            text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip(), flags=re.IGNORECASE)
+            text = _gemini_generate(body, api_key=self.api_key, model=self.model, timeout=self.timeout)
             return AgenticReportPlan.model_validate_json(text)
         except urllib.error.HTTPError as error:
             try:
