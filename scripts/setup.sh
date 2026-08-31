@@ -19,7 +19,11 @@ set -euo pipefail
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 DEFAULT_DB_URL=postgresql://govhub:govhub@localhost:5432/gov_hub
-DB_URL=${DATABASE_URL:-$DEFAULT_DB_URL}
+CONFIGURED_DB_URL=${DATABASE_URL:-$DEFAULT_DB_URL}
+case "$CONFIGURED_DB_URL" in
+  postgresql+psycopg://*) DB_URL="postgresql://${CONFIGURED_DB_URL#postgresql+psycopg://}" ;;
+  *) DB_URL=$CONFIGURED_DB_URL ;;
+esac
 DB_NAME=$(printf '%s' "${DB_URL##*/}" | cut -d'?' -f1)
 if [ "$DB_URL" = "$DEFAULT_DB_URL" ]; then
   ADMIN_URL=${POSTGRES_ADMIN_URL:-postgresql:///postgres}
@@ -215,10 +219,11 @@ fi
 import pathlib, sys
 path, url = pathlib.Path(sys.argv[1]), sys.argv[2]
 lines = path.read_text().splitlines()
+app_url = url.replace("postgresql://", "postgresql+psycopg://", 1)
 settings = {
     "GOVHUB_STORE": "postgres",
-    "DATABASE_URL": url,
-    "SUBMITTER_DATABASE_URL": url,
+    "DATABASE_URL": app_url,
+    "SUBMITTER_DATABASE_URL": app_url,
 }
 seen = set()
 for i, line in enumerate(lines):

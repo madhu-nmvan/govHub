@@ -13,7 +13,7 @@ DEFAULT_POSTGRES_URL = "postgresql://govhub:govhub@localhost:5432/gov_hub"
 
 
 def postgres_url(default: str | None = DEFAULT_POSTGRES_URL) -> str | None:
-    """The one PostgreSQL URL, under either of the two names it has.
+    """The raw-psycopg PostgreSQL URL, under either configuration name.
 
     The engine and the workspace grew up as separate deployments and picked
     different names for the same setting — `SUBMITTER_DATABASE_URL` and
@@ -28,5 +28,5 @@ def postgres_url(default: str | None = DEFAULT_POSTGRES_URL) -> str | None:
     for name in ("DATABASE_URL", "SUBMITTER_DATABASE_URL"):
         value = os.environ.get(name, "").strip()
         if value:
-            return value
-    return default
+            return value.replace("postgresql+psycopg://", "postgresql://", 1)
+    return default.replace("postgresql+psycopg://", "postgresql://", 1) if default else None

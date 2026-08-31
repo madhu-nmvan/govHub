@@ -37,7 +37,8 @@ $ErrorActionPreference = 'Stop'
 
 $Root = Split-Path -Parent $PSScriptRoot
 $DefaultDbUrl = 'postgresql://govhub:govhub@localhost:5432/gov_hub'
-$DbUrl = if ($env:DATABASE_URL) { $env:DATABASE_URL } else { $DefaultDbUrl }
+$ConfiguredDbUrl = if ($env:DATABASE_URL) { $env:DATABASE_URL } else { $DefaultDbUrl }
+$DbUrl = $ConfiguredDbUrl -replace '^postgresql\+psycopg://', 'postgresql://'
 $DbName = ($DbUrl -split '/')[-1] -split '\?' | Select-Object -First 1
 $AdminUrl = if ($env:POSTGRES_ADMIN_URL) {
     $env:POSTGRES_ADMIN_URL
@@ -276,10 +277,11 @@ if (-not (Test-Path $EnvFile)) {
 import pathlib, sys
 path, url = pathlib.Path(sys.argv[1]), sys.argv[2]
 lines = path.read_text().splitlines()
+app_url = url.replace("postgresql://", "postgresql+psycopg://", 1)
 settings = {
     "GOVHUB_STORE": "postgres",
-    "DATABASE_URL": url,
-    "SUBMITTER_DATABASE_URL": url,
+    "DATABASE_URL": app_url,
+    "SUBMITTER_DATABASE_URL": app_url,
 }
 seen = set()
 for i, line in enumerate(lines):

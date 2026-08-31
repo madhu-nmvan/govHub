@@ -1,21 +1,19 @@
 """Load the integrated GovHub demo records into a native PostgreSQL server."""
 
 import json
-import os
 from pathlib import Path
 
 import psycopg
 from psycopg.types.json import Jsonb
 from govhub.workspace.services.admin import DEMO_USER_IDS
+from govhub.core.config import postgres_url
 from govhub.core.paths import LOCAL_TABLE_PATH, MIGRATIONS_DIR
 
 
 # reporting_data ships with this package; the local table and the SQL
 # migrations do not — see govhub.core.paths.
 BASE_DIR = Path(__file__).resolve().parent
-DATABASE_URL = os.getenv(
-    "DATABASE_URL", "postgresql://govhub:govhub@localhost:5432/gov_hub"
-)
+DATABASE_URL = postgres_url()
 REPORTING_DATA_DIR = BASE_DIR / "reporting_data"
 DEMO_NAMES = {
     "submitter": "Demo Sub",

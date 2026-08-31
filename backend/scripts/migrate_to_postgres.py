@@ -115,7 +115,10 @@ def migrate_checkpoints(graph_path: str, target_url: str) -> int:
     src_conn = sqlite3.connect(graph_path, check_same_thread=False)
     source = SqliteSaver(src_conn)
 
-    with Connection.connect(target_url, autocommit=True) as pg:
+    raw_target_url = target_url.replace(
+        "postgresql+psycopg://", "postgresql://", 1
+    )
+    with Connection.connect(raw_target_url, autocommit=True) as pg:
         target = PostgresSaver(pg)
         target.setup()
 
