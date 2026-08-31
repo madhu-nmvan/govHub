@@ -69,7 +69,7 @@ def main() -> int:
         print("hashes match the service" if not bad else f"DRIFT on {bad}")
         return 0 if not bad else 1
 
-    url = os.getenv("DATABASE_URL", "postgresql://localhost:5432/govhub")
+    url = os.getenv("DATABASE_URL", "postgresql://govhub:govhub@localhost:5432/gov_hub")
     try:
         import psycopg
     except ImportError:

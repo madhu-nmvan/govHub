@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 
-DEFAULT_POSTGRES_URL = "postgresql://localhost:5432/govhub"
+DEFAULT_POSTGRES_URL = "postgresql://govhub:govhub@localhost:5432/gov_hub"
 
 
 def postgres_url(default: str | None = DEFAULT_POSTGRES_URL) -> str | None:

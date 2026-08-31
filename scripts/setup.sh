@@ -2,7 +2,7 @@
 #
 # One-shot local setup: dependencies, databases, demo accounts, .env.
 #
-# Safe to run against a machine that ALREADY has Postgres and a `govhub`
+# Safe to run against a machine that ALREADY has Postgres and a `gov_hub`
 # database. By default nothing is dropped — the script creates what is
 # missing and upserts the demo accounts. Wiping data requires --reset, and
 # --reset asks first unless you also pass --yes.
@@ -12,14 +12,20 @@
 #   ./scripts/setup.sh --reset --yes   same, no prompt (CI)
 #   ./scripts/setup.sh --skip-deps     databases only, don't touch venvs/npm
 #
-# DATABASE_URL overrides the Postgres target if yours is not on the default
-# localhost:5432/govhub — point it anywhere and nothing else changes.
+# DATABASE_URL overrides the Postgres target if yours is not on the default.
+# POSTGRES_ADMIN_URL can supply an administrative connection used only to
+# create the local role/database; it is never written to application config.
 set -euo pipefail
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-DB_URL=${DATABASE_URL:-postgresql://localhost:5432/govhub}
+DEFAULT_DB_URL=postgresql://govhub:govhub@localhost:5432/gov_hub
+DB_URL=${DATABASE_URL:-$DEFAULT_DB_URL}
 DB_NAME=$(printf '%s' "${DB_URL##*/}" | cut -d'?' -f1)
-ADMIN_URL="${DB_URL%/*}/postgres"
+if [ "$DB_URL" = "$DEFAULT_DB_URL" ]; then
+  ADMIN_URL=${POSTGRES_ADMIN_URL:-postgresql:///postgres}
+else
+  ADMIN_URL=${POSTGRES_ADMIN_URL:-"${DB_URL%/*}/postgres"}
+fi
 
 RESET=0; ASSUME_YES=0; SKIP_DEPS=0
 for arg in "$@"; do
@@ -75,7 +81,7 @@ if ! psql "$ADMIN_URL" -Atqc 'select 1' >/dev/null 2>&1; then
   die "Cannot reach PostgreSQL at ${ADMIN_URL%/*}.
      Start it first — e.g.  brew services start postgresql@16
      or point DATABASE_URL at your own instance:
-       DATABASE_URL=postgresql://user:pass@host:5432/govhub ./scripts/setup.sh"
+       DATABASE_URL=postgresql://user:pass@host:5432/gov_hub ./scripts/setup.sh"
 fi
 ok "PostgreSQL reachable"
 
@@ -114,6 +120,22 @@ TA_PY="$ROOT/backend/.venv/bin/python"
 
 # --------------------------------------------------------------- postgres
 say "PostgreSQL: $DB_NAME"
+
+# Bootstrap the documented local development principal before connecting as
+# it. This branch is deliberately limited to the exact local default: custom
+# DATABASE_URL targets are assumed to be provisioned by their owner/provider.
+if [ "$DB_URL" = "$DEFAULT_DB_URL" ]; then
+  psql "$ADMIN_URL" -v ON_ERROR_STOP=1 -qc \
+    "DO \$\$ BEGIN
+       IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'govhub') THEN
+         CREATE ROLE govhub LOGIN PASSWORD 'govhub';
+       ELSE
+         ALTER ROLE govhub WITH LOGIN PASSWORD 'govhub';
+       END IF;
+     END \$\$;" >/dev/null
+  ok "role govhub ready"
+fi
+
 DB_EXISTS=$(psql "$ADMIN_URL" -Atqc "select 1 from pg_database where datname = '$DB_NAME'" 2>/dev/null || true)
 
 if [ "$RESET" -eq 1 ] && [ -n "$DB_EXISTS" ]; then
@@ -130,7 +152,11 @@ if [ "$RESET" -eq 1 ] && [ -n "$DB_EXISTS" ]; then
 fi
 
 if [ -z "$DB_EXISTS" ]; then
-  psql "$ADMIN_URL" -qc "CREATE DATABASE \"$DB_NAME\"" >/dev/null
+  if [ "$DB_URL" = "$DEFAULT_DB_URL" ]; then
+    psql "$ADMIN_URL" -qc "CREATE DATABASE \"$DB_NAME\" OWNER govhub" >/dev/null
+  else
+    psql "$ADMIN_URL" -qc "CREATE DATABASE \"$DB_NAME\"" >/dev/null
+  fi
   ok "created $DB_NAME"
 else
   ok "using the existing $DB_NAME (pass --reset to rebuild it)"
@@ -189,12 +215,20 @@ fi
 import pathlib, sys
 path, url = pathlib.Path(sys.argv[1]), sys.argv[2]
 lines = path.read_text().splitlines()
+settings = {
+    "GOVHUB_STORE": "postgres",
+    "DATABASE_URL": url,
+    "SUBMITTER_DATABASE_URL": url,
+}
+seen = set()
 for i, line in enumerate(lines):
-    if line.lstrip("# ").startswith("SUBMITTER_DATABASE_URL="):
-        lines[i] = f"SUBMITTER_DATABASE_URL={url}"
-        break
-else:
-    lines.append(f"SUBMITTER_DATABASE_URL={url}")
+    key = line.lstrip("# ").partition("=")[0]
+    if key in settings:
+        lines[i] = f"{key}={settings[key]}"
+        seen.add(key)
+for key, value in settings.items():
+    if key not in seen:
+        lines.append(f"{key}={value}")
 path.write_text("\n".join(lines) + "\n")
 PY
 ok "engine pointed at $DB_NAME"

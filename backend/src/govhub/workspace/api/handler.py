@@ -127,8 +127,8 @@ STORE_KIND = os.getenv("GOVHUB_STORE", "postgres").lower()
 if STORE_KIND == "postgres":
     if not TABLE.find(entity_type="USER"):
         raise RuntimeError(
-            "The GovHub PostgreSQL database is empty. Create the native 'govhub' database and run "
-            "`.venv/bin/python seed_postgres.py`."
+            "The GovHub PostgreSQL database is empty. Run "
+            "`./scripts/setup.sh --skip-deps` from the repository root."
         )
     # SERVICE.seed() is idempotent -- with force=False it only ever upserts
     # accounts (harmless on a live database) and re-creates the primary demo

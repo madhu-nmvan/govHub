@@ -13,7 +13,9 @@ from govhub.core.paths import LOCAL_TABLE_PATH, MIGRATIONS_DIR
 # reporting_data ships with this package; the local table and the SQL
 # migrations do not — see govhub.core.paths.
 BASE_DIR = Path(__file__).resolve().parent
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://localhost:5432/govhub")
+DATABASE_URL = os.getenv(
+    "DATABASE_URL", "postgresql://govhub:govhub@localhost:5432/gov_hub"
+)
 REPORTING_DATA_DIR = BASE_DIR / "reporting_data"
 DEMO_NAMES = {
     "submitter": "Demo Sub",

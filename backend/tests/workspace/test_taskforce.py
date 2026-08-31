@@ -5,7 +5,14 @@ import pytest
 from govhub.workspace.services.admin import ApiError, GovHubService
 from govhub.workspace.store.seed import reporting_items
 from govhub.workspace.store.table import LocalDynamoTable
-from govhub.workspace.services.taskforce import ASSIGNMENT_CONFIG_VERSION, TFL_DEMO_DATA_VERSION, TaskForceService, days_ago
+from govhub.workspace.services.taskforce import (
+    ASSIGNMENT_CONFIG_VERSION,
+    OPTION_GROUPS,
+    TFL_DEMO_DATA_VERSION,
+    TFL_GROUPS,
+    TaskForceService,
+    days_ago,
+)
 
 
 PRIMARY_REQUEST = "REQ-2026-0182"
@@ -23,6 +30,33 @@ def services(tmp_path: Path):
 def login(core: GovHubService, username: str):
     _, public, _ = core.login(username, username)
     return core.user_by_id(public["userId"])
+
+
+def test_assignment_bootstrap_repairs_a_partial_catalog(tmp_path: Path):
+    core = GovHubService(LocalDynamoTable(str(tmp_path / "table.json")))
+    core.seed()
+    core.table.put({
+        "PK": f"CONFIG#{ASSIGNMENT_CONFIG_VERSION}",
+        "SK": "OPTION#043",
+        "entity_type": "LOB_BU_OPTION",
+        "config_version": ASSIGNMENT_CONFIG_VERSION,
+        "option_value": "No LOB/BU - Logged as POC",
+        "assignment_group": "CATCH_ALL",
+        "published": True,
+    })
+
+    taskforce = TaskForceService(core)
+    taskforce._seed_people_and_configuration()
+
+    options = core.table.find(
+        entity_type="LOB_BU_OPTION", config_version=ASSIGNMENT_CONFIG_VERSION
+    )
+    groups = core.table.find(
+        entity_type="TFL_ASSIGNMENT_GROUP", config_version=ASSIGNMENT_CONFIG_VERSION
+    )
+    assert {item["option_value"] for item in options} == set(OPTION_GROUPS)
+    assert {item["assignment_group"] for item in groups} == set(TFL_GROUPS)
+    assert taskforce.resolve_assignment("Health Solutions", [])["assignmentGroup"] == "CATCH_ALL"
 
 
 @pytest.mark.parametrize(

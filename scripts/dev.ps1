@@ -46,7 +46,7 @@ if (-not $TaskAdminPython) {
     exit 1
 }
 
-if (-not $env:GOVHUB_STORE) { $env:GOVHUB_STORE = 'local' }
+if (-not $env:GOVHUB_STORE) { $env:GOVHUB_STORE = 'postgres' }
 # The govhub package is not pip-installed (both venvs come from `uv venv` and
 # have no pip), so src/ has to be on the path for `-m govhub...` to resolve.
 # uvicorn gets the same thing via --app-dir below.

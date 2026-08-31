@@ -26,11 +26,13 @@ Start the PostgreSQL server already installed on the machine, then create and
 seed the demo database once:
 
 ```bash
-createdb govhub
+createuser --login --pwprompt govhub          # enter: govhub
+createdb --owner=govhub gov_hub
 .venv/bin/python seed_postgres.py
 ```
 
-The default connection is `postgresql://localhost:5432/govhub`. To use another
+The default connection is
+`postgresql://govhub:govhub@localhost:5432/gov_hub`. To use another
 native PostgreSQL instance, set `DATABASE_URL` before running the seed or server.
 The seed is idempotent and can be rerun to restore the supplied demo records.
 

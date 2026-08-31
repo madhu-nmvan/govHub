@@ -53,7 +53,7 @@ UX_PID=$!
 
 (
   cd "$PROJECT_ROOT/backend"
-  GOVHUB_STORE=${GOVHUB_STORE:-local} PYTHONPATH=src \
+  GOVHUB_STORE=${GOVHUB_STORE:-postgres} PYTHONPATH=src \
     "$TASK_ADMIN_PYTHON" -m govhub.workspace.api.local_server --host 127.0.0.1 --port 4176
 ) &
 TASK_ADMIN_PID=$!

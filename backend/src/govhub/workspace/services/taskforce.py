@@ -203,15 +203,28 @@ class TaskForceService:
                     "password": existing.get("password") if existing else seeded_password_hash(username),
                     "role": "taskforce-lead",
                 })
-        if not self.table.find(entity_type="LOB_BU_OPTION", config_version=ASSIGNMENT_CONFIG_VERSION):
-            for index, (option_value, assignment_group) in enumerate(OPTION_GROUPS.items(), 1):
+        existing_options = {
+            item["option_value"]
+            for item in self.table.find(
+                entity_type="LOB_BU_OPTION", config_version=ASSIGNMENT_CONFIG_VERSION
+            )
+        }
+        for index, (option_value, assignment_group) in enumerate(OPTION_GROUPS.items(), 1):
+            if option_value not in existing_options:
                 self.table.put({
                     "PK": f"CONFIG#{ASSIGNMENT_CONFIG_VERSION}", "SK": f"OPTION#{index:03d}",
                     "entity_type": "LOB_BU_OPTION", "config_version": ASSIGNMENT_CONFIG_VERSION,
                     "option_value": option_value, "assignment_group": assignment_group,
                     "published": True,
                 })
-            for group_key, group in TFL_GROUPS.items():
+        existing_groups = {
+            item["assignment_group"]
+            for item in self.table.find(
+                entity_type="TFL_ASSIGNMENT_GROUP", config_version=ASSIGNMENT_CONFIG_VERSION
+            )
+        }
+        for group_key, group in TFL_GROUPS.items():
+            if group_key not in existing_groups:
                 self.table.put({
                     "PK": f"CONFIG#{ASSIGNMENT_CONFIG_VERSION}", "SK": f"GROUP#{group_key}",
                     "entity_type": "TFL_ASSIGNMENT_GROUP", "config_version": ASSIGNMENT_CONFIG_VERSION,

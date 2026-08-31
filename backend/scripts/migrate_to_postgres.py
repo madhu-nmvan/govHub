@@ -19,7 +19,8 @@ Safe by default: refuses to write into a target that already holds engine
 rows, so a second accidental run cannot double-insert. `--force` truncates the
 engine's own tables first and is the only destructive path.
 
-    python scripts/migrate_to_postgres.py --target postgresql://localhost:5432/govhub
+    python scripts/migrate_to_postgres.py \
+      --target postgresql://govhub:govhub@localhost:5432/gov_hub
 """
 from __future__ import annotations
 

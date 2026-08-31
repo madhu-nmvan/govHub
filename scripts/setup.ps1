@@ -9,7 +9,7 @@ install a POSIX shell, because the blocker is not shell syntax — a Windows
 virtualenv puts its executables in .venv\Scripts, not .venv/bin, so the .sh
 script cannot work here even under Git Bash.
 
-Safe to run against a machine that ALREADY has Postgres and a `govhub`
+Safe to run against a machine that ALREADY has Postgres and a `gov_hub`
 database. By default nothing is dropped — it creates what is missing and
 upserts the demo accounts. Wiping data requires -Reset, and -Reset asks first
 unless you also pass -Yes.
@@ -22,7 +22,9 @@ unless you also pass -Yes.
 
 .NOTES
 $env:DATABASE_URL overrides the Postgres target if yours is not on the default
-localhost:5432/govhub — point it anywhere and nothing else changes.
+localhost:5432/gov_hub — point it anywhere and nothing else changes.
+POSTGRES_ADMIN_URL can supply the administrative connection used to create
+the local role/database; it is never written to application config.
 #>
 [CmdletBinding()]
 param(
@@ -34,9 +36,16 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $Root = Split-Path -Parent $PSScriptRoot
-$DbUrl = if ($env:DATABASE_URL) { $env:DATABASE_URL } else { 'postgresql://localhost:5432/govhub' }
+$DefaultDbUrl = 'postgresql://govhub:govhub@localhost:5432/gov_hub'
+$DbUrl = if ($env:DATABASE_URL) { $env:DATABASE_URL } else { $DefaultDbUrl }
 $DbName = ($DbUrl -split '/')[-1] -split '\?' | Select-Object -First 1
-$AdminUrl = ($DbUrl -replace '/[^/]*$', '/postgres')
+$AdminUrl = if ($env:POSTGRES_ADMIN_URL) {
+    $env:POSTGRES_ADMIN_URL
+} elseif ($DbUrl -eq $DefaultDbUrl) {
+    'postgresql://postgres@localhost:5432/postgres'
+} else {
+    ($DbUrl -replace '/[^/]*$', '/postgres')
+}
 
 function Say  { param($m) Write-Host ''; Write-Host $m -ForegroundColor White }
 function Ok   { param($m) Write-Host '  ' -NoNewline; Write-Host '/' -ForegroundColor Green -NoNewline; Write-Host " $m" }
@@ -112,7 +121,7 @@ if ($LASTEXITCODE -ne 0) {
 Cannot reach PostgreSQL at $($AdminUrl -replace '/[^/]*$','').
      Start it first - e.g.  net start postgresql-x64-16
      or point DATABASE_URL at your own instance:
-       `$env:DATABASE_URL='postgresql://user:pass@host:5432/govhub'; .\scripts\setup.ps1
+       `$env:DATABASE_URL='postgresql://user:pass@host:5432/gov_hub'; .\scripts\setup.ps1
 "@
 }
 Ok 'PostgreSQL reachable'
@@ -159,6 +168,19 @@ if (-not $TaPy) { $TaPy = $Python }
 
 # --------------------------------------------------------------- postgres
 Say "PostgreSQL: $DbName"
+if ($DbUrl -eq $DefaultDbUrl) {
+    & psql $AdminUrl -v ON_ERROR_STOP=1 -qc @"
+DO `$`$ BEGIN
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'govhub') THEN
+    CREATE ROLE govhub LOGIN PASSWORD 'govhub';
+  ELSE
+    ALTER ROLE govhub WITH LOGIN PASSWORD 'govhub';
+  END IF;
+END `$`$;
+"@
+    if ($LASTEXITCODE -ne 0) { Die 'Could not create the local govhub role.' }
+    Ok 'role govhub ready'
+}
 $DbExists = & psql $AdminUrl -Atqc "select 1 from pg_database where datname = '$DbName'" 2>$null
 
 if ($Reset -and $DbExists) {
@@ -175,7 +197,12 @@ if ($Reset -and $DbExists) {
 }
 
 if (-not $DbExists) {
-    $null = & psql $AdminUrl -qc "CREATE DATABASE `"$DbName`""
+    $createDatabase = if ($DbUrl -eq $DefaultDbUrl) {
+        "CREATE DATABASE `"$DbName`" OWNER govhub"
+    } else {
+        "CREATE DATABASE `"$DbName`""
+    }
+    $null = & psql $AdminUrl -qc $createDatabase
     Ok "created $DbName"
 } else {
     Ok "using the existing $DbName (pass -Reset to rebuild it)"
@@ -249,12 +276,20 @@ if (-not (Test-Path $EnvFile)) {
 import pathlib, sys
 path, url = pathlib.Path(sys.argv[1]), sys.argv[2]
 lines = path.read_text().splitlines()
+settings = {
+    "GOVHUB_STORE": "postgres",
+    "DATABASE_URL": url,
+    "SUBMITTER_DATABASE_URL": url,
+}
+seen = set()
 for i, line in enumerate(lines):
-    if line.lstrip("# ").startswith("SUBMITTER_DATABASE_URL="):
-        lines[i] = f"SUBMITTER_DATABASE_URL={url}"
-        break
-else:
-    lines.append(f"SUBMITTER_DATABASE_URL={url}")
+    key = line.lstrip("# ").partition("=")[0]
+    if key in settings:
+        lines[i] = f"{key}={settings[key]}"
+        seen.add(key)
+for key, value in settings.items():
+    if key not in seen:
+        lines.append(f"{key}={value}")
 path.write_text("\n".join(lines) + "\n")
 '@ $EnvFile $DbUrl
 # Checked explicitly. $ErrorActionPreference='Stop' governs PowerShell errors,

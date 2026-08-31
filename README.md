@@ -123,11 +123,11 @@ provider switched to Gemini:
 GEMINI_API_KEY=your-key ./scripts/setup.sh
 ```
 
-If your PostgreSQL is not on `localhost:5432/govhub`, point `DATABASE_URL`
+If your PostgreSQL is not the local `gov_hub` database, point `DATABASE_URL`
 anywhere and nothing else changes:
 
 ```bash
-DATABASE_URL=postgresql://user:pass@host:5432/govhub ./scripts/setup.sh
+DATABASE_URL=postgresql://user:pass@host:5432/gov_hub ./scripts/setup.sh
 ```
 
 <details>
@@ -137,16 +137,18 @@ DATABASE_URL=postgresql://user:pass@host:5432/govhub ./scripts/setup.sh
 cd backend   && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cd ../frontend && npm install
 
-createdb govhub
-psql postgresql://localhost:5432/govhub -f backend/migrations/001_schema.sql
-DATABASE_URL=postgresql://localhost:5432/govhub \
+createuser --login --pwprompt govhub          # enter: govhub
+createdb --owner=govhub gov_hub
+psql postgresql://govhub:govhub@localhost:5432/gov_hub -f backend/migrations/001_schema.sql
+DATABASE_URL=postgresql://govhub:govhub@localhost:5432/gov_hub \
   backend/.venv/bin/python scripts/seed_accounts.py
 
 cp backend/.env.example backend/.env      # then fill in the Gemini fields
 ```
 
 `.env.example` already carries the matching
-`SUBMITTER_DATABASE_URL=postgresql://localhost:5432/govhub`. Change it if your
+`SUBMITTER_DATABASE_URL=postgresql://govhub:govhub@localhost:5432/gov_hub`.
+Change it if your
 database is elsewhere — it is what points the engine at its storage, and the
 engine creates its own tables there on first start. The schema file above only
 covers the task/admin tables.
@@ -159,7 +161,8 @@ Only if you already ran this app before and have real data in
 Postgres directly.
 
 ```bash
-cd backend && .venv/bin/python scripts/migrate_to_postgres.py --target postgresql://localhost:5432/govhub
+cd backend && .venv/bin/python scripts/migrate_to_postgres.py \
+  --target postgresql://govhub:govhub@localhost:5432/gov_hub
 ```
 
 It copies every engine table and every LangGraph checkpoint thread into the
